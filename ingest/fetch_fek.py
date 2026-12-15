@@ -128,7 +128,8 @@ def is_header(s, prev):
 
 
 def clean_lines(txt):
-    txt = txt.replace("\r", "").replace("­", "").replace("\f", "\n").replace(" ", " ")
+    # soft hyphens, non-breaking spaces, and the micro sign that some PDFs use for «μ» (it would split words in search)
+    txt = txt.replace("\r", "").replace("\u00ad", "").replace("\f", "\n").replace("\u00a0", " ").replace("\u00b5", "\u03bc")
     for m in TAIL_START.finditer(txt):         # the printing office's box on the last page
         if m.start() > len(txt) * 0.6:
             txt = txt[:m.start()]
