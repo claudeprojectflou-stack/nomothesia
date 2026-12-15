@@ -386,15 +386,18 @@ def main(argv):
         # numbers an earlier run could not fetch, then everything after the newest issue
         for n in [k for k in range(floor, top + 1) if k not in got]:
             if len(new) < limit and fetch_one(y, n, corpus, extra) == "new":
-                new.append(n)
+                new.append(f"{extra}/gr/FEK-A-{n}-{y}.md")
         n, misses = top + 1, 0
         while misses < MISSES_TO_STOP and len(new) < limit:
             r = fetch_one(y, n, corpus, extra)
             misses = misses + 1 if r == "miss" else 0
             if r == "new":
-                new.append(n)
+                new.append(f"{extra}/gr/FEK-A-{n}-{y}.md")
             n += 1
     print(f"{len(new)} new ΦΕΚ Α΄")
+    if os.environ.get("NEW_LIST"):              # for ingest/gh_commit.py --list
+        with open(os.environ["NEW_LIST"], "w", encoding="utf-8") as f:
+            f.write("\n".join(new) + ("\n" if new else ""))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"changed={'true' if new else 'false'}\ncount={len(new)}\n")
