@@ -54,4 +54,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # τα PDF είναι πολύ μεγάλα για το API· μένουν το κείμενο του pdftotext (.txt) και το αποτέλεσμα (.md)
+          ls -la /tmp/probe > /tmp/probe/sizes.txt
+          for f in /tmp/probe/*.pdf; do pdfinfo "$f" > "${f%.pdf}.info" 2>/dev/null || true; done
+          rm -f /tmp/probe/*.pdf
           python3 ingest/gh_commit.py --orphan --root /tmp/probe probe "Δοκιμή μετατροπής: ${{ github.sha }}"
