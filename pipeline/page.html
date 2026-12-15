@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// login first: the page stays hidden until the account is opened (not inside another page, which has no login)
+try { if (window.top === window && window.crypto && crypto.subtle && window.indexedDB) document.documentElement.classList.add('lock'); } catch (e) { /* inside a frame */ }
+</script>
 <title>Νομοθεσία ανά επάγγελμα</title>
 <meta name="claude:search" content="Μηχανή αναζήτησης στην ελληνική νομοθεσία (ΦΕΚ Α΄ 2000–2026) ανά επάγγελμα (λογιστής, δικηγόρος, μηχανικός, πολεοδομία, αρχαιολόγος), ανά θέμα (κτηματολόγιο, φόροι, παραβάσεις, επιδόματα, web, apps και κρυπτοστοιχεία) και ανά συμβάν της ζωής ή της επιχείρησης (κληρονομιά, αγορά ακινήτου, διαζύγιο, απόλυση, τροχαίο, σύνταξη, χρέη, ίδρυση εταιρείας κ.ά.). Δείχνει και το δίκτυο των νόμων: ποιους νόμους αναφέρει κάθε νόμος, ποιοι τον αναφέρουν και ποιοι τον τροποποίησαν, σε γράφημα και λίστες, με συνδέσμους μέσα στο κείμενο των άρθρων. Μπλε μπάντα με κάρτες με εικονίδια, μεγάλο λευκό πεδίο αναζήτησης και μαίανδρο, αποτελέσματα σε λευκό από κάτω· μοιάζει με νομική βάση δεδομένων.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d5eaf'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%C2%A7%3C/text%3E%3C/svg%3E">
@@ -151,7 +155,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <div class="in">
 <nav class="nav" aria-label="Κύρια">
 <a class="brand" href="#top"><span class="tile" aria-hidden="true">§</span><span class="bt"><b>Νομοθεσία</b><small>ΦΕΚ Α΄ 2000–<span id="ylast">2026</span></small></span></a>
-<div class="nr"><button type="button" class="nrb" id="updb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg><span>Ενημερώσεις</span></button><button type="button" class="nrb" id="aisb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI</span></button><a href="#notes">Πριν στηριχτείς</a><a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">Πηγή ↗</a></div>
+<div class="nr"><button type="button" class="nrb" id="updb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg><span>Ενημερώσεις</span></button><button type="button" class="nrb" id="aisb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI</span></button><button type="button" class="nrb" id="usrb" hidden title="Λογαριασμός"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="usrn">Λογαριασμός</span></button><a href="#notes">Πριν στηριχτείς</a><a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">Πηγή ↗</a></div>
 </nav>
 <h1>Νομοθεσία ανά επάγγελμα και θέμα</h1>
 <p class="lede">Διάλεξε επάγγελμα ή θέμα, γράψε τι ψάχνεις, φίλτραρε ανά συμβάν και δες πώς συνδέονται οι νόμοι.</p>
@@ -166,10 +170,11 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
 <span class="scope" id="scope">Λογιστής</span>
 <label for="q" class="sr">Τι ψάχνεις</label>
-<input id="q" type="search" enterkeyhint="search" placeholder="π.χ. ΦΠΑ νέες οικοδομές" aria-describedby="scope">
+<span class="qw"><input id="q" type="search" enterkeyhint="search" placeholder="π.χ. ΦΠΑ νέες οικοδομές" aria-describedby="scope"><button id="mic" type="button" aria-label="Αναζήτηση με φωνή" aria-pressed="false" title="Πες τι ψάχνεις" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></span>
 <button id="go" type="submit" aria-label="Αναζήτηση"><span>Αναζήτηση</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
 <button id="ask" type="button" aria-label="Ρώτα το AI" title="Το AI απαντά στην ερώτησή σου από τα άρθρα, με παραπομπές" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.5l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z"/><path d="M19 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg><span>Ρώτα το AI</span></button>
 </form>
+<p id="micst" class="micst" hidden aria-live="polite"></p>
 <div id="load" hidden><div class="pb"><i id="loadb"></i></div><p id="loadt"></p></div>
 <div class="aim" id="aim" hidden><label class="sw"><input type="checkbox" id="semon"><i aria-hidden="true"></i><span>Αναζήτηση με νόημα</span></label><span id="semst"></span></div>
 <div id="ex"></div>
@@ -332,7 +337,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <div class="rnav"><button class="ib" id="rdp" type="button" aria-label="Προηγούμενο άρθρο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><label for="rds" class="sr">Άρθρο</label><select id="rds"></select><button class="ib" id="rdn" type="button" aria-label="Επόμενο άρθρο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
 </header>
 <div id="rdscroll"><h3 id="rdh"></h3><div id="rdb"></div></div>
-<footer><button id="rdc" type="button">Αντιγραφή<span class="xs"> άρθρου</span></button><button id="rdnet" class="nb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.2M7.8 13.1l8.4 4.2M18.5 8v8"/></svg><span>Δίκτυο<span class="xs"> νόμου</span></span></button><a id="rdpdf" href="#" target="_blank" rel="noopener">PDF<span class="xs"> του ΦΕΚ</span> ↗</a><span id="rdnote"></span></footer>
+<footer><button id="rdspk" type="button" class="spkb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Άκουσε</span></button><button id="rdc" type="button">Αντιγραφή<span class="xs"> άρθρου</span></button><button id="rdnet" class="nb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.2M7.8 13.1l8.4 4.2M18.5 8v8"/></svg><span>Δίκτυο<span class="xs"> νόμου</span></span></button><a id="rdpdf" href="#" target="_blank" rel="noopener">PDF<span class="xs"> του ΦΕΚ</span> ↗</a><span id="rdnote"></span></footer>
 </div></dialog>
 
 <style>
@@ -556,6 +561,123 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <footer><button type="button" class="pri" id="updgo">Έλεγχος τώρα</button><button type="button" class="pri" id="updin" hidden>Εγκατάσταση τώρα</button></footer>
 </div></dialog>
 
+<style>
+/* ---- login */
+html.lock body>*:not(#auth){visibility:hidden}
+#auth{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:auto;padding:24px 14px;background:radial-gradient(120% 90% at 15% 0%,var(--b1),var(--b2) 55%,var(--b3));color:var(--ink)}
+#auth[hidden]{display:none}
+.auc{width:min(420px,100%);padding:26px 24px 20px;border-radius:20px;background:var(--bg);box-shadow:0 28px 80px rgba(2,22,52,.45)}
+.aubr{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.aut{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--blue);color:var(--onblue);font:600 26px/1 var(--serif)}
+.aubr b{display:block;font:600 21px/1.15 var(--serif);color:var(--title)}
+.aubr small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+#aut{margin:0 0 4px;font:600 22px/1.25 var(--serif);color:var(--title)}
+#aud{margin:0 0 6px;font-size:15px;line-height:1.5;color:var(--mute)}
+#auf label.f{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+#auf input[type=text],#auf input[type=password]{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
+#auf input[type=text]:focus-visible,#auf input[type=password]:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.pw{position:relative}
+.pw input{padding-right:52px!important}
+.eye{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:42px;height:40px;border:0;border-radius:9px;background:none;color:var(--mute)}
+.eye:hover{color:var(--blue)}
+.eye[aria-pressed=true]{color:var(--blue)}
+.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aurm{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:15px;cursor:pointer}
+.aurm input{flex:none;width:20px;height:20px;accent-color:var(--blue)}
+#aumsg{min-height:1.4em;margin:12px 0 0;font-size:14.5px;line-height:1.45}
+#aumsg.bad{color:var(--red)}
+#aumsg.ok{color:var(--grn)}
+#augo{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:13px;background:var(--blue);color:var(--onblue);font:600 17px/1 var(--sans);transition:filter .2s}
+#augo:hover{filter:brightness(1.08)}
+#augo:disabled{opacity:.6}
+#augo.dng{background:var(--red);color:#fff}
+.aul{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:10px}
+.aul button{min-height:40px;padding:0;border:0;background:none;color:var(--blue);font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.aufine{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#accd .sb p{margin-top:12px}
+#accst{color:var(--grn);font-weight:600}
+/* ---- voice: the microphone in the search box */
+.qw{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.qw #q{flex:1;min-width:0}
+#sf.hasmic #q{padding-right:46px}
+#mic{position:absolute;top:50%;right:2px;display:grid;place-items:center;width:42px;height:42px;margin-top:-21px;border:0;border-radius:50%;background:none;color:#0b4a8c;transition:background-color .2s,color .2s}
+#mic:hover{background:#e7f0fb}
+#mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mic.on{background:var(--red);color:#fff;animation:micp 1.3s ease-in-out infinite}
+#mic.busy{color:#76839a;pointer-events:none}
+#mic.busy svg{animation:spin 1s linear infinite;stroke-dasharray:4 3}
+@keyframes micp{50%{box-shadow:0 0 0 7px rgba(212,51,31,.22)}}
+.micst{margin:10px 0 0;font-size:15px;line-height:1.45;color:#fff}
+.micst.bad{color:#ffd9a8}
+/* ---- voice: reading aloud */
+.cth{display:flex;align-items:flex-start;gap:12px}
+.cth h3{flex:1;min-width:0}
+.spk{flex:none;display:grid;place-items:center;width:42px;height:42px;margin-top:-5px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--blue);transition:background-color .2s,border-color .2s,color .2s}
+.spk:hover{border-color:var(--blue)}
+.spk svg,.spkb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spk[aria-pressed=true],.spkb[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.spkb{display:inline-flex;align-items:center;gap:7px}
+#rdspk{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);font-weight:600}
+.tts{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:6px;width:min(580px,calc(100% - 20px));padding:7px;border-radius:16px;background:var(--title);color:var(--bg);box-shadow:0 14px 40px rgba(2,22,52,.38);transform:translateX(-50%)}
+.tts[hidden]{display:none}
+.pwa-on .tts{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 78px)}
+.tts button{flex:none;display:grid;place-items:center;min-width:42px;height:42px;padding:0 10px;border:0;border-radius:11px;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;font:600 14px/1 var(--sans)}
+.tts button:hover{background:color-mix(in srgb,currentColor 24%,transparent)}
+.tts button svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#ttsp svg path[d^="M8.5"]{fill:none;stroke-width:3}
+.ttsi{flex:1;min-width:0;padding:0 4px}
+.ttsi b,.ttsi span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttsi b{font-size:14px}
+.ttsi span{font-size:12.5px;opacity:.82}
+#ttsh{font-size:13px}
+@media (max-width:640px){#micst{order:1}}
+@media (max-width:480px){.scope{display:none}#sf{padding-left:10px}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}#mic.busy svg{animation:none}}
+</style>
+<div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="aut">
+<div class="auc">
+<div class="aubr"><span class="aut" aria-hidden="true">§</span><span><b>Νομοθεσία</b><small>ανά επάγγελμα και θέμα</small></span></div>
+<form id="auf" novalidate>
+<h1 id="aut">Σύνδεση</h1>
+<p id="aud"></p>
+<div id="auu"><label class="f" for="auuser">Όνομα χρήστη</label><input id="auuser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="40"></div>
+<div id="auo" hidden><label class="f" for="auold">Τωρινός κωδικός</label><div class="pw"><input id="auold" type="password" autocomplete="current-password"><button type="button" class="eye" data-for="auold" aria-label="Εμφάνιση κωδικού" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+<div id="aup"><label class="f" for="aupass" id="aupl">Κωδικός</label><div class="pw"><input id="aupass" type="password" autocomplete="current-password"><button type="button" class="eye" data-for="aupass" aria-label="Εμφάνιση κωδικού" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+<div id="aup2" hidden><label class="f" for="aupass2">Ξανά ο κωδικός</label><div class="pw"><input id="aupass2" type="password" autocomplete="new-password"><button type="button" class="eye" data-for="aupass2" aria-label="Εμφάνιση κωδικού" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+<label class="aurm" id="aurmw"><input type="checkbox" id="aurm"><span>Να μείνω συνδεδεμένος σε αυτή τη συσκευή</span></label>
+<p id="aumsg" role="alert"></p>
+<button id="augo" type="submit">Σύνδεση</button>
+<div class="aul"><button type="button" id="aufgt">Ξέχασα τον κωδικό</button><button type="button" id="aucancel" hidden>Άκυρο</button></div>
+<p class="aufine" id="aufine"></p>
+</form>
+</div>
+</div>
+<div id="tts" class="tts" hidden role="region" aria-label="Ανάγνωση με φωνή">
+<button type="button" id="ttsp" aria-label="Παύση"></button>
+<div class="ttsi"><b id="ttst"></b><span id="ttss" aria-live="polite"></span></div>
+<button type="button" id="ttsh" hidden>Ρυθμίσεις φωνής</button>
+<button type="button" id="ttsr" aria-label="Ταχύτητα ανάγνωσης" title="Ταχύτητα">1×</button>
+<button type="button" id="ttsx" aria-label="Σταμάτημα ανάγνωσης" title="Σταμάτημα"></button>
+</div>
+<dialog id="accd" class="dlg" aria-labelledby="acct"><div class="in3">
+<header><h2 id="acct">Λογαριασμός</h2><button class="ib" id="accx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="sb">
+<p>Συνδεδεμένος ως <b id="accu"></b>.</p>
+<p class="fine">Ο λογαριασμός υπάρχει μόνο σε αυτή τη συσκευή. Με τον κωδικό κλειδώνει η εφαρμογή και το κλειδί του AI.</p>
+<p id="accst" aria-live="polite"></p>
+</div>
+<footer><button type="button" class="pri" id="accout">Αποσύνδεση</button><button type="button" id="accpw">Αλλαγή κωδικού</button></footer>
+</div></dialog>
+<dialog id="vmd" class="dlg" aria-labelledby="vmt"><div class="in3">
+<header><h2 id="vmt">Αναζήτηση με φωνή</h2><button class="ib" id="vmx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="sb">
+<p>Για να καταλαβαίνει τι λες, το πρόγραμμα χρειάζεται μία φορά το ελληνικό μοντέλο φωνής (<span id="vmsz"></span>). Μετά δουλεύει και χωρίς internet, και ό,τι λες μένει στον υπολογιστή σου.</p>
+<div class="pb" id="vmpb" hidden><i id="vmbar"></i></div>
+<p class="fine" id="vmst" aria-live="polite"></p>
+</div>
+<footer><button type="button" class="pri" id="vmgo">Κατέβασμα</button><button type="button" id="vmno">Όχι τώρα</button></footer>
+</div></dialog>
+
 <script>
 /*__CORE__*/
 </script>
@@ -629,6 +751,10 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
   ];
   const EVL = Object.fromEntries(EVS.map(e => [e.key, e]));
   const NET_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.2M7.8 13.1l8.4 4.2M18.5 8v8"/></svg>';
+  const SPK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const STOP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>';
+  const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>';
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>';
   const KEY = 'nomothesia-prof';
   const store = {
     get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
@@ -996,7 +1122,10 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
     }
     const evs = doc.ev.length ? `<div class="evl" role="group" aria-label="Συμβάντα">${doc.ev.map(e => `<button class="evb" type="button" data-e="${e}" aria-pressed="${S.ev === e}" title="Δείξε μόνο: ${esc(EVL[e].label)}">${esc(EVL[e].short)}</button>`).join('')}</div>` : '';
     const net = doc.nout || doc.nin ? `<button class="nb" type="button" data-net="${it.d}">${NET_ICON}<span><b>Δίκτυο νόμων</b> · αναφέρει ${nf(doc.nout)} · αναφέρεται από ${nf(doc.nin)}</span></button>` : '';
-    return `<article class="card"><h3>${title}</h3><div class="meta">${meta.join('')}</div>${cats ? `<div class="cats">${esc(cats)}</div>` : ''}${evs}${hits}${alt}${links.length ? `<div class="links">${links.join(' · ')}</div>` : ''}${net}</article>`;
+    const a0 = E && it.arts && it.arts.length ? it.arts[0] : -1;
+    const sid = 'card:' + it.d, on = TTS.src() === sid;
+    const spk = `<button class="spk" type="button" data-spk="${it.d}" data-a="${a0}" aria-pressed="${on}" aria-label="${on ? 'Σταμάτημα ανάγνωσης' : (a0 >= 0 ? 'Άκουσε το άρθρο' : 'Άκουσε τον τίτλο')}" title="${a0 >= 0 ? 'Άκουσε το άρθρο' : 'Άκουσε τον τίτλο'}">${SPK_ICON}</button>`;
+    return `<article class="card"><div class="cth"><h3>${title}</h3>${spk}</div><div class="meta">${meta.join('')}</div>${cats ? `<div class="cats">${esc(cats)}</div>` : ''}${evs}${hits}${alt}${links.length ? `<div class="links">${links.join(' · ')}</div>` : ''}${net}</article>`;
   }
 
   function render() {
@@ -1076,6 +1205,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
     $('rdscroll').scrollTop = 0;
     const mk = $('rdb').querySelector('mark');
     if (mk) mk.scrollIntoView({ block: 'center' });
+    TTS.ui();
   }
   function closeReader() { if (RD.close) RD.close(); else RD.removeAttribute('open'); }
 
@@ -1484,12 +1614,150 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
     set: (k, v) => { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   };
   const EMBEDDED = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+
+  // ---------- login: one account per device, made on first use. The password itself is never stored: a PBKDF2
+  // hash checks it, and a key derived from it encrypts the Claude API key, which so opens only after login.
+  const AUTH = (() => {
+    const on = !EMBEDDED && !!(window.crypto && crypto.subtle && window.indexedDB);
+    const K = { acct: 'nomothesia-acct', aik: 'nomothesia-ai-key-enc', tries: 'nomothesia-acct-tries', sess: 'nomothesia-sess' };
+    const ITER = 250000;
+    const te = new TextEncoder(), td = new TextDecoder();
+    const b64 = u => btoa(String.fromCharCode.apply(null, u));
+    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const norm = s => String(s || '').normalize('NFC').trim();
+    const sameUser = (a, b) => norm(a).toLocaleLowerCase('el') === norm(b).toLocaleLowerCase('el');
+    const st = { user: '', key: null, ai: '' };
+    const acct = () => { try { const a = JSON.parse(localStorage.getItem(K.acct) || 'null'); return a && a.user && a.salt && a.ver ? a : null; } catch (e) { return null; } };
+    async function derive(pass, salt, iter) {
+      const base = await crypto.subtle.importKey('raw', te.encode(String(pass).normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, 512));
+      const key = await crypto.subtle.importKey('raw', bits.slice(32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+      return { ver: bits.slice(0, 32), key };
+    }
+    const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; };
+    // the key of a remembered login lives in IndexedDB as a CryptoKey that cannot be exported
+    function kv(mode, f) {
+      return new Promise((res, rej) => {
+        const o = indexedDB.open('nomothesia', 1);
+        o.onupgradeneeded = () => o.result.createObjectStore('kv');
+        o.onerror = () => rej(o.error);
+        o.onsuccess = () => {
+          const db = o.result, tx = db.transaction('kv', mode), r = f(tx.objectStore('kv'));
+          tx.oncomplete = () => { db.close(); res(r && r.result); };
+          tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+        };
+      });
+    }
+    const kvGet = k => kv('readonly', s => s.get(k)).catch(() => null);
+    const kvPut = (k, v) => kv('readwrite', s => s.put(v, k)).catch(() => {});
+    const kvDel = k => kv('readwrite', s => s.delete(k)).catch(() => {});
+    async function encAi(k, key) {
+      if (!k) { localStorage.removeItem(K.aik); return; }
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(k)));
+      localStorage.setItem(K.aik, JSON.stringify({ iv: b64(iv), ct: b64(ct) }));
+    }
+    async function decAi(key) {
+      try {
+        const e = JSON.parse(localStorage.getItem(K.aik) || 'null');
+        return e ? td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(e.iv) }, key, unb64(e.ct))) : '';
+      } catch (e) { return ''; }
+    }
+    async function open(a, key) {
+      st.user = a.user;
+      st.key = key;
+      // a key saved before the login existed is moved in, encrypted
+      const old = LS.get('nomothesia-ai-key');
+      if (old) { await encAi(old, key); LS.set('nomothesia-ai-key', ''); }
+      st.ai = await decAi(key);
+    }
+    async function session(a, key, remember) {
+      const id = b64(crypto.getRandomValues(new Uint8Array(12)));
+      await kvPut('session', { user: a.user, salt: a.salt, key, remember: !!remember, id });
+      try { sessionStorage.setItem(K.sess, id); } catch (e) { /* storage off */ }
+      await open(a, key);
+    }
+    async function restore() {
+      const a = acct();
+      if (!a) return false;
+      const s = await kvGet('session');
+      if (!s || !s.key || s.salt !== a.salt || !sameUser(s.user, a.user)) return false;
+      let live = false;
+      try { live = sessionStorage.getItem(K.sess) === s.id; } catch (e) { /* storage off */ }
+      if (!s.remember && !live) { await kvDel('session'); return false; }
+      await open(a, s.key);
+      return true;
+    }
+    const tries = () => { try { return JSON.parse(localStorage.getItem(K.tries) || 'null') || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+    function check(user, pass, pass2, creating) {
+      if (creating && norm(user).length < 2) return 'Το όνομα χρήστη θέλει τουλάχιστον 2 χαρακτήρες.';
+      if (String(pass || '').length < 6) return 'Ο κωδικός θέλει τουλάχιστον 6 χαρακτήρες.';
+      if (pass !== pass2) return 'Οι δύο κωδικοί δεν είναι ίδιοι.';
+      return '';
+    }
+    async function create(user, pass, pass2, remember) {
+      const bad = check(user, pass, pass2, true);
+      if (bad) throw new Error(bad);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const { ver, key } = await derive(pass, salt, ITER);
+      const a = { v: 1, user: norm(user).slice(0, 40), salt: b64(salt), iter: ITER, ver: b64(ver), at: new Date().toISOString() };
+      localStorage.setItem(K.acct, JSON.stringify(a));
+      localStorage.removeItem(K.aik);
+      localStorage.removeItem(K.tries);
+      await session(a, key, remember);
+    }
+    async function login(user, pass, remember) {
+      const a = acct(), t = tries();
+      if (t.until > Date.now()) throw new Error(`Πολλές λάθος προσπάθειες. Δοκίμασε ξανά σε ${Math.ceil((t.until - Date.now()) / 1000)} δευτερόλεπτα.`);
+      if (!norm(user) || !pass) throw new Error('Γράψε όνομα χρήστη και κωδικό.');
+      const { ver, key } = await derive(pass, unb64(a.salt), a.iter || ITER);
+      if (!sameUser(user, a.user) || !same(ver, unb64(a.ver))) {
+        const n = t.n + 1;
+        localStorage.setItem(K.tries, JSON.stringify({ n, until: n >= 5 ? Date.now() + 30000 * Math.min(8, 2 ** (n - 5)) : 0 }));
+        throw new Error(n >= 5 ? 'Λάθος όνομα χρήστη ή κωδικός. Περίμενε λίγο πριν ξαναδοκιμάσεις.' : 'Λάθος όνομα χρήστη ή κωδικός.');
+      }
+      localStorage.removeItem(K.tries);
+      await session(a, key, remember);
+    }
+    async function change(old, pass, pass2) {
+      const a = acct();
+      const cur = await derive(old, unb64(a.salt), a.iter || ITER);
+      if (!same(cur.ver, unb64(a.ver))) throw new Error('Ο τωρινός κωδικός δεν είναι σωστός.');
+      const bad = check(a.user, pass, pass2, false);
+      if (bad) throw new Error(bad);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const n = await derive(pass, salt, ITER);
+      const b = { ...a, salt: b64(salt), iter: ITER, ver: b64(n.ver) };
+      const ai = st.ai, s = await kvGet('session');
+      localStorage.setItem(K.acct, JSON.stringify(b));
+      await encAi(ai, n.key);
+      await session(b, n.key, s && s.remember);
+    }
+    async function logout() {
+      await kvDel('session');
+      try { sessionStorage.removeItem(K.sess); } catch (e) { /* storage off */ }
+      Object.assign(st, { user: '', key: null, ai: '' });
+    }
+    async function reset() {
+      for (const k of [K.acct, K.aik, K.tries]) localStorage.removeItem(k);
+      LS.set('nomothesia-ai-key', '');
+      await logout();
+    }
+    async function setAi(k) {
+      if (!st.key) throw new Error('Συνδέσου ξανά και δοκίμασε πάλι.');
+      await encAi(k, st.key);
+      st.ai = k;
+    }
+    return { on, acct, restore, create, login, change, logout, reset, setAi, ai: () => st.ai, user: () => st.user };
+  })();
+
   const AIM = [
     { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5: προσεκτικές απαντήσεις (προτείνεται)', short: 'Sonnet 5.5', inp: 2, out: 10 },
     { id: 'claude-haiku-5-5', label: 'Haiku 5.5: γρήγορο και πολύ φθηνό', short: 'Haiku 5.5', inp: 0.1, out: 0.5 },
     { id: 'claude-opus-5-5', label: 'Opus 5.5: για τις πιο δύσκολες ερωτήσεις', short: 'Opus 5.5', inp: 4, out: 20 }
   ];
-  const aiKey = () => LS.get('nomothesia-ai-key') || '';
+  const aiKey = () => AUTH.on ? AUTH.ai() : (LS.get('nomothesia-ai-key') || '');
+  const setAiKey = async k => { if (AUTH.on) await AUTH.setAi(k); else LS.set('nomothesia-ai-key', k); };
   const aiModel = () => AIM.find(m => m.id === LS.get('nomothesia-ai-model')) || AIM[0];
   const AIH = key => ({ 'content-type': 'application/json', 'x-api-key': key || aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
   S.sem = LS.get('nomothesia-sem') === '1';
@@ -1835,7 +2103,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
     const err = t.err ? `<p class="terr">${esc(t.err)}${/ρυθμίσεις AI/.test(t.err) ? ' <button type="button" data-ax="set">Ρυθμίσεις AI</button>' : ''}${last && !/^Διάλεξε/.test(t.err) ? ' <button type="button" data-ax="retry">Δοκίμασε ξανά</button>' : ''}</p>` : '';
     const done = t.state === 'done' && !t.err;
     const meta = done && t.usage.output_tokens ? `<p class="tmeta">${esc(t.model.short)} · κόστος περίπου ${fmtCost(t)}</p>` : '';
-    const acts = done && t.text ? `<div class="tact"><button type="button" data-ax="copy" data-i="${i}">Αντιγραφή απάντησης</button></div>`
+    const acts = done && t.text ? `<div class="tact"><button type="button" class="spkb" data-ax="speak" data-i="${i}" aria-pressed="${TTS.src() === 'ans:' + i}">${SPK_ICON}<span>Άκουσε</span></button><button type="button" data-ax="copy" data-i="${i}">Αντιγραφή απάντησης</button></div>`
       : last && CHAT.ctrl ? '<div class="tact"><button type="button" data-ax="stop">Διακοπή</button></div>' : '';
     return `<article class="turn"><p class="tq">${esc(t.q)}</p>${st ? `<p class="tst"><i aria-hidden="true"></i>${st}</p>` : ''}${t.text ? `<div class="ta">${md(t.text)}</div>` : ''}${err}${done ? sourcesHTML(t) : ''}${meta}${acts}</article>`;
   }
@@ -1886,16 +2154,20 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
   SETD.addEventListener('click', e => { if (e.target === SETD) closeSet(); });
   SETD.addEventListener('close', () => { CHAT.pending = ''; });
   $('aikeyv').addEventListener('click', () => { const k = $('aikey'); k.type = k.type === 'password' ? 'text' : 'password'; $('aikeyv').textContent = k.type === 'password' ? 'Εμφάνιση' : 'Απόκρυψη'; });
-  $('aisave').addEventListener('click', () => {
+  $('aisave').addEventListener('click', async () => {
     const k = $('aikey').value.trim();
-    LS.set('nomothesia-ai-key', k);
+    try { await setAiKey(k); } catch (e) { aiSay('Δεν αποθηκεύτηκε: ' + (e && e.message || e), 'bad'); return; }
     LS.set('nomothesia-ai-model', $('aimodel').value);
     if (k && !/^sk-ant-/.test(k)) { aiSay('Αποθηκεύτηκε, αλλά δεν μοιάζει με κλειδί Claude API (αρχίζει από «sk-ant-»).', 'bad'); return; }
     const q = CHAT.pending;
     if (k && q) { CHAT.pending = ''; closeSet(); askAI(q); return; }
     aiSay(k ? 'Αποθηκεύτηκε.' : 'Δεν υπάρχει κλειδί: οι απαντήσεις AI είναι κλειστές.', k ? 'ok' : '');
   });
-  $('aidel').addEventListener('click', () => { LS.set('nomothesia-ai-key', ''); $('aikey').value = ''; aiSay('Το κλειδί διαγράφηκε από αυτή τη συσκευή.', 'ok'); });
+  $('aidel').addEventListener('click', async () => {
+    try { await setAiKey(''); } catch (e) { aiSay('Δεν διαγράφηκε: ' + (e && e.message || e), 'bad'); return; }
+    $('aikey').value = '';
+    aiSay('Το κλειδί διαγράφηκε από αυτή τη συσκευή.', 'ok');
+  });
   $('aitest').addEventListener('click', async () => {
     const k = $('aikey').value.trim();
     if (!k) { aiSay('Γράψε πρώτα το κλειδί.', 'bad'); return; }
@@ -1921,6 +2193,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
     else if (ax === 'set') openSet('ai');
     else if (ax === 'retry') { const t = CHAT.turns.pop(); askAI(t.q, CHAT.turns.length > 0); }
     else if (ax === 'copy') copyText(b, answerText(CHAT.turns[+b.dataset.i]), 'Αντιγράφηκε');
+    else if (ax === 'speak') speakAns(+b.dataset.i);
   });
   $('ans').addEventListener('submit', e => {
     if (e.target.id !== 'ansf') return;
@@ -1982,6 +2255,443 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
   if (DESK) $('updb').hidden = false;
   addEventListener('nomopwa', () => { $('updb').hidden = false; });
   if (pwaUpd()) $('updb').hidden = false;
+
+  // ---------- reading aloud: the device's own Greek voice (phones, browsers) or, in the Windows app, the
+  // Windows voices, which Electron does not see on its own
+  const TTS = (() => {
+    const W = DESK && DESK.tts ? DESK.tts : null;
+    const SS = 'speechSynthesis' in window ? window.speechSynthesis : null;
+    const RATES = [1, 1.25, 1.5, 0.8];
+    const st = { gen: 0, on: false, paused: false, parts: [], i: 0, src: '', how: '', msg: '', audio: null, utt: null, wav: new Map(), rate: RATES.includes(+LS.get('nomothesia-tts-rate')) ? +LS.get('nomothesia-tts-rate') : 1 };
+    const isEl = l => /^el([-_]|$)/i.test(l || '');
+    let webVoice = null, winOk = null;
+    const pickWeb = () => { const vs = SS ? SS.getVoices() : []; webVoice = vs.find(v => isEl(v.lang) && v.localService) || vs.find(v => isEl(v.lang)) || null; return vs.length; };
+    if (SS) { pickWeb(); if (SS.addEventListener) SS.addEventListener('voiceschanged', pickWeb); }
+    async function backend() {
+      if (W) {
+        if (winOk === null) { try { winOk = (await W.voices()).some(v => isEl(v.lang)); } catch (e) { winOk = false; } }
+        if (winOk) return 'win';
+      }
+      if (!SS) return '';
+      let n = pickWeb();
+      if (!webVoice && !n) { await new Promise(r => setTimeout(r, 400)); n = pickWeb(); }
+      // a phone may speak Greek without listing its voices; when it lists them and none is Greek, it cannot
+      return webVoice || (!n && !W) ? 'web' : '';
+    }
+    const B = '(?<![\\p{L}\\p{N}])';
+    const RX = [
+      [new RegExp(B + 'παρ\\.\\s*', 'gu'), 'παράγραφος '], [new RegExp(B + 'περ\\.\\s*', 'gu'), 'περίπτωση '],
+      [new RegExp(B + 'εδ\\.\\s*', 'gu'), 'εδάφιο '], [new RegExp(B + 'άρθρ\\.\\s*', 'gu'), 'άρθρο '],
+      [new RegExp(B + 'ν\\.\\s?δ\\.\\s*', 'gu'), 'νομοθετικό διάταγμα '], [new RegExp(B + '[πΠ]\\.\\s?[δΔ]\\.\\s*', 'gu'), 'προεδρικό διάταγμα '],
+      [new RegExp(B + 'ν\\.\\s*(?=\\d)', 'gu'), 'νόμος '], [new RegExp(B + 'Κ\\.?Υ\\.?Α\\.?(?![\\p{L}])', 'gu'), 'κοινή υπουργική απόφαση'],
+      [/(\d+)\s*\/\s*((?:19|20)\d\d)(?!\d)/g, '$1 του $2'], [/€/g, ' ευρώ'], [/%/g, ' τοις εκατό'], [/([Α-Ω])[΄ʹ']/g, '$1'], [/\s+/g, ' ']
+    ];
+    const speakable = s => RX.reduce((t, [r, v]) => t.replace(r, v), String(s || '')).trim();
+    function split(text, max) {
+      const out = [];
+      let cur = '';
+      for (const p of text.split(/(?<=[.;;!·:])\s+/u)) {
+        if ((cur + ' ' + p).length <= max) { cur = (cur ? cur + ' ' : '') + p; continue; }
+        if (cur) out.push(cur);
+        let s = p;
+        while (s.length > max) {
+          let k = s.lastIndexOf(', ', max);
+          if (k < max * 0.4) k = s.lastIndexOf(' ', max);
+          if (k < 1) k = max;
+          out.push(s.slice(0, k + 1).trim());
+          s = s.slice(k + 1).trim();
+        }
+        cur = s;
+      }
+      if (cur) out.push(cur);
+      return out.filter(Boolean);
+    }
+    function placeBar() {
+      const bar = $('tts'), open = [...document.querySelectorAll('dialog[open]')];
+      const host = open.length ? open[open.length - 1] : document.body;   // a modal dialog would cover the bar
+      if (bar.parentNode !== host) host.append(bar);
+    }
+    new MutationObserver(placeBar).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    function ui() {
+      $('tts').hidden = !st.on;
+      $('ttsp').innerHTML = st.paused ? PLAY_ICON : PAUSE_ICON;
+      $('ttsp').setAttribute('aria-label', st.paused ? 'Συνέχεια' : 'Παύση');
+      $('ttsp').hidden = !st.how;
+      $('ttsr').textContent = String(st.rate).replace('.', ',') + '×';
+      $('ttsx').innerHTML = STOP_ICON;
+      $('ttss').textContent = st.msg || (st.paused ? 'Σε παύση' : st.parts.length > 1 ? `Διαβάζω: ${st.i + 1} από ${st.parts.length}` : 'Διαβάζω');
+      for (const b of document.querySelectorAll('.spk[data-spk]')) {
+        const on = st.on && st.src === 'card:' + b.dataset.spk;
+        b.setAttribute('aria-pressed', on);
+        b.setAttribute('aria-label', on ? 'Σταμάτημα ανάγνωσης' : b.title);
+      }
+      for (const b of document.querySelectorAll('[data-ax=speak]')) b.setAttribute('aria-pressed', st.on && st.src === 'ans:' + b.dataset.i);
+      $('rdspk').setAttribute('aria-pressed', st.on && st.src === rdId());
+      placeBar();
+    }
+    function stop() {
+      st.gen++;
+      if (SS) SS.cancel();
+      if (st.audio) st.audio.pause();
+      st.wav.clear();
+      Object.assign(st, { on: false, paused: false, parts: [], i: 0, src: '', how: '', msg: '', audio: null, utt: null });
+      ui();
+    }
+    function wav(i) {
+      if (i >= st.parts.length) return Promise.resolve(null);
+      const k = st.gen + ':' + i;
+      if (!st.wav.has(k)) {
+        const p = W.speak(st.parts[i]);
+        p.catch(() => st.wav.delete(k));
+        st.wav.set(k, p);
+      }
+      return st.wav.get(k);
+    }
+    const halt = (gen, msg) => { if (gen === st.gen) { st.msg = msg; st.paused = true; ui(); } };
+    async function play(gen) {
+      if (gen !== st.gen || !st.on || st.paused) return;
+      if (st.i >= st.parts.length) { stop(); return; }
+      ui();
+      if (st.how === 'web') {
+        SS.cancel();
+        const u = new SpeechSynthesisUtterance(st.parts[st.i]);
+        u.lang = 'el-GR';
+        if (webVoice) u.voice = webVoice;
+        u.rate = st.rate;
+        u.onend = () => { if (st.utt === u && gen === st.gen && !st.paused) { st.i++; play(gen); } };
+        u.onerror = e => { if (st.utt === u && !/interrupted|canceled/.test(e.error)) halt(gen, 'Η ανάγνωση σταμάτησε.'); };
+        st.utt = u;
+        SS.speak(u);
+        return;
+      }
+      // Windows: a piece plays while the next one is being prepared
+      let data;
+      try { data = await wav(st.i); } catch (e) { halt(gen, 'Η φωνή των Windows δεν απάντησε.'); return; }
+      if (gen !== st.gen || st.paused || !st.on) return;
+      wav(st.i + 1).catch(() => {});
+      const url = URL.createObjectURL(new Blob([data], { type: 'audio/wav' }));
+      const a = new Audio(url);
+      a.playbackRate = st.rate;
+      a.onended = () => { URL.revokeObjectURL(url); if (st.audio === a && gen === st.gen && !st.paused) { st.i++; play(gen); } };
+      a.onerror = () => { URL.revokeObjectURL(url); if (st.audio === a) halt(gen, 'Ο ήχος δεν παίζει.'); };
+      st.audio = a;
+      a.play().catch(() => { if (st.audio === a) halt(gen, 'Ο ήχος δεν παίζει.'); });
+    }
+    async function start(title, text, src) {
+      stop();
+      const gen = st.gen;
+      Object.assign(st, { on: true, src, msg: 'Ετοιμάζω τη φωνή…' });
+      $('ttst').textContent = title;
+      $('ttsh').hidden = true;
+      ui();
+      const how = await backend();
+      if (gen !== st.gen) return;
+      if (!how) {
+        st.msg = W ? 'Δεν βρέθηκε ελληνική φωνή στα Windows.' : 'Η συσκευή δεν έχει ελληνική φωνή για ανάγνωση.';
+        $('ttsh').hidden = !W;
+        ui();
+        return;
+      }
+      st.how = how;
+      st.parts = split(speakable(text), how === 'win' ? 420 : 220);
+      st.msg = '';
+      play(gen);
+    }
+    function pause() {
+      if (!st.on || !st.how || st.paused) return;
+      st.paused = true;
+      if (st.how === 'web') { st.utt = null; SS.cancel(); }   // resuming starts the sentence again
+      if (st.audio) st.audio.pause();
+      ui();
+    }
+    function resume() {
+      if (!st.on || !st.how || !st.paused) return;
+      st.paused = false;
+      st.msg = '';
+      const a = st.audio;
+      if (st.how === 'win' && a && a.currentTime > 0 && !a.ended) { a.play().catch(() => halt(st.gen, 'Ο ήχος δεν παίζει.')); ui(); return; }
+      play(st.gen);
+    }
+    function rate() {
+      st.rate = RATES[(RATES.indexOf(st.rate) + 1) % RATES.length];
+      LS.set('nomothesia-tts-rate', String(st.rate));
+      if (st.audio) st.audio.playbackRate = st.rate;
+      if (st.how === 'web' && st.on && !st.paused) play(st.gen);   // the sentence starts again at the new speed
+      ui();
+    }
+    $('ttsp').addEventListener('click', () => (st.paused ? resume() : pause()));
+    $('ttsx').addEventListener('click', stop);
+    $('ttsr').addEventListener('click', rate);
+    $('ttsh').addEventListener('click', () => { if (W && W.settings) W.settings(); winOk = null; });
+    addEventListener('pagehide', stop);
+    return { start, stop, src: () => (st.on ? st.src : ''), ui };
+  })();
+  const rdId = () => (cur.d >= 0 && cur.list.length ? `rd:${cur.d}:${cur.list[cur.i]}` : 'rd');
+  function speakCard(d, a) {
+    if (TTS.src() === 'card:' + d) { TTS.stop(); return; }
+    const doc = DOCS[d], E = IX[S.prof];
+    const art = E && a >= 0 ? `${E.ix.label[a]}${E.ix.head[a] ? ', ' + E.ix.head[a] : ''}. ${E.ix.text(a)}` : '';
+    TTS.start(E && a >= 0 ? `${lawLabel(doc)} · ${E.ix.label[a]}` : lawLabel(doc), `${doc.t}. ${lawLabel(doc)}. ${art}`, 'card:' + d);
+  }
+  function speakReader() {
+    if (TTS.src() === rdId()) { TTS.stop(); return; }
+    const E = IX[S.prof], a = cur.list[cur.i], doc = DOCS[cur.d];
+    if (!E || a == null) return;
+    TTS.start(`${lawLabel(doc)} · ${E.ix.label[a]}`, `${E.ix.label[a]}${E.ix.head[a] ? ', ' + E.ix.head[a] : ''}. ${E.ix.text(a)}`, rdId());
+  }
+  function speakAns(i) {
+    const t = CHAT.turns[i];
+    if (!t || !t.text) return;
+    if (TTS.src() === 'ans:' + i) { TTS.stop(); return; }
+    const plain = t.text.replace(/\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]/g, '').replace(/^#+\s*/gm, '').replace(/[*_`>|]/g, '').replace(/^\s*[-•]\s+/gm, '').replace(/\n{2,}/g, '. ').replace(/\n/g, ' ');
+    TTS.start('Απάντηση AI', plain, 'ans:' + i);
+  }
+  $('rdspk').addEventListener('click', speakReader);
+
+  // ---------- searching by voice: the browser's speech service (phones, Chrome, Edge, Safari) or, in the Windows
+  // app, a Greek Whisper that runs on the computer (Windows and Electron cannot recognise Greek speech)
+  const MIC = (() => {
+    const A = DESK && DESK.asr ? DESK.asr : null;
+    const SR = !A && !EMBEDDED ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
+    const btn = $('mic'), st = { on: false, rec: null, stop: null };
+    btn.hidden = !(SR || A);
+    $('sf').classList.toggle('hasmic', !btn.hidden);
+    const say = (t, cls) => { const m = $('micst'); m.textContent = t || ''; m.hidden = !t; m.className = 'micst' + (cls ? ' ' + cls : ''); };
+    function setOn(v) {
+      st.on = v;
+      btn.classList.toggle('on', v);
+      btn.setAttribute('aria-pressed', v);
+      btn.setAttribute('aria-label', v ? 'Τέλος ομιλίας' : 'Αναζήτηση με φωνή');
+    }
+    function submit(text) {
+      const q = String(text || '').replace(/\s+/g, ' ').replace(/[.。]+$/, '').trim();
+      if (!q) return;
+      $('q').value = q;
+      if ($('sf').requestSubmit) $('sf').requestSubmit(); else $('go').click();
+    }
+    function web() {
+      const r = new SR();
+      r.lang = 'el-GR';
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+      r.continuous = false;
+      let heard = '', failed = false;
+      r.onresult = e => {
+        heard = '';
+        for (let k = 0; k < e.results.length; k++) heard += e.results[k][0].transcript;
+        $('q').value = heard.trim();
+      };
+      r.onerror = e => {
+        failed = true;
+        const M = { 'not-allowed': 'Δεν δόθηκε άδεια για το μικρόφωνο.', 'service-not-allowed': 'Ο browser δεν επιτρέπει αναγνώριση φωνής εδώ.', 'no-speech': 'Δεν άκουσα τίποτα. Πάτα το μικρόφωνο και μίλα.', 'audio-capture': 'Δεν βρέθηκε μικρόφωνο.', network: 'Η αναγνώριση φωνής θέλει internet.', 'language-not-supported': 'Η συσκευή δεν αναγνωρίζει ελληνική ομιλία.' };
+        if (e.error !== 'aborted') say(M[e.error] || 'Η αναγνώριση φωνής σταμάτησε.', 'bad');
+      };
+      r.onend = () => {
+        setOn(false);
+        st.rec = null;
+        if (heard.trim()) { say(''); submit(heard); } else if (!failed) say('Δεν άκουσα τίποτα. Πάτα το μικρόφωνο και μίλα.', 'bad');
+      };
+      st.rec = r;
+      setOn(true);
+      say('Σε ακούω… πες τι ψάχνεις.');
+      try { r.start(); } catch (e) { setOn(false); st.rec = null; say('Η αναγνώριση φωνής δεν ξεκίνησε.', 'bad'); }
+    }
+    // ---- Windows app: the model is downloaded once, then everything stays on the computer
+    const VMD = $('vmd');
+    const ipcMsg = e => String(e && e.message || e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '');
+    function model(s) {
+      return new Promise(resolve => {
+        let busy = false, off = null, done = false;
+        const finish = ok => { if (done) return; done = true; if (off) off(); if (VMD.open) VMD.close(); resolve(ok); };
+        $('vmsz').textContent = `περίπου ${nf(Math.round(s.bytes / 1e6))} MB`;
+        $('vmst').textContent = '';
+        $('vmpb').hidden = true;
+        $('vmbar').style.width = '0';
+        $('vmgo').disabled = false;
+        $('vmgo').onclick = async () => {
+          busy = true;
+          $('vmgo').disabled = true;
+          $('vmpb').hidden = false;
+          $('vmst').textContent = 'Κατεβαίνει…';
+          off = A.onProgress(p => {
+            const pc = p.total ? Math.floor(100 * p.got / p.total) : 0;
+            $('vmbar').style.width = pc + '%';
+            $('vmst').textContent = `Κατεβαίνει: ${pc}% (${nf(Math.round(p.got / 1e6))} από ${nf(Math.round(p.total / 1e6))} MB)`;
+          });
+          try { await A.download(); busy = false; finish(true); }
+          catch (e) { busy = false; $('vmgo').disabled = false; $('vmst').textContent = 'Η λήψη δεν ολοκληρώθηκε: ' + ipcMsg(e); }
+        };
+        $('vmno').onclick = $('vmx').onclick = () => { if (busy) A.cancel(); finish(false); };
+        VMD.onclose = () => { if (busy) A.cancel(); finish(false); };
+        if (VMD.showModal) VMD.showModal(); else VMD.setAttribute('open', '');
+      });
+    }
+    function resample(x, from, to) {
+      const r = from / to, n = Math.floor(x.length / r), y = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const a = Math.floor(i * r), b = Math.max(a + 1, Math.floor((i + 1) * r));
+        let s = 0;
+        for (let k = a; k < b && k < x.length; k++) s += x[k];
+        y[i] = s / (b - a);
+      }
+      return y;
+    }
+    async function desk() {
+      let s;
+      try { s = await A.state(); } catch (e) { say('Η αναζήτηση με φωνή δεν είναι διαθέσιμη: ' + ipcMsg(e), 'bad'); return; }
+      if (!s.ready && !(await model(s))) return;
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      catch (e) {
+        say(e && e.name === 'NotAllowedError' ? 'Τα Windows δεν δίνουν το μικρόφωνο: Ρυθμίσεις → Απόρρητο → Μικρόφωνο → «Να επιτρέπεται στις εφαρμογές υπολογιστή».' : 'Δεν βρέθηκε μικρόφωνο.', 'bad');
+        return;
+      }
+      let ctx;
+      try { ctx = new AudioContext({ sampleRate: 16000 }); } catch (e) { ctx = new AudioContext(); }
+      const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), rate = ctx.sampleRate;
+      const bufs = [];
+      let n = 0, speech = false, quiet = 0, floor = 0, t = 0, done = false;
+      const finish = async how => {
+        if (done) return;
+        done = true;
+        proc.onaudioprocess = null;
+        try { proc.disconnect(); src.disconnect(); } catch (e) { /* closed */ }
+        stream.getTracks().forEach(k => k.stop());
+        ctx.close().catch(() => {});
+        setOn(false);
+        st.stop = null;
+        if (how === 'cancel') { say(''); return; }
+        if (!speech) { say('Δεν άκουσα τίποτα. Πάτα το μικρόφωνο και μίλα.', 'bad'); return; }
+        let pcm = new Float32Array(n);
+        let o = 0;
+        for (const b of bufs) { pcm.set(b, o); o += b.length; }
+        if (rate !== 16000) pcm = resample(pcm, rate, 16000);
+        say('Καταλαβαίνω τι είπες…');
+        btn.classList.add('busy');
+        try {
+          const text = await A.transcribe(pcm);
+          if (text && text.trim()) { say(''); submit(text); } else say('Δεν κατάλαβα. Δοκίμασε ξανά, πιο κοντά στο μικρόφωνο.', 'bad');
+        } catch (e) { say('Η αναγνώριση δεν έγινε: ' + ipcMsg(e), 'bad'); }
+        finally { btn.classList.remove('busy'); }
+      };
+      proc.onaudioprocess = e => {
+        const x = e.inputBuffer.getChannelData(0);
+        bufs.push(new Float32Array(x));
+        n += x.length;
+        t += x.length / rate;
+        let s2 = 0;
+        for (let i = 0; i < x.length; i++) s2 += x[i] * x[i];
+        const rms = Math.sqrt(s2 / x.length);
+        if (t < 0.3) { floor = Math.max(floor, rms); return; }
+        if (rms > Math.max(0.012, floor * 2.5)) { speech = true; quiet = 0; } else if (speech) quiet += x.length / rate;
+        if ((speech && quiet > 1.3) || t > 15 || (!speech && t > 7)) finish('end');
+      };
+      src.connect(proc);
+      proc.connect(ctx.destination);
+      st.stop = () => finish('end');
+      setOn(true);
+      say('Σε ακούω… πες τι ψάχνεις. Σταματώ μόλις σωπάσεις.');
+    }
+    btn.addEventListener('click', () => {
+      if (st.on) { if (st.rec) st.rec.stop(); if (st.stop) st.stop(); return; }
+      if (btn.classList.contains('busy')) return;
+      TTS.stop();
+      if (SR) web(); else if (A) desk();
+    });
+    return { say };
+  })();
+
+  // ---------- the login screen and the account
+  const AU = { mode: '' };
+  const AUTXT = {
+    create: ['Φτιάξε τον λογαριασμό σου', 'Διάλεξε όνομα χρήστη και κωδικό. Θα σου τα ζητάει κάθε φορά που ανοίγεις την εφαρμογή.', 'Δημιουργία λογαριασμού'],
+    login: ['Σύνδεση', 'Γράψε το όνομα χρήστη και τον κωδικό σου.', 'Σύνδεση'],
+    change: ['Αλλαγή κωδικού', 'Γράψε τον τωρινό κωδικό και μετά τον καινούριο δύο φορές.', 'Αλλαγή κωδικού'],
+    reset: ['Ξέχασες τον κωδικό;', 'Ο κωδικός δεν φυλάγεται πουθενά, γι’ αυτό δεν ανακτάται. Μπορείς να σβήσεις τον λογαριασμό από αυτή τη συσκευή και να φτιάξεις καινούριο. Μαζί σβήνεται το κλειδί του AI, που θα χρειαστεί να το ξαναβάλεις· οι νόμοι και οι άλλες ρυθμίσεις μένουν.', 'Σβήσιμο λογαριασμού']
+  };
+  const auMsg = (t, cls) => { $('aumsg').textContent = t || ''; $('aumsg').className = cls || ''; };
+  function authShow(mode, msg, cls) {
+    AU.mode = mode;
+    const [t, d, go] = AUTXT[mode];
+    $('aut').textContent = t;
+    $('aud').textContent = d;
+    $('augo').textContent = go;
+    $('augo').classList.toggle('dng', mode === 'reset');
+    $('auu').hidden = mode === 'change' || mode === 'reset';
+    $('auo').hidden = mode !== 'change';
+    $('aup').hidden = mode === 'reset';
+    $('aup2').hidden = mode !== 'create' && mode !== 'change';
+    $('aurmw').hidden = mode !== 'create' && mode !== 'login';
+    $('aupl').textContent = mode === 'change' ? 'Νέος κωδικός' : 'Κωδικός';
+    $('aupass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    $('auuser').autocomplete = mode === 'create' ? 'off' : 'username';
+    $('aufgt').hidden = mode !== 'login';
+    $('aucancel').hidden = mode !== 'change' && mode !== 'reset';
+    $('aucancel').textContent = mode === 'reset' ? 'Πίσω στη σύνδεση' : 'Άκυρο';
+    $('aufine').textContent = mode === 'reset' ? '' : 'Ο λογαριασμός υπάρχει μόνο σε αυτή τη συσκευή και ο κωδικός δεν στέλνεται πουθενά.';
+    for (const id of ['auuser', 'auold', 'aupass', 'aupass2']) { $(id).value = ''; if (id !== 'auuser') $(id).type = 'password'; }
+    for (const b of $('auf').querySelectorAll('.eye')) b.setAttribute('aria-pressed', 'false');
+    if (mode === 'create' || mode === 'login') $('aurm').checked = false;
+    auMsg(msg, cls || (msg ? 'bad' : ''));
+    $('auth').hidden = false;
+    if (mode !== 'change') document.documentElement.classList.add('lock');
+    TTS.stop();
+    setTimeout(() => $(mode === 'change' ? 'auold' : mode === 'reset' ? 'augo' : 'auuser').focus(), 30);
+  }
+  function authDone() {
+    $('auth').hidden = true;
+    document.documentElement.classList.remove('lock');
+    $('usrb').hidden = !AUTH.on;
+    $('usrn').textContent = AUTH.user() || 'Λογαριασμός';
+  }
+  $('auf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = AU.mode, go = $('augo');
+    if (go.disabled) return;
+    go.disabled = true;
+    auMsg(m === 'reset' ? '' : 'Μισό λεπτό…');
+    try {
+      if (m === 'create') await AUTH.create($('auuser').value, $('aupass').value, $('aupass2').value, $('aurm').checked);
+      else if (m === 'login') await AUTH.login($('auuser').value, $('aupass').value, $('aurm').checked);
+      else if (m === 'change') await AUTH.change($('auold').value, $('aupass').value, $('aupass2').value);
+      else { await AUTH.reset(); authShow('create', 'Ο λογαριασμός σβήστηκε. Φτιάξε καινούριο.', 'ok'); return; }
+      authDone();
+      if (m === 'change') openAcc('Ο κωδικός άλλαξε.');
+    } catch (err) {
+      auMsg(err && err.message ? err.message : 'Κάτι πήγε στραβά. Δοκίμασε ξανά.', 'bad');
+      if (m === 'login') { $('aupass').value = ''; $('aupass').focus(); }
+    } finally { go.disabled = false; }
+  });
+  $('auf').addEventListener('click', e => {
+    const b = e.target.closest('.eye');
+    if (!b) return;
+    const i = $(b.dataset.for), show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    b.setAttribute('aria-pressed', show);
+    b.setAttribute('aria-label', show ? 'Απόκρυψη κωδικού' : 'Εμφάνιση κωδικού');
+  });
+  $('aufgt').addEventListener('click', () => authShow('reset'));
+  $('aucancel').addEventListener('click', () => { if (AU.mode === 'reset') authShow('login'); else authDone(); });
+  $('auth').addEventListener('keydown', e => { if (e.key === 'Escape' && AU.mode === 'change') authDone(); });
+  const ACCD = $('accd');
+  function openAcc(msg) {
+    $('accu').textContent = AUTH.user();
+    $('accst').textContent = msg || '';
+    if (!ACCD.open) { if (ACCD.showModal) ACCD.showModal(); else ACCD.setAttribute('open', ''); }
+  }
+  const closeAcc = () => { if (ACCD.close) ACCD.close(); else ACCD.removeAttribute('open'); };
+  $('usrb').addEventListener('click', () => openAcc());
+  $('accx').addEventListener('click', closeAcc);
+  ACCD.addEventListener('click', e => { if (e.target === ACCD) closeAcc(); });
+  $('accpw').addEventListener('click', () => { closeAcc(); authShow('change'); });
+  async function logout() { TTS.stop(); await AUTH.logout(); location.reload(); }
+  $('accout').addEventListener('click', logout);
+  // the Windows app's menu calls these
+  window.nomoAuth = { change: () => { if (AUTH.on && AUTH.user()) { closeAcc(); authShow('change'); } }, logout: () => { if (AUTH.on && AUTH.user()) logout(); } };
+  if (AUTH.on) {
+    const first = () => authShow(AUTH.acct() ? 'login' : 'create');
+    AUTH.restore().then(ok => (ok ? authDone() : first()), first);
+  } else document.documentElement.classList.remove('lock');
 
   // ---------- events
   $('profs').addEventListener('click', e => {
@@ -2059,6 +2769,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
   $('list').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.spk) { speakCard(+b.dataset.spk, +b.dataset.a); return; }
     if (b.dataset.retry) { run(); return; }
     if (b.dataset.clear) { S.cat = ''; S.ev = ''; S.shown = 20; render(); return; }
     if (b.dataset.net) { openNet(+b.dataset.net); return; }
@@ -2137,6 +2848,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
     copyText($('rdc'), `${citation(doc, E.ix.label[a])}${E.ix.head[a] ? '\n' + E.ix.head[a] : ''}\n\n${E.ix.text(a)}`, 'Αντιγράφηκε');
   });
   document.addEventListener('keydown', e => {
+    if (!$('auth').hidden) return;
     if (e.key === '/' && !RD.open && !ND.open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
     if (RD.open && !ND.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && document.activeElement.tagName !== 'SELECT') {
       e.preventDefault();
