@@ -1,0 +1,32 @@
+{
+  "_": "Ελληνικό Whisper small (emilios/whisper-el-sm-farsipal-e8, άδεια Apache-2.0) σε ONNX 8 bit, για την αναζήτηση με φωνή. Φτιάχνεται από το .github/workflows/ai-voice.yml.",
+  "version": "whisper-small-el-1",
+  "base": "https://github.com/claudeprojectflou-stack/nomothesia/releases/download/ai-voice/",
+  "files": [
+    {
+      "name": "voice-config.json",
+      "size": 3895,
+      "sha256": "bc12538c056798ae79cb059ca4c86f94c617335bf39d34b44d05029e789b0a4a"
+    },
+    {
+      "name": "voice-tokens.json",
+      "size": 596494,
+      "sha256": "aee807124d3317929f25a172fb93533d8c688cf6477e993ceebdc53b7051d32c"
+    },
+    {
+      "name": "voice-mel.bin",
+      "size": 64320,
+      "sha256": "039ce818842793b3547f84ca19dbf32488538b14016d3cb259342ed6667903c4"
+    },
+    {
+      "name": "voice-encoder.onnx",
+      "size": 98135018,
+      "sha256": "2eda6fe770a86e3d0b84eac6a94847d8995388ab099b554ac7703db4a7f4b666"
+    },
+    {
+      "name": "voice-decoder.onnx",
+      "size": 196381084,
+      "sha256": "ae7c56d36a9003805c4f65d6eebaa337b45105c029fd8322a2f730e858533361"
+    }
+  ]
+}

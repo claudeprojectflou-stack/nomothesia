@@ -2,7 +2,7 @@
   "name": "nomothesia",
   "productName": "Νομοθεσία ανά επάγγελμα",
   "version": "1.0.0",
-  "description": "Αναζήτηση στη νομοθεσία ανά επάγγελμα, χωρίς σύνδεση στο internet",
+  "description": "Αναζήτηση στη νομοθεσία ανά επάγγελμα, χωρίς σύνδεση στο internet, με ανάγνωση και αναζήτηση με φωνή",
   "author": "Nomothesia",
   "license": "UNLICENSED",
   "private": true,
@@ -13,7 +13,8 @@
     "dist": "electron-builder --win nsis --x64"
   },
   "dependencies": {
-    "electron-updater": "^6.6.2"
+    "electron-updater": "^6.6.2",
+    "onnxruntime-node": "1.31.1"
   },
   "devDependencies": {
     "electron": "45.7.0",
@@ -26,9 +27,15 @@
     "files": [
       "main.js",
       "preload.js",
+      "asr.js",
+      "tts.ps1",
+      "voice.json",
       "icon.png",
       "package.json",
-      "app/**/*"
+      "app/**/*",
+      "!node_modules/onnxruntime-node/bin/napi-v*/darwin/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/linux/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**"
     ],
     "asar": true,
     "electronLanguages": [
@@ -75,6 +82,9 @@
       "deleteAppDataOnUninstall": true,
       "include": "build/installer.nsh",
       "artifactName": "Nomothesia-Setup-${version}.${ext}"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/onnxruntime-node/bin/**"
+    ]
   }
 }

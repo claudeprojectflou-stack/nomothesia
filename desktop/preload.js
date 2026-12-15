@@ -1,5 +1,6 @@
 'use strict';
-// The page gets only these few functions from the app: its version and the updates (check, progress, install).
+// The page gets only these few functions from the app: its version, the updates (check, progress, install),
+// the Windows voices for reading aloud, and the Greek speech recognition for searching by voice.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('nomoDesktop', {
@@ -10,5 +11,21 @@ contextBridge.exposeInMainWorld('nomoDesktop', {
     const f = (_e, s) => cb(s);
     ipcRenderer.on('upd:status', f);
     return () => ipcRenderer.removeListener('upd:status', f);
+  },
+  tts: {
+    voices: () => ipcRenderer.invoke('tts:voices'),
+    speak: text => ipcRenderer.invoke('tts:speak', String(text)),
+    settings: () => ipcRenderer.invoke('tts:settings')
+  },
+  asr: {
+    state: () => ipcRenderer.invoke('asr:state'),
+    download: () => ipcRenderer.invoke('asr:download'),
+    cancel: () => ipcRenderer.invoke('asr:cancel'),
+    transcribe: pcm => ipcRenderer.invoke('asr:transcribe', pcm instanceof Float32Array ? pcm : new Float32Array(pcm)),
+    onProgress: cb => {
+      const f = (_e, p) => cb(p);
+      ipcRenderer.on('asr:progress', f);
+      return () => ipcRenderer.removeListener('asr:progress', f);
+    }
   }
 });

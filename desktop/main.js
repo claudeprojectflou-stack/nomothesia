@@ -1,9 +1,13 @@
 'use strict';
 // Νομοθεσία ανά επάγγελμα: the search page and all its data run from inside the app, without internet.
 // The page is served over an app:// scheme because fetch() cannot read file:// URLs.
-// Only the AI answers go online, straight to the Claude API with the user's own key.
+// Only the AI answers go online, straight to the Claude API with the user's own key, and the voice model
+// is downloaded once, the first time the microphone is used.
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, protocol, session, shell } = require('electron');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 const ROOT = path.join(__dirname, 'app');
@@ -81,6 +85,129 @@ ipcMain.handle('upd:install', () => {
   if (updater && upd.state === 'ready') setImmediate(() => updater.quitAndInstall());
 });
 
+// ---------------------------------------------------------------- reading aloud with the Windows voices
+// Electron only sees the old SAPI voices, and Windows has no Greek one there. The Greek voice of Windows 10/11
+// (Microsoft Stefanos) is a «OneCore» voice, reachable through Windows.Media.SpeechSynthesis: tts.ps1 asks it,
+// in one PowerShell that stays open while the app runs.
+let tts = null;
+function ttsProc() {
+  if (process.platform !== 'win32') throw new Error('Η φωνή των Windows υπάρχει μόνο στα Windows.');
+  if (tts && tts.alive) return tts;
+  const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const script = fs.readFileSync(path.join(__dirname, 'tts.ps1'), 'utf8');
+  const p = spawn(exe, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
+    { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  const t = { p, alive: true, seq: 0, wait: new Map(), buf: '' };
+  const fail = msg => {
+    t.alive = false;
+    for (const w of t.wait.values()) w.rej(new Error(msg));
+    t.wait.clear();
+    if (tts === t) tts = null;
+  };
+  p.stdout.setEncoding('utf8');
+  p.stdout.on('data', d => {
+    t.buf += d;
+    for (let k; (k = t.buf.indexOf('\n')) >= 0;) {
+      const line = t.buf.slice(0, k).trim();
+      t.buf = t.buf.slice(k + 1);
+      let m;
+      try { m = JSON.parse(line); } catch (e) { continue; }
+      const w = t.wait.get(m.id);
+      if (!w) continue;
+      t.wait.delete(m.id);
+      if (m.ok) w.res(m); else w.rej(new Error(m.error === 'novoice' ? 'Δεν υπάρχει ελληνική φωνή στα Windows.' : m.error || 'Η φωνή των Windows δεν απάντησε.'));
+    }
+  });
+  p.stderr.on('data', () => {});
+  p.on('error', () => fail('Η φωνή των Windows δεν ξεκίνησε.'));
+  p.on('exit', () => fail('Η φωνή των Windows σταμάτησε.'));
+  tts = t;
+  return t;
+}
+function ttsAsk(req, ms) {
+  const t = ttsProc();
+  const id = ++t.seq;
+  return new Promise((res, rej) => {
+    const timer = setTimeout(() => { t.wait.delete(id); rej(new Error('Η φωνή των Windows δεν απάντησε.')); }, ms);
+    t.wait.set(id, { res: v => { clearTimeout(timer); res(v); }, rej: e => { clearTimeout(timer); rej(e); } });
+    t.p.stdin.write(JSON.stringify({ id, ...req }) + '\n');
+  });
+}
+ipcMain.handle('tts:voices', async () => {
+  try { return (await ttsAsk({ op: 'voices' }, 30000)).voices || []; } catch (e) { return []; }
+});
+ipcMain.handle('tts:speak', async (_e, text) => {
+  const r = await ttsAsk({ op: 'speak', lang: 'el', text: Buffer.from(String(text).slice(0, 4000), 'utf8').toString('base64') }, 60000);
+  return Buffer.from(r.wav, 'base64');
+});
+ipcMain.handle('tts:settings', () => shell.openExternal('ms-settings:speech'));
+
+// ---------------------------------------------------------------- searching by voice (Greek Whisper on the computer)
+// The model (about 295 MB) comes from the «ai-voice» pre-release of the project, the first time the microphone is
+// used, and every file is checked against the SHA-256 that this build carries in voice.json.
+const VOICE = require('./voice.json');
+const VOICE_TOTAL = VOICE.files.reduce((a, f) => a + f.size, 0);
+const voiceDir = () => path.join(app.getPath('userData'), 'voice', VOICE.version);
+let whisper = null, voiceDl = null;
+function voiceReady() {
+  const d = voiceDir();
+  return VOICE.files.every(f => { try { return fs.statSync(path.join(d, f.name)).size === f.size; } catch (e) { return false; } });
+}
+async function voiceDownload(progress) {
+  if (voiceReady()) return true;
+  if (voiceDl) return voiceDl.p;
+  const ctrl = new AbortController();
+  voiceDl = { ctrl, p: (async () => {
+    const d = voiceDir();
+    fs.mkdirSync(d, { recursive: true });
+    let done = 0;
+    for (const f of VOICE.files) {
+      const dest = path.join(d, f.name);
+      try { if (fs.statSync(dest).size === f.size) { done += f.size; continue; } } catch (e) { /* not yet */ }
+      const part = dest + '.part';
+      const r = await net.fetch(VOICE.base + f.name, { signal: ctrl.signal });
+      if (!r.ok) throw new Error(`ο server απάντησε ${r.status}`);
+      const hash = crypto.createHash('sha256'), out = fs.createWriteStream(part);
+      let got = 0, last = 0;
+      try {
+        for await (const chunk of r.body) {
+          const b = Buffer.from(chunk);
+          hash.update(b);
+          got += b.length;
+          if (!out.write(b)) await new Promise(res => out.once('drain', res));
+          if (Date.now() - last > 200) { last = Date.now(); progress({ got: done + got, total: VOICE_TOTAL }); }
+        }
+      } finally { await new Promise(res => out.end(res)); }
+      if (got !== f.size || hash.digest('hex') !== f.sha256) { fs.rmSync(part, { force: true }); throw new Error('το αρχείο ήρθε χαλασμένο. Δοκίμασε ξανά.'); }
+      fs.renameSync(part, dest);
+      done += f.size;
+      progress({ got: done, total: VOICE_TOTAL });
+    }
+    // older versions of the model are no longer needed
+    for (const v of fs.readdirSync(path.dirname(d))) if (v !== VOICE.version) fs.rmSync(path.join(path.dirname(d), v), { recursive: true, force: true });
+    return true;
+  })() };
+  try { return await voiceDl.p; }
+  catch (e) { throw new Error(ctrl.signal.aborted ? 'ακυρώθηκε.' : friendly(e)); }
+  finally { voiceDl = null; }
+}
+function asr() {
+  if (!whisper) {
+    const { Whisper } = require('./asr.js');
+    whisper = new Whisper(voiceDir());
+  }
+  return whisper;
+}
+ipcMain.handle('asr:state', () => ({ ready: voiceReady(), bytes: VOICE_TOTAL }));
+ipcMain.handle('asr:download', e => voiceDownload(p => { if (!e.sender.isDestroyed()) e.sender.send('asr:progress', p); }));
+ipcMain.handle('asr:cancel', () => { if (voiceDl) voiceDl.ctrl.abort(); });
+ipcMain.handle('asr:transcribe', async (_e, pcm) => {
+  if (!voiceReady()) throw new Error('το μοντέλο φωνής δεν έχει κατέβει.');
+  const x = pcm instanceof Float32Array ? pcm : Float32Array.from(pcm || []);
+  if (x.length < 1600) return '';
+  return asr().transcribe(x.length > 16000 * 30 ? x.subarray(0, 16000 * 30) : x);
+});
+
 // ---------------------------------------------------------------- the page
 async function serve(req) {
   const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '') || 'index.html';
@@ -90,6 +217,12 @@ async function serve(req) {
   const type = MIME[path.extname(file).toLowerCase()];
   if (!res.ok || !type) return res;
   return new Response(res.body, { status: res.status, headers: { 'content-type': type } });
+}
+
+function page(js) {
+  if (!win) return;
+  win.show();
+  win.webContents.executeJavaScript(js).catch(() => {});
 }
 
 function menu() {
@@ -115,9 +248,16 @@ function menu() {
       ]
     },
     {
+      label: 'Λογαριασμός',
+      submenu: [
+        { label: 'Αλλαγή κωδικού…', click: () => page('window.nomoAuth && window.nomoAuth.change()') },
+        { label: 'Αποσύνδεση', click: () => page('window.nomoAuth && window.nomoAuth.logout()') }
+      ]
+    },
+    {
       label: 'Βοήθεια',
       submenu: [
-        { label: 'Έλεγχος για ενημερώσεις', click: () => { if (!win) return; win.show(); win.webContents.executeJavaScript("document.getElementById('updb') && document.getElementById('updb').click()").catch(() => {}); } },
+        { label: 'Έλεγχος για ενημερώσεις', click: () => page("document.getElementById('updb') && document.getElementById('updb').click()") },
         { label: `Έκδοση ${app.getVersion()}`, enabled: false }
       ]
     }
@@ -153,10 +293,45 @@ function createWindow() {
   win.loadURL(HOME);
 }
 
+// ---------------------------------------------------------------- self-test for the Windows build check (CI only)
+// NOMO_SELFTEST=<out.json> runs the native parts without a window: onnxruntime-node from the packaged app, the
+// Windows voices through PowerShell and, with NOMO_SELFTEST_VOICE=<model dir>, one Greek transcription.
+async function selftest(out) {
+  const res = { version: app.getVersion(), packaged: app.isPackaged };
+  try { res.ort = typeof require('onnxruntime-node').InferenceSession; } catch (e) { res.ortError = String(e && e.stack || e); }
+  try { res.voices = await (async () => (await ttsAsk({ op: 'voices' }, 90000)).voices || [])(); } catch (e) { res.ttsError = String(e && e.message || e); }
+  try {
+    const el = (res.voices || []).some(v => /^el/i.test(v.lang));
+    const r = await ttsAsk({ op: 'speak', lang: el ? 'el' : 'en', text: Buffer.from(el ? 'Δοκιμή ελληνικής φωνής.' : 'Voice test.', 'utf8').toString('base64') }, 90000);
+    const wav = Buffer.from(r.wav, 'base64');
+    res.speak = { lang: el ? 'el' : 'en', bytes: wav.length, riff: wav.subarray(0, 4).toString('latin1') };
+  } catch (e) { res.speakError = String(e && e.message || e); }
+  const dir = process.env.NOMO_SELFTEST_VOICE;
+  if (dir) {
+    try {
+      const { Whisper } = require('./asr.js');
+      const b = fs.readFileSync(path.join(dir, 's4.pcm16'));
+      const pcm = Float32Array.from(new Int16Array(b.buffer, b.byteOffset, b.length / 2), v => v / 32768);
+      const w = new Whisper(dir);
+      for (const k of ['first', 'second']) {
+        const t0 = Date.now();
+        let tm = null;
+        const text = await w.transcribe(pcm, { timing: t => { tm = t; } });
+        res['asr_' + k] = { text, ms: Date.now() - t0, timing: tm };
+      }
+    } catch (e) { res.asrError = String(e && e.stack || e); }
+  }
+  fs.writeFileSync(out, JSON.stringify(res, null, 1));
+  if (tts) { try { tts.p.kill(); } catch (e) { /* gone */ } }
+  app.exit(0);
+}
+
 app.whenReady().then(() => {
+  if (process.env.NOMO_SELFTEST) { selftest(process.env.NOMO_SELFTEST); return; }
   protocol.handle('app', serve);
-  // the page only needs to copy text; refuse camera, location, notifications and the rest
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'clipboard-sanitized-write'));
+  // the page needs to copy text and, for searching by voice, the microphone; camera, location and the rest are refused
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) =>
+    cb(perm === 'clipboard-sanitized-write' || (perm === 'media' && !!d && Array.isArray(d.mediaTypes) && d.mediaTypes.length > 0 && d.mediaTypes.every(t => t === 'audio'))));
   session.defaultSession.setSpellCheckerEnabled(false);  // no dictionary downloads: the app works offline
   // the page's own origin is app://nomothesia; make sure the Claude API answers it (CORS), whatever it sends back
   session.defaultSession.webRequest.onHeadersReceived({ urls: ['https://api.anthropic.com/*'] }, (d, cb) => {
@@ -179,3 +354,4 @@ app.on('second-instance', () => {
 });
 
 app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => { if (tts) { try { tts.p.kill(); } catch (e) { /* gone */ } } });
