@@ -1,0 +1,79 @@
+{
+  "name": "nomothesia",
+  "productName": "Νομοθεσία ανά επάγγελμα",
+  "version": "1.0.0",
+  "description": "Αναζήτηση στη νομοθεσία ανά επάγγελμα, χωρίς σύνδεση στο internet",
+  "author": "Nomothesia",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "repository": "github:claudeprojectflou-stack/nomothesia",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "gr.nomothesia.desktop",
+    "productName": "Νομοθεσία ανά επάγγελμα",
+    "executableName": "Nomothesia",
+    "files": [
+      "main.js",
+      "icon.png",
+      "package.json",
+      "app/**/*"
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "el",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "claudeprojectflou-stack",
+        "repo": "nomothesia",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Νομοθεσία ανά επάγγελμα",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerLanguages": [
+        "el_GR"
+      ],
+      "language": "1032",
+      "warningsAsErrors": false,
+      "deleteAppDataOnUninstall": true,
+      "include": "build/installer.nsh",
+      "artifactName": "Nomothesia-Setup-${version}.${ext}"
+    }
+  }
+}
