@@ -272,8 +272,10 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
   // ---- the page's «Ενημερώσεις» button: look for a new version now, and switch to it
   window.nomoPWA = {
     async check() {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (!reg) return { state: 'error', message: 'η εφαρμογή δεν έχει εγκατασταθεί ακόμα σε αυτόν τον browser.' };
+      let reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 4000))]);
+      // no service worker (blocked by the browser): the page comes straight from the server, always the newest
+      if (!reg) return { state: 'none' };
       try { await reg.update(); }
       catch (e) { return { state: 'error', message: navigator.onLine === false ? 'δεν υπάρχει σύνδεση στο internet.' : 'δεν απάντησε ο server. Δοκίμασε ξανά σε λίγο.' }; }
       const w = reg.installing || reg.waiting;
