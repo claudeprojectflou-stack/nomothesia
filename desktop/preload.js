@@ -1,5 +1,6 @@
 'use strict';
-// The page gets only these few functions from the app: its version, the updates (check, progress, install),
+// The page gets only these few functions from the app: its version, the updates (check, progress, install, or
+// install a setup file the administrator picks),
 // the Windows voices for reading aloud, and the Greek speech recognition for searching by voice.
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -7,6 +8,8 @@ contextBridge.exposeInMainWorld('nomoDesktop', {
   version: () => ipcRenderer.invoke('app:version'),
   check: () => ipcRenderer.invoke('upd:check'),
   install: () => ipcRenderer.invoke('upd:install'),
+  pickUpdate: () => ipcRenderer.invoke('upd:pick'),
+  installUpdateFile: () => ipcRenderer.invoke('upd:file'),
   onStatus: cb => {
     const f = (_e, s) => cb(s);
     ipcRenderer.on('upd:status', f);

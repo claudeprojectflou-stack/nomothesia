@@ -85,6 +85,86 @@ ipcMain.handle('upd:install', () => {
   if (updater && upd.state === 'ready') setImmediate(() => updater.quitAndInstall());
 });
 
+// ---- updating from a file the administrator picks (a computer without internet, or a chosen version).
+// Only a «Nomothesia-Setup-….exe» of this app is accepted: its version information (in the first part of the
+// file) must name this product, and it says which version it is. The installer runs silently, over the current
+// installation, and starts the app again, exactly as the automatic updates do.
+const PRODUCT = require('./package.json').productName;
+let picked = null;
+function inspectInstaller(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const head = Buffer.alloc(2 * 1024 * 1024);
+    const n = fs.readSync(fd, head, 0, head.length, 0);
+    const h = head.subarray(0, n);
+    if (n < 64 || h[0] !== 0x4d || h[1] !== 0x5a) return { ok: false, reason: 'δεν είναι πρόγραμμα εγκατάστασης των Windows.' };
+    const val = key => {
+      const k = Buffer.from(key + '\0', 'utf16le');
+      const i = h.indexOf(k);
+      if (i < 0) return '';
+      let j = i + k.length;
+      while (j % 4) j++;
+      let e = j;
+      while (e + 1 < h.length && (h[e] || h[e + 1])) e += 2;
+      return h.subarray(j, e).toString('utf16le');
+    };
+    const product = val('ProductName'), version = val('ProductVersion') || val('FileVersion');
+    if (product !== PRODUCT) return { ok: false, reason: `δεν είναι αρχείο εγκατάστασης της «${PRODUCT}».` };
+    if (!/^\d+\.\d+\.\d+/.test(version)) return { ok: false, reason: 'δεν γράφει ποια έκδοση είναι.' };
+    return { ok: true, version };
+  } finally { fs.closeSync(fd); }
+}
+const verCmp = (a, b) => {
+  const x = String(a).split(/[.-]/).map(n => parseInt(n, 10) || 0), y = String(b).split(/[.-]/).map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+  return 0;
+};
+ipcMain.handle('upd:pick', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Αρχείο ενημέρωσης', buttonLabel: 'Επιλογή',
+    filters: [{ name: 'Εγκατάσταση της Νομοθεσίας (Nomothesia-Setup-….exe)', extensions: ['exe'] }],
+    properties: ['openFile', 'dontAddToRecent']
+  });
+  picked = null;
+  if (r.canceled || !r.filePaths.length) return null;
+  const file = r.filePaths[0];
+  let info;
+  try { info = inspectInstaller(file); } catch (e) { info = { ok: false, reason: 'δεν διαβάζεται.' }; }
+  if (info.ok) picked = file;
+  return { name: path.basename(file), size: fs.statSync(file).size, current: app.getVersion(), ...info, newer: info.ok && verCmp(info.version, app.getVersion()) > 0 };
+});
+// Starts the installer the way electron-updater does: silently, over the current installation, and it opens the app
+// again at the end. An installation «for all users» needs administrator rights: then through elevate.exe (Windows asks).
+async function startInstaller(file, env = process.env) {
+  const info = inspectInstaller(file);   // again: the file may have changed since it was picked
+  if (!info.ok) throw new Error('Το αρχείο ' + info.reason);
+  const args = ['--updated', '/S', '--force-run'];
+  const run = (cmd, a) => new Promise((res, rej) => {
+    const p = spawn(cmd, a, { detached: true, stdio: 'ignore', env });
+    p.once('error', rej);
+    p.once('spawn', () => { p.unref(); res(); });
+  });
+  try {
+    await run(file, args);
+  } catch (e) {
+    const elevate = path.join(process.resourcesPath, 'elevate.exe');
+    if (!['EACCES', 'UNKNOWN', 'EPERM'].includes(e.code) || !fs.existsSync(elevate)) throw new Error('Η εγκατάσταση δεν ξεκίνησε: ' + e.message);
+    await run(elevate, [file, ...args]).catch(e2 => { throw new Error('Η εγκατάσταση δεν ξεκίνησε: ' + e2.message); });
+  }
+  return info;
+}
+ipcMain.handle('upd:file', async () => {
+  if (!picked) throw new Error('Διάλεξε πρώτα το αρχείο.');
+  if (process.platform !== 'win32') throw new Error('Η εγκατάσταση από αρχείο γίνεται μόνο στα Windows.');
+  await startInstaller(picked);
+  picked = null;
+  // the installer replaces the app's files, so the app steps aside; it is started again when it is done. An automatic
+  // update already downloaded must not install as well on the way out.
+  if (updater) updater.autoInstallOnAppQuit = false;
+  setTimeout(() => app.quit(), 400);
+  return true;
+});
+
 // ---------------------------------------------------------------- reading aloud with the Windows voices
 // Electron only sees the old SAPI voices, and Windows has no Greek one there. The Greek voice of Windows 10/11
 // (Microsoft Stefanos) is a «OneCore» voice, reachable through Windows.Media.SpeechSynthesis: tts.ps1 asks it,
@@ -250,6 +330,7 @@ function menu() {
     {
       label: 'Λογαριασμός',
       submenu: [
+        { label: 'Ρυθμίσεις διαχειριστή…', click: () => page('window.nomoAuth && window.nomoAuth.admin()') },
         { label: 'Αλλαγή κωδικού…', click: () => page('window.nomoAuth && window.nomoAuth.change()') },
         { label: 'Αποσύνδεση', click: () => page('window.nomoAuth && window.nomoAuth.logout()') }
       ]
@@ -298,6 +379,16 @@ function createWindow() {
 // Windows voices through PowerShell and, with NOMO_SELFTEST_VOICE=<model dir>, one Greek transcription.
 async function selftest(out) {
   const res = { version: app.getVersion(), packaged: app.isPackaged };
+  // NOMO_SELFTEST_INSTALL=<Nomothesia-Setup-….exe>: what «Εγκατάσταση και επανεκκίνηση» does, on the installed app.
+  // The installer and the app it opens again get no NOMO_SELFTEST variables, so they run normally.
+  if (process.env.NOMO_SELFTEST_INSTALL) {
+    const env = { ...process.env };
+    for (const k of Object.keys(env)) if (/^NOMO_SELFTEST/i.test(k)) delete env[k];
+    try { res.install = await startInstaller(process.env.NOMO_SELFTEST_INSTALL, env); } catch (e) { res.installError = String(e && e.message || e); }
+    fs.writeFileSync(out, JSON.stringify(res, null, 1));
+    app.exit(0);
+    return;
+  }
   try { res.ort = typeof require('onnxruntime-node').InferenceSession; } catch (e) { res.ortError = String(e && e.stack || e); }
   try { res.voices = await (async () => (await ttsAsk({ op: 'voices' }, 90000)).voices || [])(); } catch (e) { res.ttsError = String(e && e.message || e); }
   try {
@@ -306,6 +397,9 @@ async function selftest(out) {
     const wav = Buffer.from(r.wav, 'base64');
     res.speak = { lang: el ? 'el' : 'en', bytes: wav.length, riff: wav.subarray(0, 4).toString('latin1') };
   } catch (e) { res.speakError = String(e && e.message || e); }
+  if (process.env.NOMO_SELFTEST_SETUP) {
+    try { res.setup = inspectInstaller(process.env.NOMO_SELFTEST_SETUP); } catch (e) { res.setupError = String(e && e.message || e); }
+  }
   const dir = process.env.NOMO_SELFTEST_VOICE;
   if (dir) {
     try {
