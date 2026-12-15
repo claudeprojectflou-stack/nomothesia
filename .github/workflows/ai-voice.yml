@@ -4,17 +4,17 @@ name: Μοντέλο φωνής
 # Windows ούτε το Electron αναγνωρίζουν ελληνική ομιλία. Μετατρέπεται σε ONNX 8 bit, δοκιμάζεται σε ελληνικές
 # φράσεις και μπαίνει στο release «ai-voice». Από εκεί το κατεβάζει η εφαρμογή την πρώτη φορά που πατάς το
 # μικρόφωνο. Το release είναι pre-release και δεν επηρεάζει τις ενημερώσεις της εφαρμογής.
+# Τρέχει μόνο με το χέρι: η εφαρμογή ελέγχει τα αρχεία με το SHA-256 του desktop/voice.json, οπότε ένα νέο
+# μοντέλο ανεβαίνει σε νέο release (input «tag») και μετά αλλάζει το voice.json.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/ai-voice.yml"
-      - "tools/voice/**"
   workflow_dispatch:
     inputs:
       repo:
         description: "Ελληνικό Whisper στο Hugging Face"
         default: "emilios/whisper-el-sm-farsipal-e8"
+      tag:
+        description: "Release όπου ανεβαίνει (ποτέ πάνω σε αρχεία που χρησιμοποιεί ήδη η εφαρμογή)"
+        default: "ai-voice-2"
 
 permissions:
   contents: write
@@ -31,6 +31,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       HF_REPO: ${{ inputs.repo || 'emilios/whisper-el-sm-farsipal-e8' }}
+      TAG: ${{ inputs.tag || 'ai-voice-2' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,11 +51,12 @@ jobs:
       - name: Μετατροπή, συμπίεση και δοκιμή
         run: python3 tools/voice/convert.py "$HF_REPO" voice
 
-      - name: Ανέβασμα στο release ai-voice
+      - name: Ανέβασμα σε νέο release
         run: |
           ls -la voice
-          gh release view ai-voice -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create ai-voice -R "$GITHUB_REPOSITORY" --target main --prerelease --latest=false \
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target main --prerelease --latest=false \
               --title "Μοντέλο φωνής για την αναζήτηση με φωνή" \
               --notes "Ελληνικό Whisper small ($HF_REPO, άδεια Apache-2.0) σε ONNX 8 bit, για το πρόγραμμα των Windows. Δεν είναι έκδοση της εφαρμογής."
-          gh release upload ai-voice voice/* -R "$GITHUB_REPOSITORY" --clobber
+          # χωρίς --clobber: αρχεία που υπάρχουν ήδη δεν αντικαθίστανται
+          gh release upload "$TAG" voice/* -R "$GITHUB_REPOSITORY"
