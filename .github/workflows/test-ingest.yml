@@ -1,0 +1,57 @@
+name: Δοκιμή μετατροπής ΦΕΚ
+
+# Τρέχει όταν αλλάζει η μετατροπή (ingest/) ή χειροκίνητα: κατεβάζει μερικά ΦΕΚ Α΄, τα μετατρέπει και
+# αφήνει PDF και Markdown στον κλάδο «probe» για έλεγχο. Δεν αγγίζει τα δεδομένα ούτε τις εκδόσεις.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ingest/**"
+      - ".github/workflows/test-ingest.yml"
+  workflow_dispatch:
+    inputs:
+      numbers:
+        description: "Αριθμοί ΦΕΚ Α΄ (έτος:αριθμός)"
+        default: "2026:58 2026:59 2026:60 2026:100 2026:150 2026:200 2025:230"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-ingest
+  cancel-in-progress: true
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Εργαλεία PDF
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Λήψη και μετατροπή
+        env:
+          NUMBERS: ${{ inputs.numbers || '2026:58 2026:59 2026:60 2026:100 2026:150 2026:200 2025:230' }}
+        run: |
+          mkdir -p /tmp/probe
+          for yn in $NUMBERS; do
+            y=${yn%%:*}; n=${yn##*:}
+            url="https://ia37rg02wpsa01.blob.core.windows.net/fek/01/$y/${y}01$(printf %05d $n).pdf"
+            if curl -sfL -A "nomothesia-updater/1.0" -o "/tmp/probe/FEK-A-$n-$y.pdf" "$url"; then
+              python3 ingest/fetch_fek.py --pdf "/tmp/probe/FEK-A-$n-$y.pdf" --id "FEK-A-$n-$y" > "/tmp/probe/FEK-A-$n-$y.md"
+              pdftotext -enc UTF-8 -nopgbrk "/tmp/probe/FEK-A-$n-$y.pdf" "/tmp/probe/FEK-A-$n-$y.txt"
+              echo "ok $y/$n: $(wc -c < /tmp/probe/FEK-A-$n-$y.pdf) bytes, $(grep -c '^##### ' /tmp/probe/FEK-A-$n-$y.md) επικεφαλίδες άρθρων"
+            else
+              echo "δεν υπάρχει $y/$n"
+            fi
+            sleep 1
+          done
+          ls -la /tmp/probe
+
+      - name: Αποτελέσματα στον κλάδο probe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 ingest/gh_commit.py --orphan --root /tmp/probe probe "Δοκιμή μετατροπής: ${{ github.sha }}"
