@@ -11,13 +11,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # για τα αποθηκευμένα διανύσματα της αναζήτησης με νόημα (release ai-model)
 
 jobs:
   build:
     name: Δεδομένα και σελίδα
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -29,8 +29,36 @@ jobs:
           find corpus/gr -name '*.md' -exec sed -i 's/µ/μ/g' {} +
           echo "ΦΕΚ στη βάση: $(ls corpus/gr | wc -l)"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Μοντέλο AI και βιβλιοθήκες
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q onnx onnxruntime tokenizers numpy
+          mkdir -p ai-orig ai-cache
+          gh release download ai-model -R "$GITHUB_REPOSITORY" -D ai-orig -p model_quantized.onnx -p tokenizer.json -p tokenizer_config.json -p special_tokens_map.json -p config.json
+          gh release download ai-model -R "$GITHUB_REPOSITORY" -D ai-cache -p emb-cache.bin || echo "Χωρίς αποθηκευμένα διανύσματα: υπολογίζονται όλα από την αρχή."
+          python3 -I pipeline/ai/trim_model.py ai-orig pipeline/ai/keep_ids.json ai-model
+          npm ci --prefix pipeline/ai --no-audit --no-fund
+
       - name: Δεδομένα και σελίδα
+        env:
+          AI_MODEL_DIR: ai-model
+          AI_CACHE: ai-cache/emb-cache.bin
+          AI_CACHE_OUT: ${{ runner.temp }}/emb-cache.bin
         run: bash pipeline/build_all.sh corpus work site
+
+      - name: Διανύσματα για την επόμενη έκδοση
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload ai-model "$RUNNER_TEMP/emb-cache.bin" -R "$GITHUB_REPOSITORY" --clobber
 
       - name: Εφαρμογή για κινητά (PWA)
         run: python3 -I pipeline/make_pwa.py site pwa
