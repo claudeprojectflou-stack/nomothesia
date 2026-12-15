@@ -1,0 +1,71 @@
+name: Μοντέλο AI
+
+# Κατεβάζει το πολυγλωσσικό μοντέλο embeddings (multilingual-e5-small, άδεια MIT) που χρησιμοποιεί η αναζήτηση
+# με νόημα και το κρατά ως συνημμένα αρχεία στο release «ai-model». Από εκεί το παίρνουν οι εβδομαδιαίες
+# εκδόσεις, ώστε η εφαρμογή να δουλεύει χωρίς εξωτερικούς servers. Το release είναι pre-release και δεν
+# επηρεάζει τις ενημερώσεις της εφαρμογής.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ai-model.yml"
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Αποθετήριο στο Hugging Face"
+        default: "Xenova/multilingual-e5-small"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    name: Λήψη μοντέλου
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_REPO: ${{ inputs.repo || 'Xenova/multilingual-e5-small' }}
+    steps:
+      - name: Τι αρχεία ONNX υπάρχουν
+        run: |
+          curl -sfL "https://huggingface.co/api/models/$HF_REPO/tree/main/onnx" |
+            python3 -c "import json,sys; [print(f['path'], f.get('size')) for f in json.load(sys.stdin)]"
+
+      - name: Λήψη
+        run: |
+          mkdir -p m
+          for f in config.json tokenizer.json tokenizer_config.json special_tokens_map.json README.md onnx/model_quantized.onnx; do
+            curl -sfL --retry 3 -o "m/$(basename "$f")" "https://huggingface.co/$HF_REPO/resolve/main/$f"
+          done
+          (cd m && sha256sum * > SHA256SUMS && ls -la && cat SHA256SUMS)
+
+      - name: Έλεγχος ότι τρέχει
+        run: |
+          pip install -q onnxruntime tokenizers numpy
+          python3 - <<'EOF'
+          import numpy as np, onnxruntime as ort
+          from tokenizers import Tokenizer
+          tok = Tokenizer.from_file("m/tokenizer.json")
+          s = ort.InferenceSession("m/model_quantized.onnx")
+          print([(i.name, i.shape) for i in s.get_inputs()], [(o.name, o.shape) for o in s.get_outputs()])
+          texts = ["query: αποδοχή κληρονομιάς", "passage: Άρθρο 1846 ΑΚ: Ο κληρονόμος μπορεί να αποποιηθεί την κληρονομιά", "passage: Ο φόρος προστιθέμενης αξίας στις νέες οικοδομές"]
+          vs = []
+          for t in texts:
+              e = tok.encode(t)
+              feed = {"input_ids": np.array([e.ids], dtype=np.int64), "attention_mask": np.array([e.attention_mask], dtype=np.int64)}
+              if "token_type_ids" in [i.name for i in s.get_inputs()]:
+                  feed["token_type_ids"] = np.zeros_like(feed["input_ids"])
+              h = s.run(None, feed)[0][0]
+              v = h.mean(0); v /= np.linalg.norm(v); vs.append(v)
+              print(t[:40], len(e.ids), "tokens")
+          print("ομοιότητα με το σωστό:", float(vs[0] @ vs[1]), " με το άσχετο:", float(vs[0] @ vs[2]))
+          EOF
+
+      - name: Ανέβασμα στο release ai-model
+        run: |
+          gh release view ai-model -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create ai-model -R "$GITHUB_REPOSITORY" --target main --prerelease --latest=false \
+              --title "Μοντέλο AI για την αναζήτηση με νόημα" \
+              --notes "Αρχεία του $HF_REPO (άδεια MIT) για την αναζήτηση με νόημα. Δεν είναι έκδοση της εφαρμογής."
+          gh release upload ai-model m/* -R "$GITHUB_REPOSITORY" --clobber
