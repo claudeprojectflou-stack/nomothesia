@@ -3,8 +3,10 @@
 
 Usage: python3 -I make_pwa.py <site_dir> <out_dir>
 
-- copies the site, giving every data file a content hash in its name (v3/t-D-1.<hash>.json) so an installed copy
-  never mixes data from two weekly builds, and points v3/manifest-3.json at the new names
+- copies the site, giving every data file a content hash in its name (v3/t-D-1.<hash>.json, v3/e-D-1.<hash>.bin) so an
+  installed copy never mixes data from two weekly builds, and points v3/manifest-3.json at the new names
+- the search by meaning (ai/): its engine (ai/sem.mjs) is part of the page; the model and libraries are cached on first
+  use in a cache named after their content, so they are downloaded again only when they change
 - adds manifest.webmanifest, the icons, sw.js (offline cache, versioned per build) and .nojekyll
 - adds to index.html the install / update / "save everything for offline use" bar
 Only the phone build gets this: the Windows app and the Claude page use the plain site."""
@@ -25,11 +27,12 @@ shutil.copytree(site, out)
 v3 = os.path.join(out, "v3")
 renames, sizes = {}, {}
 for name in sorted(os.listdir(v3)):
-    if name == "manifest-3.json" or not name.endswith(".json"):
+    if name == "manifest-3.json" or not name.endswith((".json", ".bin")):
         continue
     p = os.path.join(v3, name)
     h = hashlib.sha256(open(p, "rb").read()).hexdigest()[:10]
-    new = f"{name[:-5]}.{h}.json"
+    stem, ext = os.path.splitext(name)
+    new = f"{stem}.{h}{ext}"
     os.rename(p, os.path.join(v3, new))
     renames["v3/" + name] = "v3/" + new
     sizes["v3/" + new] = os.path.getsize(os.path.join(v3, new))
@@ -86,8 +89,18 @@ links = man["links"][0]
 fonts = sorted("fonts/" + n for n in os.listdir(os.path.join(out, "fonts")))
 icons = sorted("icons/" + n for n in os.listdir(os.path.join(out, "icons")))
 shell = ["./", "index.html", "manifest.webmanifest"] + fonts + icons + ["v3/manifest-3.json"]
-all_data = sorted((u, n) for u, n in sizes.items() if u != "v3/manifest-3.json")
+all_data = sorted((u, n) for u, n in sizes.items() if u != "v3/manifest-3.json" and u.endswith(".json"))
 total = sum(n for _, n in all_data)
+# search by meaning: vectors (hashed, in the data cache) and the model with its libraries (their own cache)
+emb = man.get("emb") or {}
+sem_vectors = sorted((u, n) for u, n in sizes.items() if u.endswith(".bin"))
+ai_assets = [(u, n) for u, n in emb.get("assets", []) if not u.endswith("sem.mjs")]
+if any(u.endswith("sem.mjs") for u, _ in emb.get("assets", [])):
+    shell.append(next(u for u, _ in emb["assets"] if u.endswith("sem.mjs")))
+ai_digest = hashlib.sha256()
+for u, _ in ai_assets:
+    ai_digest.update(u.encode() + b"\0" + open(os.path.join(out, u), "rb").read())
+ai_cache = "nomothesia-ai-" + ai_digest.hexdigest()[:12]
 
 idx_path = os.path.join(out, "index.html")
 html = open(idx_path, encoding="utf-8").read()
@@ -98,11 +111,12 @@ digest.update(open(__file__, "rb").read())
 version = digest.hexdigest()[:12]
 
 SW = """/* Νομοθεσία ανά επάγγελμα: service worker, γραμμένο από το pipeline/make_pwa.py σε κάθε έκδοση. */
-const SHELL_CACHE = %(shell_cache)s, DATA_CACHE = "nomothesia-data";
+const SHELL_CACHE = %(shell_cache)s, DATA_CACHE = "nomothesia-data", AI_CACHE = %(ai_cache)s;
 const SHELL = %(shell)s;      // the page itself: replaced as a whole with every version
 const BOOT = %(boot)s;        // data the page needs to start
 const FILES = %(files)s;      // every data file of this version; their names carry a content hash
-const HASHED = /\\/v3\\/[^/]+\\.[0-9a-f]{10}\\.json$/;
+const AI = %(ai)s;            // model and libraries of the search by meaning: cached on first use
+const HASHED = /\\/v3\\/[^/]+\\.[0-9a-f]{10}\\.(json|bin)$/;
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -115,7 +129,8 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith("nomothesia-shell-") && k !== SHELL_CACHE) await caches.delete(k);
+    for (const k of await caches.keys())
+      if ((k.startsWith("nomothesia-shell-") && k !== SHELL_CACHE) || (k.startsWith("nomothesia-ai-") && k !== AI_CACHE)) await caches.delete(k);
     // texts saved for offline use stay; only files that no longer belong to the data are dropped
     const keep = new Set(FILES.map(u => new URL(u, self.registration.scope).href));
     const d = await caches.open(DATA_CACHE);
@@ -137,13 +152,17 @@ self.addEventListener("fetch", e => {
     const d = await caches.open(DATA_CACHE);
     const hit = (await s.match(req, { ignoreSearch: true })) || (await d.match(req, { ignoreSearch: true }));
     if (hit) return hit;
+    const ai = AI.some(u => url.href === new URL(u, self.registration.scope).href);
+    if (ai) { const a = await caches.open(AI_CACHE), h = await a.match(req, { ignoreSearch: true }); if (h) return h; }
     const res = await fetch(req);
     if (res.status === 200 && HASHED.test(url.pathname)) e.waitUntil(d.put(req, res.clone()));
+    else if (res.status === 200 && ai) e.waitUntil(caches.open(AI_CACHE).then(a => a.put(req, res.clone())));
     return res;
   })());
 });
 """ % {"shell_cache": json.dumps("nomothesia-shell-" + version), "shell": json.dumps(shell, ensure_ascii=False),
-       "boot": json.dumps([catalog, links]), "files": json.dumps([u for u, _ in all_data if u != "v3/manifest-3.json"])}
+       "boot": json.dumps([catalog, links]), "files": json.dumps([u for u, _ in all_data + sem_vectors]),
+       "ai_cache": json.dumps(ai_cache), "ai": json.dumps([u for u, _ in ai_assets])}
 with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
     f.write(SW)
 
@@ -168,7 +187,11 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
 <div class="pwa" id="pwa" role="status" aria-live="polite" hidden><p id="pwat"></p><button type="button" class="go" id="pwago"></button><button type="button" class="x" id="pwax" aria-label="Κλείσιμο">×</button></div>
 <script>
 (() => {
-  const DATA = 'nomothesia-data', ALL = %(all)s, TOTAL = %(total)d;
+  const DATA = 'nomothesia-data', AIC = %(ai_cache)s, TEXTS = %(all)s, SEMF = %(sem)s;
+  const semOn = () => { try { return localStorage.getItem('nomothesia-sem') === '1'; } catch (e) { return false; } };
+  let ALL = TEXTS, TOTAL = 0;
+  const plan = () => { ALL = semOn() ? TEXTS.concat(SEMF) : TEXTS; TOTAL = ALL.reduce((s, f) => s + f[1], 0); };
+  plan();
   if (!('serviceWorker' in navigator) || !window.caches || window.top !== window) return;
   if (location.protocol !== 'https:' && !/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname)) return;
   const $ = id => document.getElementById(id);
@@ -192,6 +215,7 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
 
   // ---- what is already on the device
   async function stored() {
+    plan();
     let files = 0, bytes = 0;
     for (const [u, n] of ALL) if (await caches.match(u)) { files++; bytes += n; }
     return { files, bytes };
@@ -200,7 +224,7 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
     const s = await stored();
     $('pwaoff').hidden = false;
     const all = s.files === ALL.length;
-    $('pwast').textContent = all ? 'όλα τα κείμενα (' + mb(TOTAL) + ') είναι αποθηκευμένα στη συσκευή.'
+    $('pwast').textContent = all ? 'όλα τα κείμενα' + (semOn() ? ' και η αναζήτηση με νόημα' : '') + ' (' + mb(TOTAL) + ') είναι αποθηκευμένα στη συσκευή.'
       : 'αποθηκευμένα ' + mb(s.bytes) + ' από ' + mb(TOTAL) + '. Ό,τι ανοίγεις μένει στη συσκευή.';
     $('pwadl').hidden = all || busy;
     return all;
@@ -211,14 +235,15 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
     busy = true; $('pwadl').hidden = true;
     store.set('pwa-offline', '1');
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
-    const c = await caches.open(DATA);
+    plan();
+    const c = await caches.open(DATA), ai = await caches.open(AIC);
     let done = 0;
     const say = t => { if (auto) $('pwast').textContent = t; else show('save', t); };
     try {
       for (const [u, n] of ALL) {
         if (!(await caches.match(u))) {
           say((auto ? 'ενημέρωση των αποθηκευμένων κειμένων: ' : 'Αποθήκευση για χρήση χωρίς internet: ') + mb(done) + ' από ' + mb(TOTAL) + '…');
-          await c.add(u);
+          await (/\\/ai\\//.test(u) ? ai : c).add(u);
         }
         done += n;
       }
@@ -244,6 +269,25 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
   if (ios && !standalone() && !store.get('pwa-no-ios'))
     setTimeout(() => { if (!current) show('ios', 'Για να μπει στην αρχική οθόνη: πάτησε Κοινοποίηση και μετά «Προσθήκη στην οικιακή οθόνη».'); }, 1500);
 
+  // ---- the page's «Ενημερώσεις» button: look for a new version now, and switch to it
+  window.nomoPWA = {
+    async check() {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) return { state: 'error', message: 'η εφαρμογή δεν έχει εγκατασταθεί ακόμα σε αυτόν τον browser.' };
+      try { await reg.update(); }
+      catch (e) { return { state: 'error', message: navigator.onLine === false ? 'δεν υπάρχει σύνδεση στο internet.' : 'δεν απάντησε ο server. Δοκίμασε ξανά σε λίγο.' }; }
+      const w = reg.installing || reg.waiting;
+      if (!w) return { state: 'none' };
+      if (w.state !== 'installed') await new Promise(res => {
+        const t = setTimeout(res, 120000);
+        w.addEventListener('statechange', () => { if (w.state === 'installed' || w.state === 'redundant' || w.state === 'activated') { clearTimeout(t); res(); } });
+      });
+      return reg.waiting ? { state: 'ready' } : { state: 'none' };
+    },
+    apply() { navigator.serviceWorker.getRegistration().then(reg => { if (reg && reg.waiting) reg.waiting.postMessage('skip-waiting'); else location.reload(); }); }
+  };
+  window.dispatchEvent(new Event('nomopwa'));
+
   // ---- service worker and updates
   const hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
@@ -267,7 +311,8 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
   }).catch(() => {});
 })();
 </script>
-""" % {"all": json.dumps([[u, n] for u, n in all_data]), "total": total}
+""" % {"all": json.dumps([[u, n] for u, n in all_data]), "sem": json.dumps([[u, n] for u, n in sem_vectors + ai_assets]),
+       "ai_cache": json.dumps(ai_cache)}
 
 m = re.search(r'<meta name="viewport"[^>]*>\n?', html)
 assert m, "no viewport meta in index.html"

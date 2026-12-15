@@ -2,6 +2,9 @@
 # Builds the search page and its data from a corpus folder (gr/ + codes/, the layout of legalize-gr).
 # Usage: pipeline/build_all.sh <corpus_dir> <work_dir> <site_out_dir>
 # The corpus is only read as text; nothing from it is executed (python -I).
+# With AI_MODEL_DIR set (the trimmed model of pipeline/ai/trim_model.py) it also adds the search by meaning:
+# vectors for every article, the model and its libraries (pipeline/ai/node_modules, from npm ci).
+# AI_CACHE / AI_CACHE_OUT: vectors of an earlier build, so that only new articles are embedded again.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 CORPUS=$1; WORK=$2; SITE=$3
@@ -16,4 +19,10 @@ step "5/7 references and events"    python3 -I "$HERE/net_scan.py" "$CORPUS" "$P
 step "6/7 search data"              python3 -I "$HERE/build_site.py" "$CORPUS" "$PKG" "$WORK/out/features.csv" "$SITE"
 step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
+if [ -n "${AI_MODEL_DIR:-}" ]; then
+  args=()
+  [ -n "${AI_CACHE:-}" ] && args+=(--cache "$AI_CACHE")
+  [ -n "${AI_CACHE_OUT:-}" ] && args+=(--cache-out "$AI_CACHE_OUT")
+  step "AI: search by meaning"      python3 -I "$HERE/ai/embed.py" "$SITE" "$AI_MODEL_DIR" "$HERE/ai/node_modules" "${args[@]}"
+fi
 echo "site ready: $SITE ($(du -sh "$SITE" | cut -f1))"
