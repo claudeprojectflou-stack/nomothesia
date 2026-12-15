@@ -40,9 +40,11 @@ jobs:
 
       - name: Εργαλεία
         run: |
-          pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "transformers==4.46.3" "optimum[onnxruntime]==1.23.3" "onnx==1.17.0" "onnxruntime==1.20.1" \
-            "numpy<2.2" huggingface_hub piper-tts
+          # transformers 4.40 + optimum 1.19: the last pair whose Whisper decoder exports correctly
+          # (newer ones add cache_position and their decoder with cache does not match the original model)
+          pip install -q torch==2.3.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers==4.40.2" "optimum[onnxruntime]==1.19.2" "onnx==1.16.1" "onnxruntime==1.18.1" \
+            "numpy==1.26.4" huggingface_hub piper-tts
           pip list 2>/dev/null | grep -iE "^(torch|transformers|optimum|onnx|onnxruntime|piper|numpy) "
 
       - name: Μετατροπή, συμπίεση και δοκιμή
