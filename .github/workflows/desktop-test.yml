@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p ../voice
           gh release download ai-voice -R "$GITHUB_REPOSITORY" -D ../voice -p 'voice-*'
-          cd ../voice && unzip -o voice-samples.zip s4.pcm16 && ls -la
+          cd ../voice && python -c "import zipfile; zipfile.ZipFile('voice-samples.zip').extract('s4.pcm16')" && ls -la
 
       - name: Αυτοέλεγχος
         run: |
