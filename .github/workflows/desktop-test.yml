@@ -1,0 +1,81 @@
+name: Δοκιμή εφαρμογής Windows
+
+# Χτίζει το πρόγραμμα των Windows χωρίς να το δημοσιεύσει και τρέχει τον αυτοέλεγχό του σε Windows: το
+# onnxruntime-node μέσα από το πακέτο, τις φωνές των Windows (PowerShell/WinRT) για την ανάγνωση και μία
+# ελληνική αναγνώριση ομιλίας για την αναζήτηση με φωνή. Τρέχει όταν αλλάζει ο κώδικας της εφαρμογής.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/desktop-test.yml"
+      - "desktop/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Αυτοέλεγχος σε Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Εξαρτήσεις
+        run: npm ci
+
+      - name: Πακέτο χωρίς εγκατάσταση
+        run: |
+          mkdir -p app && echo '<!DOCTYPE html><title>test</title>' > app/index.html
+          npx electron-builder --win dir --x64 --publish never
+          ls dist/win-unpacked dist/win-unpacked/resources
+          ls -la dist/win-unpacked/resources/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/win32/x64
+
+      - name: Μοντέλο φωνής
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ../voice
+          gh release download ai-voice -R "$GITHUB_REPOSITORY" -D ../voice -p 'voice-*'
+          cd ../voice && unzip -o voice-samples.zip s4.pcm16 && ls -la
+
+      - name: Αυτοέλεγχος
+        run: |
+          NOMO_SELFTEST="$(pwd -W)/selftest.json" NOMO_SELFTEST_VOICE="$(cd ../voice && pwd -W)" ./dist/win-unpacked/Nomothesia.exe || true
+          cat selftest.json
+
+      - name: Ελληνική φωνή των Windows, αν μπορεί να μπει εδώ
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Get-WindowsCapability -Online | Where-Object Name -like 'Language.TextToSpeech*el-GR*' | Format-List Name, State
+          Add-WindowsCapability -Online -Name 'Language.TextToSpeech~~~el-GR~0.0.1.0' | Format-List
+
+      - name: Αυτοέλεγχος ξανά (με ελληνική φωνή, αν μπήκε)
+        run: |
+          NOMO_SELFTEST="$(pwd -W)/selftest2.json" ./dist/win-unpacked/Nomothesia.exe || true
+          cat selftest2.json || true
+
+      - name: Αποτέλεσμα
+        run: |
+          node -e "
+          const r = require('./selftest.json');
+          const bad = [];
+          if (r.ort !== 'function') bad.push('onnxruntime-node: ' + (r.ortError || r.ort));
+          if (!r.asr_first || !r.asr_first.text) bad.push('αναγνώριση ομιλίας: ' + (r.asrError || 'κενό κείμενο'));
+          if (r.ttsError || !Array.isArray(r.voices)) bad.push('φωνές Windows: ' + r.ttsError);
+          if (r.speakError || !r.speak || r.speak.riff !== 'RIFF') bad.push('ανάγνωση: ' + r.speakError);
+          console.log(bad.length ? bad.join('\n') : 'όλα εντάξει');
+          process.exit(bad.length ? 1 : 0);
+          "
