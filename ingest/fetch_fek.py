@@ -25,6 +25,9 @@ UA = "nomothesia-updater/1.0 (+https://github.com/claudeprojectflou-stack/nomoth
 MISSES_TO_STOP = 12          # consecutive missing numbers before we decide the newest issue was reached
 MIN_CHARS = 400              # less text than this means a scanned or empty PDF: skip it
 
+LAT_UP = str.maketrans("ABEHIKMNOPTXYZ", "ΑΒΕΗΙΚΜΝΟΡΤΧΥΖ")   # Latin capitals that look Greek, for matching only
+GEN_MONTHS = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου",
+              "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"]
 MONTHS = {"ιανουαριου": 1, "φεβρουαριου": 2, "μαρτιου": 3, "απριλιου": 4, "μαιου": 5, "ιουνιου": 6,
           "ιουλιου": 7, "αυγουστου": 8, "σεπτεμβριου": 9, "οκτωβριου": 10, "νοεμβριου": 11, "δεκεμβριου": 12}
 ACC = str.maketrans("άέήίόύώϊϋΐΰΆΈΉΊΌΎΏΪΫ", "αεηιουωιυιυΑΕΗΙΟΥΩΙΥ")
@@ -69,9 +72,13 @@ def known_numbers(*dirs):
 APOS = "’'΄`´ʹ"
 HDR_TOKEN = re.compile(r"ΕΦΗΜΕΡΙ[ΣΔ]\w*\s+ΤΗΣ\s+ΚΥΒΕΡΝΗΣΕΩΣ(?:\s+ΤΗΣ\s+ΕΛΛΗΝΙΚΗΣ\s+ΔΗΜΟΚΡΑΤΙΑΣ)?"
                        r"|(?:ΤΕΥΧΟΣ|Τεύχος)\s+(?:Α|A)[" + APOS + r"]?\s*\d+\s*/\s*\d{1,2}\s*\.\s*\d{1,2}\s*\.\s*\d{4}")
-PAGE_NO = re.compile(r"^\d{1,5}$")
+PAGE_NO = re.compile(r"^(?:\d{1,5}|[EΕ])$")
 BARCODE = re.compile(r"^\*\d{10,}\*$")
 MAST_RE = re.compile(r"^ΤΗΣ\s+ΕΛΛΗΝΙΚΗΣ\s+ΔΗΜΟΚΡΑΤΙΑΣ$")
+DATE_LINE = re.compile(r"^\d{1,2}\s+[Α-ΩΆ-Ώα-ωά-ώ]+\s+\d{4}$")
+# the first page's masthead and the digital-signature stamp, one item per line
+STAMP = re.compile(r"^(?:\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2}|ΨΗΦΙΑΚΑ|ΥΠΟΓΕΓΡΑΜΜΕΝΟ|ΕΦΗΜΕΡΙ[ΣΔ]Α?|"
+                   r"ΤΗΣ\s+ΚΥΒΕΡΝΗΣΕΩΣ|ΤΕΥΧΟΣ\s+ΠΡΩΤΟ|Αρ\.?\s*Φύλλου\s+\d+)$")
 TAIL_START = re.compile(r"^[ \t]*(?:ΕΘΝΙΚΟ\s+ΤΥΠΟΓΡΑΦΕΙΟ\b|Καποδιστρίου\s+34\b|Το\s+Εθνικό\s+Τυπογραφείο\s+αποτελεί\b)", re.M)
 ART_LINE = re.compile(r"^(?:Άρθρο|ΑΡΘΡΟ|Αρθρο|ΆΡΘΡΟ|Άρθρον)\s+(\d{1,4})(?:\s*([Α-ΩA-Zα-ω])(?!\w))?(?:\s+(\S.*))?$")
 WORDNUM = ("πρώτο", "δεύτερο", "τρίτο", "τέταρτο", "πέμπτο", "έκτο", "έβδομο", "όγδοο", "ένατο", "δέκατο",
@@ -87,7 +94,7 @@ HEAD_RES = [
     (re.compile(r"^ΠΡΟΕΔΡΙΚΟ\s+ΔΙΑΤΑΓΜΑ\s+ΥΠ.{0,3}\s*ΑΡΙΘ[ΜM]?\.?\s*(\d+)", re.I), "proedriko_diatagma"),
     (re.compile(r"^ΠΡΑΞΗ\s+ΝΟΜΟΘΕΤΙΚΟΥ\s+ΠΕΡΙΕΧΟΜΕΝΟΥ", re.I), "pnp"),
     (re.compile(r"^ΠΡΑΞ(?:Η|ΕΙΣ)\s+(?:ΤΟΥ\s+)?ΥΠΟΥΡΓΙΚΟΥ\s+ΣΥΜΒΟΥΛΙΟΥ", re.I), "praxi_ypourgikou_symvouliou"),
-    (re.compile(r"^ΚΑΝΟΝΙΣΜΟΣ\b", re.I), "kanonismos"),
+    (re.compile(r"^ΚΑΝΟΝΙΣΜΟΣ\s+ΥΠ.{0,3}\s*ΑΡΙΘ", re.I), "kanonismos"),
     (re.compile(r"^ΑΠΟΦΑΣ(?:Η|ΕΙΣ)\b", re.I), "apofasi"),
 ]
 RANK_TITLE = {"nomos": "Νόμοι", "proedriko_diatagma": "Προεδρικά Διατάγματα",
@@ -126,8 +133,19 @@ def clean_lines(txt):
         if m.start() > len(txt) * 0.6:
             txt = txt[:m.start()]
             break
+    raw, top, prev = txt.split("\n"), [], ""
+    for i, ln in enumerate(txt.split("\n")[:45]):  # masthead and signature stamp: replaced by one line later
+        t = ln.strip()
+        drop = bool(t) and (STAMP.match(t) or DATE_LINE.match(t) or (t == "ΑΠΟ" and prev == "ΥΠΟΓΕΓΡΑΜΜΕΝΟ")
+                            or (prev == "ΑΠΟ" and re.fullmatch(r"[A-ZΑ-Ω .'-]{3,60}", t))
+                            or (MAST_RE.match(t) and (prev == "ΤΗΣ ΚΥΒΕΡΝΗΣΕΩΣ" or prev.startswith("ΕΦΗΜΕΡΙ")))) 
+        if t:
+            prev = t
+        if not drop:
+            top.append(ln)
+    raw = top + raw[45:]
     lines, prev = [], ""
-    for ln in txt.split("\n"):
+    for ln in raw:
         s = re.sub(r"[ \t]+", " ", ln).strip()
         if s and is_header(s, prev):
             prev = s
@@ -180,11 +198,11 @@ def take_title(lines, k, inline, width):
     return title, k
 
 
-def blocks(text):
+def blocks(text, masthead=""):
     """Returns (blocks, rank, act number); a block is (kind, text) with kind h1 / art / chap<level> / p."""
     lines = clean_lines(text)
     width = typical_len(lines)
-    out, cur, prev_short = [], "", False
+    out, cur, prev_short = ([("p", masthead)] if masthead else []), "", False
     rank, act_no, last = "otro", "", 0
 
     def flush():
@@ -197,13 +215,18 @@ def blocks(text):
     while i < len(lines):
         s = lines[i]
         if not s:
+            nxt = next_line(lines, i + 1)
+            if cur and not re.search(r"[.:;·»!?]$", cur) and nxt[:1].islower():
+                i += 1                          # a page break in the middle of a sentence
+                continue
             flush()
             prev_short = False
             i += 1
             continue
         quoted = s.startswith("«") or s.startswith('"')
+        g = s.translate(LAT_UP)                 # same length as s, so match positions carry over
         if not quoted and len(s) < 90:
-            hit = next(((rk, m) for rx, rk in HEAD_RES for m in [rx.match(s)] if m), None)
+            hit = next(((rk, m) for rx, rk in HEAD_RES for m in [rx.match(g)] if m), None)
             if hit:
                 flush()
                 if rank == "otro":
@@ -212,11 +235,13 @@ def blocks(text):
                 last, prev_short = 0, True
                 i += 1
                 continue
-        if not quoted and len(s) <= 160:
-            m = ART_LINE.match(s)
-            w = None if m else ART_WORD_LINE.match(s)
+        if not quoted and len(s) <= 400:
+            m = ART_LINE.match(g)
+            w = None if m else ART_WORD_LINE.match(g)
             if m or w:
-                inline = ((m.group(3) if m else w.group(2)) or "").strip()
+                gi = 3 if m else 2                   # the title as printed, not the look-alike-fixed copy
+                mm = m or w
+                inline = (s[mm.start(gi):mm.end(gi)] if mm.group(gi) else "").strip()
                 base = s[:m.end(2) if m and m.group(2) else (m.end(1) if m else w.end(1))].strip()
                 title, k = take_title(lines, i + 1, inline, width)
                 ok = True
@@ -232,7 +257,7 @@ def blocks(text):
                         last = num
                     i, prev_short = k, True
                     continue
-            c = CHAP_LINE.match(s) if len(s) <= 120 else None
+            c = CHAP_LINE.match(g) if len(s) <= 120 else None
             if c:
                 parts, k = ([c.group(3)] if c.group(3) else []), i + 1
                 while k < len(lines) and len(parts) < 3:
@@ -308,7 +333,9 @@ def convert(pdf_path, ident, url=""):
     text = pdf_text(pdf_path)
     if len(text.strip()) < MIN_CHARS:
         return None
-    bl, rank, _ = blocks(text)
+    date = pub_date(text, n, y)
+    yy, mm, dd = (int(x) for x in date.split("-"))
+    bl, rank, _ = blocks(text, f"ΤΕΥΧΟΣ ΠΡΩΤΟ, Αρ. Φύλλου {n} {dd} {GEN_MONTHS[mm - 1]} {yy}")
     label = "Α %d/%d" % (n, y)
     am = amends(bl, label)
     prefix = RANK_TITLE.get(rank, "")
@@ -321,7 +348,7 @@ def convert(pdf_path, ident, url=""):
         "identifier": ident,
         "country": "gr",
         "rank": rank,
-        "publication_date": pub_date(text, n, y),
+        "publication_date": date,
         "last_updated": datetime.date.today().isoformat(),
         "status": "in_force",
         "source": url or BASE.format(y=y, n=n),
