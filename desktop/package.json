@@ -25,6 +25,7 @@
     "executableName": "Nomothesia",
     "files": [
       "main.js",
+      "preload.js",
       "icon.png",
       "package.json",
       "app/**/*"
