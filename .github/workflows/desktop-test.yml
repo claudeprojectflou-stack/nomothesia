@@ -1,8 +1,9 @@
 name: Δοκιμή εφαρμογής Windows
 
 # Χτίζει το πρόγραμμα των Windows χωρίς να το δημοσιεύσει και τρέχει τον αυτοέλεγχό του σε Windows: το
-# onnxruntime-node μέσα από το πακέτο, τις φωνές των Windows (PowerShell/WinRT) για την ανάγνωση και μία
-# ελληνική αναγνώριση ομιλίας για την αναζήτηση με φωνή. Τρέχει όταν αλλάζει ο κώδικας της εφαρμογής.
+# onnxruntime-node μέσα από το πακέτο, τις φωνές των Windows (PowerShell/WinRT) για την ανάγνωση, μία
+# ελληνική αναγνώριση ομιλίας για την αναζήτηση με φωνή και την ενημέρωση από αρχείο των ρυθμίσεων
+# διαχειριστή (εγκατεστημένη έκδοση 2026.12.90 → 2026.12.91). Τρέχει όταν αλλάζει ο κώδικας της εφαρμογής.
 on:
   push:
     branches: [main]
@@ -55,19 +56,71 @@ jobs:
           NOMO_SELFTEST="$(pwd -W)/selftest.json" NOMO_SELFTEST_VOICE="$(cd ../voice && pwd -W)" ./dist/win-unpacked/Nomothesia.exe || true
           cat selftest.json
 
+      - name: Δύο δοκιμαστικά προγράμματα εγκατάστασης
+        run: |
+          npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=2026.12.90
+          npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=2026.12.91
+          ls -la dist/*.exe
+
+      - name: Ενημέρωση από αρχείο, όπως από τις ρυθμίσεις διαχειριστή
+        shell: pwsh
+        run: |
+          $old = (Resolve-Path dist/Nomothesia-Setup-2026.12.90.exe).Path
+          $new = (Resolve-Path dist/Nomothesia-Setup-2026.12.91.exe).Path
+          Start-Process -FilePath $old -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Depth 2 -Filter Nomothesia.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { $exe = Get-ChildItem "$env:ProgramFiles" -Depth 1 -Filter Nomothesia.exe -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          if (-not $exe) { throw 'Η εγκατάσταση της 2026.12.90 δεν βρέθηκε' }
+          $exe = $exe.FullName
+          "εγκαταστάθηκε: $exe"
+          # the installed 2026.12.90 does what the button does: starts the 2026.12.91 installer and closes
+          $env:NOMO_SELFTEST = "$PWD\inst1.json"; $env:NOMO_SELFTEST_INSTALL = $new
+          $p = Start-Process -FilePath $exe -PassThru
+          $null = $p.WaitForExit(180000)
+          Remove-Item Env:NOMO_SELFTEST, Env:NOMO_SELFTEST_INSTALL
+          Get-Content inst1.json
+          $t0 = Get-Date
+          do { Start-Sleep 2 } while ((Get-Process -Name 'Nomothesia-Setup-2026.12.91' -ErrorAction SilentlyContinue) -and ((Get-Date) - $t0).TotalSeconds -lt 300)
+          "το πρόγραμμα εγκατάστασης τελείωσε σε $([int]((Get-Date) - $t0).TotalSeconds) s"
+          Start-Sleep 8
+          $run = @(Get-Process -Name Nomothesia -ErrorAction SilentlyContinue)
+          "ανοιχτά παράθυρα της εφαρμογής μετά: $($run.Count) ($($run | ForEach-Object { $_.Path } | Select-Object -Unique))"
+          $run | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep 3
+          $env:NOMO_SELFTEST = "$PWD\inst2.json"
+          $q = Start-Process -FilePath $exe -PassThru
+          $null = $q.WaitForExit(180000)
+          Remove-Item Env:NOMO_SELFTEST
+          Get-Content inst2.json
+          $env:RELAUNCHED = [string]$run.Count
+          node -e "
+          const a = require('./inst1.json'), b = require('./inst2.json'), bad = [];
+          if (a.version !== '2026.12.90') bad.push('πριν: ' + a.version);
+          if (!a.install || a.install.version !== '2026.12.91') bad.push('ξεκίνημα: ' + (a.installError || JSON.stringify(a.install)));
+          if (b.version !== '2026.12.91') bad.push('μετά την ενημέρωση η έκδοση είναι ' + b.version);
+          if (process.env.RELAUNCHED === '0') console.log('προσοχή: δεν φάνηκε να ξανανοίγει μόνη της (μπορεί να φταίει το περιβάλλον του CI)');
+          console.log(bad.length ? bad.join('\n') : 'η ενημέρωση από αρχείο δουλεύει: 2026.12.90 → 2026.12.91');
+          process.exit(bad.length ? 1 : 0);
+          "
+          if ($LASTEXITCODE) { exit 1 }
+
       - name: Ελληνική φωνή των Windows, αν μπορεί να μπει εδώ
+        if: ${{ !cancelled() }}
         shell: pwsh
         continue-on-error: true
+        timeout-minutes: 25
         run: |
           Get-WindowsCapability -Online | Where-Object Name -like 'Language.TextToSpeech*el-GR*' | Format-List Name, State
           Add-WindowsCapability -Online -Name 'Language.TextToSpeech~~~el-GR~0.0.1.0' | Format-List
 
       - name: Αυτοέλεγχος ξανά (με ελληνική φωνή, αν μπήκε)
+        if: ${{ !cancelled() }}
         run: |
           NOMO_SELFTEST="$(pwd -W)/selftest2.json" ./dist/win-unpacked/Nomothesia.exe || true
           cat selftest2.json || true
 
       - name: Αποτέλεσμα
+        if: ${{ !cancelled() }}
         run: |
           node -e "
           const r = require('./selftest.json');
