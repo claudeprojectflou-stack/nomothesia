@@ -6,7 +6,8 @@ Usage: python3 -I make_pwa.py <site_dir> <out_dir>
 - copies the site, giving every data file a content hash in its name (v3/t-D-1.<hash>.json, v3/e-D-1.<hash>.bin) so an
   installed copy never mixes data from two weekly builds, and points v3/manifest-3.json at the new names
 - the search by meaning (ai/): its engine (ai/sem.mjs) is part of the page; the model and libraries are cached on first
-  use in a cache named after their content, so they are downloaded again only when they change
+  use in a cache named after their content, so they are downloaded again only when they change; the document
+  analysis (doc/: its reader, pdf.js and the OCR) is cached the same way
 - adds manifest.webmanifest, the icons, sw.js (offline cache, versioned per build) and .nojekyll
 - adds to index.html the install / update / "save everything for offline use" bar
 Only the phone build gets this: the Windows app and the Claude page use the plain site."""
@@ -95,6 +96,10 @@ total = sum(n for _, n in all_data)
 emb = man.get("emb") or {}
 sem_vectors = sorted((u, n) for u, n in sizes.items() if u.endswith(".bin"))
 ai_assets = [(u, n) for u, n in emb.get("assets", []) if not u.endswith("sem.mjs")]
+# document analysis: the reader, pdf.js and the OCR are cached the same way, on first use
+doc = man.get("doc") or {}
+if doc:
+    ai_assets += [(doc["read"], os.path.getsize(os.path.join(out, doc["read"])))] + [(u, n) for u, n in doc.get("assets", [])]
 if any(u.endswith("sem.mjs") for u, _ in emb.get("assets", [])):
     shell.append(next(u for u, _ in emb["assets"] if u.endswith("sem.mjs")))
 ai_digest = hashlib.sha256()
@@ -156,7 +161,7 @@ self.addEventListener("fetch", e => {
     if (ai) { const a = await caches.open(AI_CACHE), h = await a.match(req, { ignoreSearch: true }); if (h) return h; }
     const res = await fetch(req);
     if (res.status === 200 && HASHED.test(url.pathname)) e.waitUntil(d.put(req, res.clone()));
-    else if (res.status === 200 && ai) e.waitUntil(caches.open(AI_CACHE).then(a => a.put(req, res.clone())));
+    else if (res.status === 200 && ai) { const copy = res.clone(); e.waitUntil(caches.open(AI_CACHE).then(a => a.put(req, copy))); }   // cloned now, before the page reads the body
     return res;
   })());
 });

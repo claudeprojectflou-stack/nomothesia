@@ -146,7 +146,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 @media (max-width:760px){.pgg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){
 .in{display:flex;flex-direction:column}
-#sf,#load,#aim,#ex,.tip{order:1}
+#sf,#load,#aim,.docrow,#ex,.tip{order:1}
 #profs{order:2;margin-top:26px}
 #peek{order:3;align-self:flex-start}
 .nr a[href="#notes"]{display:none}
@@ -203,6 +203,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <p id="micst" class="micst" hidden aria-live="polite"></p>
 <div id="load" hidden><div class="pb"><i id="loadb"></i></div><p id="loadt"></p></div>
 <div class="aim" id="aim" hidden><label class="sw"><input type="checkbox" id="semon"><i aria-hidden="true"></i><span>Αναζήτηση με νόημα</span></label><span id="semst"></span></div>
+<div class="docrow" id="docrow" hidden><button type="button" id="docb" class="docb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span><b>Ανάλυση εγγράφου</b><small>PDF, Word ή φωτογραφία: σε ποιους νόμους ανήκει και τι λένε</small></span></button><button type="button" id="docqrb" class="docb docb2" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2h-2"/></svg><span><b>Κάμερα &amp; QR</b><small>φωτογράφισε σελίδες ή σάρωσε QR</small></span></button></div>
 <div id="ex"></div>
 <p class="tip">Γράψε όπως μιλάς· τόνοι και ορθογραφικά λάθη δεν πειράζουν. Για συγκεκριμένο άρθρο: «4495/2017 άρθρο 82» ή «ΑΚ 281».</p>
 <button id="peek" type="button" hidden></button>
@@ -550,6 +551,89 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 .kv dd{margin:0;font-weight:600}
 .ust{font-size:16px!important;font-weight:600}
 .dlg .pb{margin:0 0 12px;background:var(--line)}
+.docrow{display:flex;margin-top:12px;animation:up .7s .46s both}
+.docb{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:7px 18px 7px 12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:rgba(255,255,255,.1);color:#fff;text-align:left;transition:background-color .2s,border-color .2s}
+.docb:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.8)}
+.docb svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.docb b{display:block;font-size:15px;line-height:1.25}
+.docb small{display:block;font-size:13px;line-height:1.3;color:rgba(255,255,255,.82)}
+.dz{display:grid;justify-items:center;gap:8px;margin:6px 0 12px;padding:26px 18px;border:2px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer;transition:border-color .2s,background-color .2s}
+.dz:hover,.dz:focus-visible,body.ddrop .dz{border-color:var(--blue);background:var(--tint);outline:none}
+.dz svg{width:42px;height:42px;fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dz b{font-size:17px;line-height:1.3;color:var(--title)}
+.dz span{max-width:52ch;font-size:14px;line-height:1.45;color:var(--mute)}
+.dzb,.dact,.dla{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dzb{margin-bottom:12px}
+.dact{margin:16px 0 8px}
+.dla{margin-top:10px}
+.dbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 15px/1.2 var(--sans);text-decoration:none;transition:border-color .2s}
+.dbtn:hover{border-color:var(--blue)}
+.dbtn.pri{border-color:var(--blue);background:var(--blue);color:var(--onblue)}
+.dbtn svg{width:18px;height:18px;fill:currentColor}
+.dla .dbtn{min-height:38px;padding:0 13px;font-size:14px}
+.dmsg{padding:10px 14px;border-radius:12px;background:var(--tint);font-weight:600}
+#docwork{padding:18px 0 10px}
+#docwork p{font-weight:600}
+#docpb.ind{width:40%!important;animation:dslide 1.2s ease-in-out infinite alternate}
+@keyframes dslide{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
+.dsum{padding:2px 0 10px}
+.dfile{margin:0 0 6px!important;font-size:13px!important;color:var(--mute);overflow-wrap:anywhere}
+.dk{margin:0 0 6px!important;font:600 19px/1.3 var(--serif)!important;color:var(--title)}
+.dsubj{padding:10px 14px;border-left:3px solid var(--blue);border-radius:0 10px 10px 0;background:var(--tint)}
+.dsec h3{margin-bottom:10px!important}
+.dprofs{display:grid;gap:14px;margin:0 0 10px;padding:0;list-style:none}
+.dph{display:flex;align-items:center;gap:10px}
+.dph b{font-size:16px;color:var(--title)}
+.dbar{flex:1;max-width:150px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+.dph .fine{margin:0!important;font-variant-numeric:tabular-nums}
+.dprofs .chs{margin-top:8px}
+.dprofs .ch{min-height:36px;padding:0 12px}
+.devs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.devs span{font-size:13px;font-weight:600;color:var(--mute)}
+.dlaws{display:grid;gap:10px;margin:0 0 6px;padding:0;list-style:none}
+.dlaw{padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.dlh{margin:0 0 4px!important;font-size:15px!important;line-height:1.45!important}
+.dlh b{color:var(--title)}
+.dlm{margin:0 0 6px!important;font-size:13px!important;color:var(--mute)}
+.dtag{color:var(--blue)}
+.dtag.s{color:var(--grn)}
+.dtag.m{color:var(--mute)}
+.dwhat{margin:6px 0!important;font-size:14px!important}
+.dart{display:block;width:100%;margin:6px 0 0;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:var(--tint);color:inherit;font-size:14px;line-height:1.5;text-align:left;transition:border-color .2s}
+.dart:hover{border-color:var(--blue)}
+.dart b{display:block;margin-bottom:2px;color:var(--title)}
+.dgo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.dgo .ch{min-height:34px;padding:0 11px;font-size:13px}
+.dout a{color:var(--blue)}
+.dload{display:flex;align-items:center;gap:10px;margin:10px 0!important;color:var(--mute);font-size:14px!important}
+.dload i,.dwait::before{flex:none;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite}
+.drel .hit{margin-top:8px}
+.dtxt{margin-top:6px}
+.dtxt summary{padding:8px 0;font-weight:600;cursor:pointer}
+.dtxt textarea{width:100%;min-height:220px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";position:fixed;inset:12px;z-index:60;display:grid;place-items:center;padding:20px;border:3px dashed #fff;border-radius:24px;background:rgba(6,20,42,.74);color:#fff;font:600 24px/1.3 var(--sans);text-align:center;pointer-events:none}
+.docrow{flex-wrap:wrap;gap:8px}
+.cvbox{position:relative;display:grid;place-items:center;overflow:hidden;max-height:56vh;aspect-ratio:4/3;margin:0 auto;border-radius:16px;background:#0b1626}
+.cvbox video{width:100%;height:100%;object-fit:contain}
+.cvframe{position:absolute;inset:7% 9%;border:2px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.16);pointer-events:none}
+.cvst{position:absolute;left:12px;right:12px;bottom:10px;margin:0!important;padding:8px 12px;border-radius:10px;background:rgba(6,20,42,.78);color:#fff;font-size:14px!important;text-align:center}
+.cvst:empty{display:none}
+#docvid.cvflash{animation:cvf .3s}
+@keyframes cvf{from{filter:brightness(2.4)}}
+.cvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 10px}
+.cvbar svg,.dzb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cvthumbs{display:flex;gap:10px;overflow-x:auto;padding:6px 6px 4px 0}
+.cvthumbs:empty{display:none}
+.cvthumbs figure{position:relative;flex:none;margin:0}
+.cvthumbs img{display:block;width:72px;height:96px;object-fit:cover;border:1px solid var(--line);border-radius:8px}
+.cvthumbs button{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:26px;height:26px;padding:0;border:2px solid var(--bg);border-radius:50%;background:var(--red);color:#fff;font-size:15px;line-height:1}
+.dqr{margin:12px 0;padding:12px 14px;border:1px solid var(--blue);border-radius:14px;background:var(--tint)}
+.dqr>b{display:block;color:var(--title)}
+.dqr code{display:block;margin:6px 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink)}
+.dqr .dact{margin:8px 0 0}
+.lnkb{padding:0;border:0;background:none;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:600px){.docb small{display:none}.dz{padding:20px 14px}.dbar{max-width:90px}.cvbox{aspect-ratio:3/4;max-height:52vh}}
 .dlg .pb i{background:var(--blue)}
 @media (max-width:640px){.nrb span{display:none}.nrb{padding:0 11px}.nr{gap:10px}.nr a{white-space:nowrap}#ans{margin-inline:calc(-1*var(--gut)/2);padding:16px 14px 18px}}
 @media (max-width:600px){.dlg{width:100%;height:100%;max-height:none;margin:0;border-radius:0}.dlg .in3{max-height:100vh;height:100%}}
@@ -790,6 +874,31 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <p class="fine" id="admpwa" hidden>Στο κινητό η εφαρμογή ενημερώνεται από το internet· δεν χρειάζεται αρχείο.</p>
 </section>
 <p id="admst" class="fine" aria-live="polite"></p>
+</div>
+</div></dialog>
+<dialog id="docd" class="dlg wide" aria-labelledby="doct"><div class="in3">
+<header><h2 id="doct">Ανάλυση εγγράφου</h2><button class="ib" id="docx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="sb">
+<div id="docin">
+<p id="docmsg" class="dmsg" hidden role="status"></p>
+<div class="dz" id="docdz" role="button" tabindex="0" aria-describedby="docsz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg><b>Σύρε εδώ το έγγραφο ή πάτα για να το διαλέξεις</b><span>PDF, Word (.docx, .doc), .odt, .rtf, .txt ή φωτογραφίες (JPG, PNG). Πολλές φωτογραφίες μαζί διαβάζονται ως σελίδες του ίδιου εγγράφου.</span></div>
+<div class="dzb"><button type="button" class="dbtn pri" id="docpick">Επιλογή αρχείου</button><button type="button" class="dbtn" id="doccam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>Κάμερα και QR</span></button></div>
+<input type="file" id="docf" multiple hidden accept=".pdf,.docx,.doc,.odt,.rtf,.txt,.htm,.html,.jpg,.jpeg,.png,.webp,.gif,.bmp,image/*,application/pdf">
+<input type="file" id="doccf" accept="image/*" capture="environment" hidden>
+<input type="file" id="docaf" multiple hidden accept=".pdf,.docx,.doc,.odt,.rtf,.txt,.htm,.html,.jpg,.jpeg,.png,.webp,.gif,.bmp,image/*,application/pdf">
+<p class="fine" id="docsz"></p>
+<p class="fine">Βρίσκει: ποιους νόμους και κώδικες αναφέρει (ν., π.δ., ΦΕΚ, άρθρα), σε ποιο επάγγελμα και κατηγορία ανήκει, τι ρυθμίζει ο κάθε νόμος και ποια άρθρα ταιριάζουν. Με το AI το εξηγεί και με απλά λόγια.</p>
+</div>
+<div id="doccv" hidden>
+<div class="cvbox"><video id="docvid" playsinline muted autoplay></video><div class="cvframe" aria-hidden="true"></div><p class="cvst" id="doccst" role="status" aria-live="polite"></p></div>
+<div id="docqr" hidden aria-live="polite"></div>
+<div class="cvbar"><button type="button" class="dbtn pri" id="docshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>Φωτογράφισε τη σελίδα</span></button><button type="button" class="dbtn pri" id="docgo" hidden>Ανάλυση</button><button type="button" class="dbtn" id="docflip" hidden>Άλλη κάμερα</button><button type="button" class="dbtn" id="doccvx">Πίσω</button></div>
+<div class="cvthumbs" id="docthumbs"></div>
+<p class="fine" id="docnatp" hidden>Για πιο καθαρή φωτογραφία: <button type="button" class="lnkb" id="docnat">άνοιξε την κάμερα του κινητού</button>.</p>
+<p class="fine">Στόχευσε ένα QR και διαβάζεται αμέσως. Για ανάλυση, φωτογράφισε μία ή περισσότερες σελίδες, ίσιες και με καλό φως, και πάτα «Ανάλυση». Οι εικόνες μένουν σε αυτή τη συσκευή.</p>
+</div>
+<div id="docwork" hidden aria-live="polite"><p id="docst"></p><div class="pb"><i id="docpb"></i></div><button type="button" class="dbtn" id="docstop">Διακοπή</button></div>
+<div id="docres" hidden></div>
 </div>
 </div></dialog>
 <dialog id="vmd" class="dlg" aria-labelledby="vmt"><div class="in3">
@@ -2132,7 +2241,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     description: 'Ψάχνει ξανά στα άρθρα της ενότητας (με λέξεις και με νόημα) και επιστρέφει νέα αριθμημένα αποσπάσματα. Χρησιμοποίησέ το όταν τα αποσπάσματα δεν αρκούν.',
     input_schema: { type: 'object', properties: { query: { type: 'string', description: 'Τι να ψάξει, στα ελληνικά, π.χ. «αποποίηση κληρονομιάς προθεσμία»' } }, required: ['query'] }
   };
-  const SYSTEM = p => [
+  const SYSTEM = (p, doc) => [
     'Είσαι βοηθός έρευνας στην ελληνική νομοθεσία, μέσα στην εφαρμογή «Νομοθεσία ανά επάγγελμα».',
     `Ο χρήστης ρωτά στην ενότητα «${PROF[p].label}». Σου δίνονται αποσπάσματα άρθρων από ΦΕΚ Α΄ (2000 έως σήμερα) και ενοποιημένους κώδικες, αριθμημένα [1], [2] κ.λπ.`,
     'Κανόνες:',
@@ -2144,7 +2253,13 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     '- Μην επινοείς αριθμούς νόμων ή άρθρων, ποσά ή προθεσμίες.',
     '- Γράψε με απλά λόγια, χωρίς πίνακες: παράγραφοι, λίστες και **έντονα** μόνο.',
     '- Τελείωσε με μία γραμμή: «Δεν αποτελεί νομική συμβουλή· για συγκεκριμένη υπόθεση ρώτα επαγγελματία.»'
-  ].join('\n');
+  ].concat(doc ? DOC_RULES : []).join('\n');
+  const DOC_RULES = [
+    'Ο χρήστης ανέβασε ένα έγγραφο: σου δίνεται το κείμενό του (από αναγνώριση κειμένου, OCR, αν ήταν φωτογραφία ή σκαναρισμένο) και, όταν υπάρχουν, οι εικόνες των σελίδων του.',
+    '- Για το τι γράφει το έγγραφο στηρίξου στο κείμενο και στις εικόνες του· για το τι προβλέπει ο νόμος, μόνο στα αποσπάσματα, με παραπομπές [n].',
+    '- Αν το κείμενο από OCR έχει λάθη, διάβασε τις εικόνες. Μην επινοείς στοιχεία που δεν φαίνονται στο έγγραφο.',
+    '- Μην επαναλαμβάνεις χωρίς λόγο προσωπικά στοιχεία του εγγράφου (ονόματα, ΑΦΜ, διευθύνσεις, τηλέφωνα).'
+  ];
 
   async function retrieve(q, p, k) {
     const E = IX[p];
@@ -2195,7 +2310,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
   const netErr = e => { const x = new Error(String(e && e.message || e)); x.user = navigator.onLine === false ? 'Χρειάζεται σύνδεση στο internet για τις απαντήσεις AI.' : 'Δεν έγινε σύνδεση με το Claude API. Έλεγξε τη σύνδεση και δοκίμασε ξανά.'; return x; };
   async function callClaude(msgs, p, tools, signal, onText) {
-    const body = { model: aiModel().id, max_tokens: 2500, system: SYSTEM(p), messages: withCache(msgs), tools: [TOOL], stream: true };
+    const body = { model: aiModel().id, max_tokens: 3000, system: SYSTEM(p, CHAT.doc), messages: withCache(msgs), tools: [TOOL], stream: true };
     if (!tools) body.tool_choice = { type: 'none' };
     let r;
     try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: AIH(), body: JSON.stringify(body), signal }); }
@@ -2237,16 +2352,16 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     return { content, stop, usage };
   }
 
-  async function askAI(q, follow) {
+  async function askAI(q, follow, doc) {
     if (!ADM.on('ai')) return;
     q = (q || '').trim();
     if (!q) { $('q').focus(); return; }
     if (!aiKey()) { CHAT.pending = q; openSet('ai'); return; }
     const p = S.prof;
     if (CHAT.ctrl) CHAT.ctrl.abort();
-    if (!follow || CHAT.p !== p) Object.assign(CHAT, { p, msgs: [], src: [], turns: [] });
+    if (!follow || CHAT.p !== p) Object.assign(CHAT, { p, msgs: [], src: [], turns: [], doc: doc ? { name: doc.name } : null });
     const m0 = CHAT.msgs.length, s0 = CHAT.src.length;
-    const turn = { q, text: '', state: 'find', search: '', err: '', usage: {}, model: aiModel(), n0: s0, n1: 0 };
+    const turn = { q, text: '', state: 'find', search: '', err: '', usage: {}, model: aiModel(), n0: s0, n1: 0, doc: doc || null };
     CHAT.turns.push(turn);
     $('ans').hidden = false;
     renderAns();
@@ -2256,10 +2371,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     try {
       await ensureProf(p);
       if (S.sem && MAN.emb && !(SEM && SEM.eng)) { turn.state = 'model'; renderAns(); }
-      const found = await retrieve(q, p, follow ? 8 : 14);
+      let found = await retrieve(doc ? doc.query || doc.text.slice(0, 400) : q, p, doc ? 8 : follow ? 8 : 14);
+      if (doc) { const seen = new Set(); found = doc.arts.concat(found).filter(a => !seen.has(a) && seen.add(a)).slice(0, 16); }
       if (ctrl.signal.aborted) throw new DOMException('stop', 'AbortError');
       const block = addSources(found, p);
-      CHAT.msgs.push({ role: 'user', content: `${follow ? 'Νέα ερώτηση στο ίδιο θέμα' : 'Ερώτηση'}: ${q}\n\n${block ? 'Αποσπάσματα:\n\n' + block : 'Η αναζήτηση δεν βρήκε νέα άρθρα για αυτή την ερώτηση.'}` });
+      if (doc) CHAT.msgs.push({ role: 'user', content: doc.images.concat([{ type: 'text', text: docPrompt(doc, block) }]) });
+      else CHAT.msgs.push({ role: 'user', content: `${follow ? 'Νέα ερώτηση στο ίδιο θέμα' : 'Ερώτηση'}: ${q}\n\n${block ? 'Αποσπάσματα:\n\n' + block : 'Η αναζήτηση δεν βρήκε νέα άρθρα για αυτή την ερώτηση.'}` });
       turn.state = 'write';
       renderAns();
       for (let round = 0; ; round++) {
@@ -2295,6 +2412,13 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     }
     if (CHAT.ctrl === ctrl) CHAT.ctrl = null;
     renderAns();
+  }
+
+  function docPrompt(doc, block) {
+    return `Ανέβασα το έγγραφο «${doc.name}»${doc.ocr ? ' (το κείμενο βγήκε με αναγνώριση κειμένου, OCR, και μπορεί να έχει λάθη' + (doc.images.length ? '· οι εικόνες είναι οι σελίδες του' : '') + ')' : ''}.\n\n` +
+      `Κείμενο του εγγράφου:\n<<<\n${doc.text}\n>>>\n\nΤι βρήκε η εφαρμογή:\n${doc.found}\n\n` +
+      (block ? `Αποσπάσματα από τη βάση:\n\n${block}\n\n` : 'Δεν βρέθηκαν άρθρα της βάσης για αυτό το έγγραφο.\n\n') +
+      'Εξήγησέ μου με απλά λόγια:\n1. **Τι είναι** το έγγραφο: είδος, ποιος το εκδίδει, για ποιο θέμα.\n2. **Πού ανήκει**: σε ποιον νόμο ή κώδικα στηρίζεται και σε ποια ενότητα (επάγγελμα, θέμα).\n3. **Τι λέει ο νόμος** για αυτό, με παραπομπές [n].\n4. **Τι να προσέξω**: προθεσμίες, υποχρεώσεις, δικαιώματα, επόμενα βήματα.';
   }
 
   let ansRAF = 0;
@@ -2384,6 +2508,904 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     return `Ερώτηση: ${t.q}\n\n${t.text}\n\nΠηγές:\n${ns.map(n => `[${n}] ${srcLabel(n)}`).join('\n')}`;
   }
 
+  // ---------- document analysis: a PDF, a Word file or photos of a document are read on this device (doc/read.mjs:
+  // pdf.js, OCR with tesseract.js); then the laws it cites, the professions and categories it belongs to and what
+  // those laws do are looked up in the data. Nothing leaves the device unless the user asks the AI to explain it.
+  const DOCD = $('docd');
+  const DA = { id: 0, ctrl: null, files: [], read: new Map(), pages: [], notes: [], text: '', name: '', A: null, all: false, loading: '' };
+  let DOCR = null, BYF = null, BYID = null, TDF = null;
+  const docOn = () => !!(MAN && MAN.doc) && ADM.on('doc');
+  function docReader() {
+    if (!DOCR) { DOCR = import(new URL(MAN.doc.read, location.href).href); DOCR.catch(() => { DOCR = null; }); }
+    return DOCR;
+  }
+  // what the first document may download: pdf.js, the OCR core with SIMD and the Greek and English language data
+  const docMB = () => mb((MAN.doc.assets || []).filter(a => /pdf\/pdf|ocr\/(lang\/|tesseract-core-simd|worker|tesseract\.esm)/.test(a[0])).reduce((s, a) => s + a[1], 0));
+  const byF = () => { if (!BYF) { BYF = new Map(); DOCS.forEach((d, i) => { if (d.f) BYF.set(d.f.replace(/\s+/g, ' '), i); }); } return BYF; };
+  const byId = () => { if (!BYID) { BYID = new Map(); DOCS.forEach((d, i) => BYID.set(d.id, i)); } return BYID; };
+
+  // ---- references in the text
+  const DK = { N: 'ν.', PD: 'π.δ.', ND: 'ν.δ.', AN: 'α.ν.' };
+  const D_LAW = /(?<![\p{L}\p{N}])(ν\.\s?δ\.|ν\.δ\/τος|νομοθετικού διατάγματος|α\.\s?ν\.|αναγκαστικού νόμου|π\.\s?δ\.|π\.δ\/τος|π\.δ\/γμα|πδ|π\.δ(?=\s)|προεδρικού διατάγματος|προεδρικό διάταγμα|ν\.|ν(?=\s?\d)|νόμου|νόμος|νόμο)\s*(?:υπ[’'΄`]?\s*αρ(?:ιθ(?:μ(?:ός|ό)?)?)?\.?\s*|αρ(?:ιθ(?:μ)?)?\.?\s*)?(\d{1,4})\s*\/\s*(?:\d{1,2}\.\d{1,2}\.(\d{4})|(\d{4}|\d{2})(?![\d\/]|\.\d))/giu;
+  const D_FEK = /ΦΕΚ\s*(?:τ\.?\s*|τεύχος\s*)?([ΑΒΓΔ])['΄’`]?\s*(?:αρ\.?\s*)?(\d{1,5})\s*\/\s*(?:\d{1,2}[.\-/]\d{1,2}[.\-/])?(\d{4})|ΦΕΚ\s*(\d{1,5})\s*\/\s*([ΑΒΓΔ])['΄’`]?\s*\/\s*(?:\d{1,2}[.\-/]\d{1,2}[.\-/])?(\d{4})/gu;
+  const D_EU = /(Κανονισμ(?:ός|ού|ό)|Οδηγί(?:α|ας)|Απόφαση|Αποφάσεως|Απόφασης)\s*(?:\((ΕΕ|ΕΚ|ΕΟΚ|EU|EC|EEC)\)\s*)?(?:αριθ(?:μ)?\.?\s*|αρ\.\s*|υπ[’'΄]?\s*αριθ(?:μ)?\.?\s*)?(\d{1,4})\s*\/\s*(\d{1,4})(?:\s*\/\s*(ΕΕ|ΕΚ|ΕΟΚ|EU|EC|EEC))?/gu;
+  // codes cited by name or initials: [label, targets newest first, name, initials, initials count without an article]
+  const DOC_CODES = [
+    ['Αστικός Κώδικας', ['code:AK'], /Αστικ(?:ός|ού|ό)\s+Κώδικ(?:ας|α)/giu, /Α\.\s?Κ\.|ΑΚ/],
+    ['Κώδικας Πολιτικής Δικονομίας', ['code:KPolD'], /Κώδικ(?:ας|α)\s+Πολιτικής\s+Δικονομίας/giu, /Κ\.\s?Πολ\.\s?Δ\.?|ΚΠολΔ|ΚΠΟΛΔ/, true],
+    ['Κώδικας Ποινικής Δικονομίας', ['code:KPoinD', 'N:4620:2019'], /Κώδικ(?:ας|α)\s+Ποινικής\s+Δικονομίας/giu, /Κ\.\s?Π\.\s?Δ\.|ΚΠοινΔ|ΚΠΔ/],
+    ['Ποινικός Κώδικας', ['code:PK', 'N:4619:2019'], /Ποινικ(?:ός|ού|ό)\s+Κώδικ(?:ας|α)/giu, /Π\.\s?Κ\.|ΠΚ/],
+    ['Πτωχευτικός Κώδικας', ['code:PtK'], /Πτωχευτικ(?:ός|ού|ό)\s+Κώδικ(?:ας|α)/giu],
+    ['Κώδικας Δικηγόρων', ['code:KD', 'N:4194:2013'], /Κώδικ(?:ας|α)\s+Δικηγόρων/giu],
+    ['Εμπορικός Νόμος', ['code:EN'], /Εμπορικ(?:ός|ού|ό)\s+Νόμο(?:ς|υ)?/giu],
+    ['Κώδικας Φορολογίας Εισοδήματος', ['N:4172:2013'], /Κώδικ(?:ας|α)\s+Φορολογίας\s+Εισοδήματος/giu, /Κ\.\s?Φ\.\s?Ε\.|ΚΦΕ/, true],
+    ['Κώδικας Φορολογικής Διαδικασίας', ['N:5104:2024', 'N:4987:2022', 'N:4174:2013'], /Κώδικ(?:ας|α)\s+Φορολογικής\s+Διαδικασίας/giu, /Κ\.\s?Φ\.\s?Δ\.|ΚΦΔ/, true],
+    ['Κώδικας ΦΠΑ', ['N:5144:2024', 'N:2859:2000'], /Κώδικ(?:ας|α)\s+(?:ΦΠΑ|Φ\.Π\.Α\.|Φόρου\s+Προστιθέμενης\s+Αξίας)/giu],
+    ['Κώδικας Είσπραξης Δημοσίων Εσόδων', ['N:4978:2022'], /Κώδικ(?:ας|α)\s+Είσπραξης\s+Δημοσίων\s+Εσόδων/giu, /ΚΕΔΕ|Κ\.Ε\.Δ\.Ε\./],
+    ['Νέος Οικοδομικός Κανονισμός', ['N:4067:2012'], /Οικοδομικ(?:ός|ού|ό)\s+Κανονισμ(?:ός|ού|ό)/giu, /Ν\.\s?Ο\.\s?Κ\.|ΝΟΚ/, true],
+    ['Ελληνικά Λογιστικά Πρότυπα', ['N:4308:2014'], /Ελληνικ(?:ά|ών)\s+Λογιστικ(?:ά|ών)\s+Πρότυπ(?:α|ων)/giu, /Ε\.Λ\.Π\.|ΕΛΠ/, true],
+    ['Κώδικας Οδικής Κυκλοφορίας', ['N:5209:2025', 'N:2696:1999'], /Κώδικ(?:ας|α)\s+Οδικής\s+Κυκλοφορίας/giu, /Κ\.\s?Ο\.\s?Κ\.|ΚΟΚ/, true],
+    ['Κώδικας Δήμων και Κοινοτήτων', ['N:3463:2006'], /Κώδικ(?:ας|α)\s+Δήμων\s+και\s+Κοινοτήτων/giu, /Κ\.Δ\.Κ\.|ΚΔΚ/, true],
+    ['Υπαλληλικός Κώδικας', ['N:3528:2007'], /Υπαλληλικ(?:ός|ού|ό)\s+Κώδικ(?:ας|α)/giu],
+    ['Εθνικός Τελωνειακός Κώδικας', ['N:2960:2001'], /Τελωνειακ(?:ός|ού|ό)\s+Κώδικ(?:ας|α)/giu],
+    ['Κώδικας Φορολογίας Κληρονομιών', ['N:2961:2001'], /Κώδικ(?:ας|α)\s+(?:Διατάξεων\s+)?Φορολογίας\s+Κληρονομιών/giu],
+    ['Κώδικας Ατομικού Εργατικού Δικαίου', ['PD:80:2022'], /Κώδικ(?:ας|α)\s+Ατομικού\s+Εργατικού\s+Δικαίου/giu],
+    ['Κώδικας Διοικητικής Διαδικασίας', ['N:2690:1999'], /Κώδικ(?:ας|α)\s+Διοικητικής\s+Διαδικασίας/giu],
+    ['Κώδικας Διοικητικής Δικονομίας', ['N:2717:1999'], /Κώδικ(?:ας|α)\s+Διοικητικής\s+Δικονομίας/giu, /Κ\.Δ\.Δ\.|ΚΔΔ/],
+    ['Γενικός Κανονισμός Προστασίας Δεδομένων', ['code:GDPR', 'N:4624:2019'], /Γενικ(?:ός|ού|ό)\s+Κανονισμ(?:ός|ού|ό)\s+(?:για\s+την\s+)?Προστασί(?:α|ας)\s+(?:των\s+)?Δεδομένων/giu, /ΓΚΠΔ|Γ\.Κ\.Π\.Δ\.|GDPR/, true],
+    ['Υγεία και ασφάλεια των εργαζομένων', ['code:KYAE', 'N:3850:2010'], /Κώδικ(?:ας|α)\s+(?:Νόμων\s+)?(?:για\s+την\s+)?Υγεί(?:α|ας)\s+και\s+(?:την\s+)?Ασφάλει(?:α|ας)\s+των\s+Εργαζομένων/giu, /ΚΝΥΑΕ/, true]
+  ].map(([label, targets, name, abbr, free]) => ({ label, targets, name, free: !!free,
+    abbr: abbr ? new RegExp(`(?<![\\p{L}.])(?:${abbr.source})(?![\\p{L}])`, 'gu') : null }));
+  const EU_KIN = { 'reg/2016/679': 'code:GDPR' };
+  function target(t) {
+    if (t.startsWith('code:')) { const i = byId().get(t); return i === undefined ? -1 : i; }
+    const [k, no, y] = t.split(':');
+    return resolveRef(k, no, +y);
+  }
+  const tLabel = t => { if (t.startsWith('code:')) return ''; const [k, no, y] = t.split(':'); return `${DK[k]} ${no}/${y}`; };
+  // the parts of the document that give its legal basis («Έχοντας υπόψη», «Σχετ.») until the decision itself
+  function docBasis(text) {
+    const out = [];
+    for (const m of text.matchAll(/(έχοντας\s+υπ[’'΄`]?\s*όψ(?:η|ιν)|λαμβάνοντας\s+υπ[’'΄`]?\s*όψ(?:η|ιν)|σχετ(?:ικά|\.)\s*:|νομική\s+βάση|νομοθετικό\s+πλαίσιο)/giu)) {
+      const s = m.index, rest = text.slice(s, s + 8000);
+      const e = rest.search(/\n\s*(?:αποφασίζ|ανακοινώνουμε|σας\s+γνωρίζουμε|προτείνουμε|εγκρίνουμε|ορίζουμε|διατάσσουμε|επιβάλλουμε|καλούμε|συγκροτούμε)/iu);
+      out.push([s, s + (e > 0 ? e : Math.min(rest.length, 4000))]);
+    }
+    return out;
+  }
+  // article numbers written just before a reference («άρθρα 94 και 95 του ν. …») or just after («ν. …, άρθρο 23»)
+  function docArts(text, s, e) {
+    const out = [];
+    const m = /.*(?:^|[^\p{L}])(?:άρθρ(?:ο|ου|α|ων)|αρθρ\.|άρθ\.|αρ\.)\s+([^;\n]*)$/isu.exec(text.slice(Math.max(0, s - 110), s));
+    let seg = m && m[1].length <= 80 && !/\.\s+\p{Lu}|«|»/u.test(m[1]) ? m[1] : '';
+    if (!seg) {
+      const a = /^\s*(?:\([^)]{0,40}\)\s*)?(?:«[^»]{0,260}»\s*)?,?\s*(?:όπως\s+(?:ισχύει|τροποποιήθηκε|έχει\s+τροποποιηθεί)[^,.;]{0,80},?\s*)?(?:και\s+)?(?:ειδικότερα|ιδίως|ειδικά)?\s*,?\s*(?:τ(?:ο|α|ου|ων)\s+)?(?:άρθρ(?:ο|ου|α|ων)|αρ\.)\s+((?:\d{1,3}\s*[Α-Ω]?(?![\p{L}\d])\s*(?:,|και|έως|-|–)?\s*)+)/u.exec(text.slice(e, e + 360));
+      if (a) seg = a[1];
+    }
+    if (!seg) return out;
+    seg = seg.replace(/(?:παρ|περ|εδ|υποπαρ|στοιχ|υποπερ|περίπτ\S*|παράγρ\S*|εδάφ\S*)\.?\s*[\dα-ωΑ-Ω΄'’)]+(?:\s*(?:,|και|έως|-)\s*[\dα-ω΄'’)]+(?![\d\/]))*/giu, ' ');
+    let last = 0;
+    for (const x of seg.matchAll(/(έως|-|–)?\s*(\d{1,3})\s*([Α-Ω](?![\p{L}]))?(?![\d\/.])/gu)) {
+      const n = +x[2];
+      if (x[1] && last && n > last && n - last <= 12) { for (let k = last + 1; k < n; k++) out.push(String(k)); }
+      out.push(x[2] + (x[3] || ''));
+      last = n;
+    }
+    return out.slice(0, 24);
+  }
+  function docCites(text) {
+    const basis = docBasis(text), inBasis = i => basis.some(([s, e]) => i >= s && i < e);
+    const map = new Map(), lawEnds = [];
+    const add = (key, base, pos, arts) => {
+      let e = map.get(key);
+      if (!e) map.set(key, e = Object.assign({ n: 0, arts: [], basis: false, pos }, base));
+      e.n++;
+      if (inBasis(pos)) e.basis = true;
+      for (const a of arts || []) if (!e.arts.includes(a)) e.arts.push(a);
+      return e;
+    };
+    for (const m of text.matchAll(D_LAW)) {
+      const w = m[1].toLowerCase().replace(/\s+/g, '');
+      const kind = /^(ν\.δ|νομοθετικ)/.test(w) ? 'ND' : /^(α\.ν|αναγκαστικ)/.test(w) ? 'AN' : /^(π|προεδρικ)/.test(w) ? 'PD' : 'N';
+      const ys = m[3] || m[4];
+      let y = +ys;
+      if (ys.length === 2) y += y <= 40 ? 2000 : 1900;
+      if (y < 1830 || y > 2100) continue;
+      const no = String(+m[2]), end = m.index + m[0].length;
+      lawEnds.push(end);
+      const d = kind === 'N' || kind === 'PD' ? resolveRef(kind, no, y) : -1;
+      const fk = /^\s*[,(]?\s*(?:ΦΕΚ\s*)?([ΑΒΓΔ])['΄’`]?\s*(\d{1,5})(?:\s*\/\s*(?:\d{1,2}[.\-/]\d{1,2}[.\-/])?(\d{4}))?/u.exec(text.slice(end, end + 40));
+      add(d >= 0 ? 'd' + d : kind + no + '/' + y, { kind, no, year: y, d, label: d >= 0 ? lawLabel(DOCS[d]) : `${DK[kind]} ${no}/${y}`, fek: fk ? `${fk[1]} ${fk[2]}` : '' }, m.index, docArts(text, m.index, end));
+    }
+    for (const c of DOC_CODES) {
+      const hits = [];
+      for (const m of text.matchAll(c.name)) hits.push([m.index, m.index + m[0].length, true]);
+      if (c.abbr) for (const m of text.matchAll(c.abbr)) hits.push([m.index, m.index + m[0].length, false]);
+      for (const [s, e, named] of hits) {
+        const arts = docArts(text, s, e);
+        if (!named && !c.free && !arts.length && !/^\s*\d{1,3}(?![\d\/])/.test(text.slice(e, e + 6))) continue;   // «ΑΚ» alone is too vague
+        if (!arts.length) { const a = /^\s*(\d{1,3}[Α-Ω]?)(?![\d\/.,]\d)/u.exec(text.slice(e, e + 8)); if (a && !named) arts.push(a[1]); }
+        let d = -1;
+        for (const t of c.targets) { d = target(t); if (d >= 0) break; }
+        const lab = d >= 0 && DOCS[d].k !== 'CODE' ? `${c.label} (${lawLabel(DOCS[d])})` : c.label + (d < 0 && tLabel(c.targets[0]) ? ` (${tLabel(c.targets[0])})` : '');
+        const t0 = c.targets[0].split(':'), key = d >= 0 ? 'd' + d : t0[0] === 'code' ? 'c:' + c.label : t0[0] + t0[1] + '/' + t0[2];
+        const ent = add(key, { kind: 'CODE', d, label: lab, code: c.label }, s, arts);
+        if (!ent.code) { ent.code = c.label; ent.label = lab; }
+      }
+    }
+    for (const m of text.matchAll(D_EU)) {
+      const mark = m[2] || m[5];
+      if (!mark) continue;
+      const typ = /^Κανον/.test(m[1]) ? 'reg' : /^Οδηγ/.test(m[1]) ? 'dir' : 'dec';
+      const a = +m[3], b = +m[4];
+      const [year, no] = typ === 'dir' || (a >= 1950 && a <= 2100 && !(b >= 1950 && b <= 2100)) ? [a, b] : [b, a];
+      if (year < 1950 || year > 2100) continue;
+      const key = `${typ}/${year}/${no}`;
+      const lab = `${typ === 'reg' ? 'Κανονισμός' : typ === 'dir' ? 'Οδηγία' : 'Απόφαση'} (${mark === 'EU' ? 'ΕΕ' : mark === 'EC' ? 'ΕΚ' : mark === 'EEC' ? 'ΕΟΚ' : mark}) ${m[3]}/${m[4]}`;
+      add('eu:' + key, { kind: 'EU', d: -1, label: lab, eli: `https://eur-lex.europa.eu/eli/${key}/oj` }, m.index, docArts(text, m.index, m.index + m[0].length));
+      if (EU_KIN[key]) { const d = target(EU_KIN[key]); if (d >= 0) add('d' + d, { kind: 'CODE', d, label: DOCS[d].t.replace(/ — ενοποιημένο κείμενο$/, ''), via: lab }, m.index, []); }
+    }
+    for (const m of text.matchAll(D_FEK)) {
+      if (lawEnds.some(e => m.index >= e && m.index - e < 40)) continue;   // the ΦΕΚ of a law already found
+      const iss = m[1] || m[5], no = +(m[2] || m[4]), y = +(m[3] || m[6]);
+      const d = iss === 'Α' ? byF().get(`Α ${no}/${y}`) : undefined;
+      if (d !== undefined) add('d' + d, { kind: DOCS[d].k, d, label: lawLabel(DOCS[d]) }, m.index, docArts(text, m.index, m.index + m[0].length));
+      else add(`fek:${iss}${no}/${y}`, { kind: 'FEK', d: -1, label: `ΦΕΚ ${iss}΄ ${no}/${y}`, issue: iss }, m.index, []);
+    }
+    return [...map.values()].sort((x, y) => (y.d >= 0) - (x.d >= 0) || (y.basis - x.basis) || y.n - x.n || x.pos - y.pos);
+  }
+
+  // ---- what the document is
+  const MONTHS = 'Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Μαίου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου';
+  const ISSUE = { 'ΠΡΩΤΟ': 'Α', 'ΔΕΥΤΕΡΟ': 'Β', 'ΤΡΙΤΟ': 'Γ', 'ΤΕΤΑΡΤΟ': 'Δ' };
+  // a ΦΕΚ itself: its issue and sheet, and the law or decree it publishes
+  function docSelf(text) {
+    const head = text.slice(0, 6000), r = {};
+    let f = /ΤΕΥΧΟΣ\s+(ΠΡΩΤΟ|ΔΕΥΤΕΡΟ|ΤΡΙΤΟ|ΤΕΤΑΡΤΟ)[\s\S]{0,80}?(?:Αρ\.?\s*)?Φύλλου\s*(\d{1,5})/u.exec(head);
+    if (f) { r.issue = ISSUE[f[1]]; r.fno = +f[2]; }
+    else if ((f = /Τεύχος\s+([ΑΒΓΔ])['΄’`]?\s*(\d{1,5})\s*\/\s*\d{1,2}\.\d{1,2}\.(\d{4})/u.exec(head))) { r.issue = f[1]; r.fno = +f[2]; r.year = +f[3]; }
+    const n = /(ΝΟΜΟΣ|ΠΡΟΕΔΡΙΚΟ\s+ΔΙΑΤΑΓΜΑ|ΠΡΑΞΗ\s+ΝΟΜΟΘΕΤΙΚΟΥ\s+ΠΕΡΙΕΧΟΜΕΝΟΥ)\s+(?:ΥΠ[’'΄`]?\s*)?ΑΡΙΘ(?:Μ)?\.?\s*(\d{1,4})/u.exec(head);
+    if (n) { r.kind = /^ΝΟΜΟΣ/.test(n[1]) ? 'N' : /^ΠΡΟΕΔ/.test(n[1]) ? 'PD' : 'PNP'; r.no = String(+n[2]); }
+    if (!r.issue && !r.kind) return null;
+    if (!r.year) { const y = new RegExp(`\\d{1,2}\\s+(?:${MONTHS})\\s+((?:19|20)\\d{2})`, 'u').exec(head.slice(0, 2500)); if (y) r.year = +y[1]; }
+    let d = -1;
+    if (r.issue === 'Α' && r.fno && r.year) { const i = byF().get(`Α ${r.fno}/${r.year}`); if (i !== undefined) d = i; }
+    if (d < 0 && (r.kind === 'N' || r.kind === 'PD') && r.no && r.year) d = resolveRef(r.kind, r.no, r.year);
+    r.d = d;
+    return r;
+  }
+  const DTYPES = [
+    [/ΚΟΙΝΗ\s+ΥΠΟΥΡΓΙΚΗ\s+ΑΠΟΦΑΣΗ/u, 'Κοινή υπουργική απόφαση'],
+    [/ΥΠΟΥΡΓΙΚΗ\s+ΑΠΟΦΑΣΗ/u, 'Υπουργική απόφαση'],
+    [/ΕΓΚΥΚΛΙΟΣ|Εγκύκλιος/u, 'Εγκύκλιος'],
+    [/ΠΡΑΞΗ\s+ΕΠΙΒΟΛΗΣ\s+(?:ΠΡΟΣΤΙΜΟΥ|ΚΥΡΩΣΕΩΝ)|ΕΠΙΒΟΛΗ\s+ΠΡΟΣΤΙΜΟΥ|[Ε]πιβολή\s+προστίμου/u, 'Πράξη επιβολής προστίμου'],
+    [/ΠΡΑΞΗ\s+(?:ΔΙΟΡΘΩΤΙΚΟΥ\s+|ΕΚΤΙΜΩΜΕΝΟΥ\s+|ΔΙΟΙΚΗΤΙΚΟΥ\s+)?ΠΡΟΣΔΙΟΡΙΣΜΟΥ|ΣΗΜΕΙΩΜΑ\s+ΔΙΑΠΙΣΤΩΣΗΣ\s+ΔΙΑΦΟΡΩΝ|ΕΝΤΟΛΗ\s+ΕΛΕΓΧΟΥ/u, 'Πράξη ή έλεγχος της φορολογικής διοίκησης'],
+    [/ΑΔΕΙΑ\s+ΔΟΜΗΣΗΣ|ΟΙΚΟΔΟΜΙΚΗ\s+ΑΔΕΙΑ|ΕΓΚΡΙΣΗ\s+ΕΡΓΑΣΙΩΝ\s+ΔΟΜΗΣΗΣ/u, 'Άδεια δόμησης'],
+    [/ΜΙΣΘΩΤΗΡΙΟ|(?:ΣΥΜΦΩΝΗΤΙΚΟ|ΣΥΜΒΑΣΗ)\s+ΜΙΣΘΩΣΗΣ/u, 'Μισθωτήριο (σύμβαση μίσθωσης)'],
+    [/ΣΥΜΒΑΣΗ\s+(?:ΕΞΑΡΤΗΜΕΝΗΣ\s+)?ΕΡΓΑΣΙΑΣ/u, 'Σύμβαση εργασίας'],
+    [/ΔΙΑΚΗΡΥΞΗ/u, 'Διακήρυξη διαγωνισμού'],
+    [/ΑΓΩΓΗ|ΑΙΤΗΣΗ\s+ΑΚΥΡΩΣΗΣ|ΑΝΑΚΟΠΗ|ΕΦΕΣΗ|ΠΡΟΣΦΥΓΗ/u, 'Δικόγραφο (αγωγή, ανακοπή, προσφυγή)'],
+    [/ΕΞΩΔΙΚ[ΗΟ]/u, 'Εξώδικη δήλωση'],
+    [/ΥΠΕΥΘΥΝΗ\s+ΔΗΛΩΣΗ/u, 'Υπεύθυνη δήλωση'],
+    [/ΤΟ\s+ΔΙΚΑΣΤΗΡΙΟ|ΑΡΙΘΜΟΣ\s+ΑΠΟΦΑΣ(?:ΗΣ|ΕΩΣ)|(?:ΠΡΩΤΟΔΙΚΕΙΟ|ΕΦΕΤΕΙΟ|ΕΙΡΗΝΟΔΙΚΕΙΟ|ΣΥΜΒΟΥΛΙΟ\s+ΤΗΣ\s+ΕΠΙΚΡΑΤΕΙΑΣ|ΑΡΕΙΟΣ\s+ΠΑΓΟΣ)/u, 'Δικαστική απόφαση'],
+    [/ΓΝΩΜΟΔΟΤΗΣΗ/u, 'Γνωμοδότηση'],
+    [/ΣΥΜΒΑΣΗ|ΣΥΜΦΩΝΗΤΙΚΟ/u, 'Σύμβαση'],
+    [/ΚΛΗΣΗ|ΚΛΗΤΕΥΣΗ/u, 'Κλήση'],
+    [/ΒΕΒΑΙΩΣΗ|ΠΙΣΤΟΠΟΙΗΤΙΚΟ/u, 'Βεβαίωση ή πιστοποιητικό'],
+    [/ΤΙΜΟΛΟΓΙΟ|ΑΠΟΔΕΙΞΗ\s+(?:ΛΙΑΝΙΚΗΣ|ΠΑΡΟΧΗΣ)/u, 'Τιμολόγιο ή απόδειξη'],
+    [/ΑΙΤΗΣΗ/u, 'Αίτηση'],
+    [/ΑΠΟΦΑΣΗ|ΑΠΟΦΑΣΙΖΟΥΜΕ|ΑΠΟΦΑΣΙΖΕΙ/u, 'Απόφαση διοίκησης'],
+    [/ΠΡΟΣΚΛΗΣΗ/u, 'Πρόσκληση']
+  ];
+  const TYPE_LAWS = [
+    [/Μισθωτήριο/, ['code:AK'], ['574', '575', '576']],
+    [/Σύμβαση εργασίας/, ['PD:80:2022'], ['1']],
+    [/Άδεια δόμησης/, ['N:4495:2017', 'N:4067:2012'], []],
+    [/Διακήρυξη/, ['N:4412:2016'], []],
+    [/Δικόγραφο|Δικαστική απόφαση/, ['code:KPolD'], []]
+  ];
+  const docType = text => { const h = text.slice(0, 2500); const t = DTYPES.find(([rx]) => rx.test(h)); return t ? t[1] : ''; };
+  function docSubject(text) {
+    const m = /(?:^|\n)\s*(?:ΘΕΜΑ|Θέμα|ΘΈΜΑ)\s*[:：\-–]\s*([\s\S]{4,600}?)(?=\n\s*\n|\n\s*(?:ΣΧΕΤ|Σχετ|Έχοντας|ΕΧΟΝΤΑΣ|Κύρι|Αξιότιμ|Με\s+αφορμή|Σε\s+απάντηση|Σας\s)|$)/u.exec(text.slice(0, 6000));
+    return m ? m[1].replace(/\s+/g, ' ').replace(/[.:;,\s]+$/, '').trim().slice(0, 320) : '';
+  }
+  // the document's own words, weighted by how rarely they appear in the titles of the ΦΕΚ
+  const DOC_STOP = new Set(('αριθμ πρωτ σχετ αποφασ αποφασιζ εχοντ υποψ διαταξ αρθρ νομ παραγραφ περιπτωσ εδαφι συμφων ' +
+    'σχετικ ανωτερ κατωτερ παρουσ παροντ ορισμ ισχυ εφαρμογ προβλεπ τροποποι αντικατασταθ προστιθετ οικει αρμοδι ' +
+    'ημερομην χανι αθην θεσσαλονικ πειραι κυρι κυρ αξιοτιμ υπογραφ σφραγιδ ακριβ αντιγραφ ελληνικ δημοκρατ υπουργει ' +
+    'διευθυνσ τμημα γραφει πληροφορι τηλεφων ταχυδρομ διευθυνσ email fax τηλ ετοσ ετουσ μηνα μηνι ημερ σελιδ').split(' '));
+  function titleDF() {
+    if (TDF) return TDF;
+    const T = ensureTitles();
+    TDF = new Map();
+    for (const tn of T.tn) {
+      const seen = new Set();
+      for (const w of tn.match(/[α-ω]{4,}/g) || []) { const s = L.stem(w); if (!seen.has(s)) { seen.add(s); TDF.set(s, (TDF.get(s) || 0) + 1); } }
+    }
+    return TDF;
+  }
+  function docWords(text, k) {
+    const df = titleDF(), N = DOCS.length, tf = new Map(), surf = new Map();
+    for (const w of L.norm(text).match(/[α-ω]{4,}/g) || []) {
+      const s = L.stem(w);
+      if ([...DOC_STOP].some(x => s.startsWith(x))) continue;
+      tf.set(s, (tf.get(s) || 0) + 1);
+      if (!surf.has(s)) surf.set(s, w);
+    }
+    const sc = [];
+    for (const [s, n] of tf) { const f = df.get(s) || 0; if (!f || f > N * 0.06) continue; sc.push([s, (1 + Math.log(n)) * Math.log(N / f)]); }
+    sc.sort((a, b) => b[1] - a[1]);
+    return sc.slice(0, k).map(x => surf.get(x[0]));
+  }
+  // life events by the document's own words: they lead to the laws the data tags with the same event
+  const EV_RX = {
+    misthosi: /μισθωτηρι|εκμισθωτ|μισθωμα|μισθι[οα]|ενοικι|μισθωσ[ηε]/g,
+    akinito: /αγοραπωλησ|μεταβιβασ[ηε]|οροφοκτησ|κτηματολογι|συμβολαιογραφ/g,
+    klironomia: /κληρονομ|διαθηκ|δωρεα|δωρεεσ|γονικη παροχ|αποποιησ/g,
+    oikogeneia: /διαζυγι|επιμελεια|διατροφη|συναινετικ/g,
+    gennisi: /γεννησ|μητροτητ|λοχει|κυοφορ/g,
+    epixeirisi: /γεμη|εναρξη εργασιων|καταστατικ|ιδρυση εταιρει/g,
+    ergasia: /εργαζομεν|απολυσ|συμβαση εργασιασ|εργανη|υπερωρι|μισθοδοσι/g,
+    oikodomi: /αυθαιρετ|οικοδομικη αδει|αδεια δομησ|ελεγκτη δομησ|υδομ/g,
+    troxaio: /τροχαι|οδικησ κυκλοφοριασ|διπλωμα οδηγ|αφαιρεση πινακιδ|κλεψυδρ/g,
+    forologia: /φορολογ|ααδε|εφορι|ενφια|φορου εισοδηματ|δηλωση φπα|φπα /g,
+    xrei: /κατασχεσ|πλειστηριασμ|ρυθμιση οφειλ|ληξιπροθεσμ|εξωδικαστικ/g,
+    diki: /αγωγη|αγωγησ|δικασιμ|δικαστηρι|ανακοπη|εφεση/g,
+    egklima: /μηνυση|εγκληση|κατηγορουμεν|ποινικη διωξ|πλημμελημ|κακουργημ/g,
+    arxaia: /αρχαιολογ|εφορεια αρχαιοτητ|μνημει|ανασκαφ/g,
+    syntaxi: /συνταξ/g,
+    anergia: /ανεργ|δυπα|οαεδ/g,
+    anapiria: /αναπηρ|κεπα/g,
+    katastrofi: /σεισμ|πλημμυρ|πυρκαγι|θεομηνι|κρατικη αρωγη/g,
+    diagonismos: /διαγωνισμ|διακηρυξ|αναδοχ|κατακυρωσ|δημοσια συμβασ/g,
+    emporio: /τελωνει|διασαφησ|εισαγωγη εμπορευματ/g,
+    online: /ηλεκτρονικο καταστημ|e-shop|κρυπτο|ιστοσελιδ/g,
+    exoteriko: /αδεια διαμονησ|ιθαγενει|μεταναστ/g
+  };
+  let EVD = null;
+  function docEvents(text, type) {
+    const n = L.norm(text.slice(0, 30000)), out = new Map();
+    for (const e in EV_RX) { const k = (n.match(EV_RX[e]) || []).length; if (k >= 2 && EVL[e]) out.set(e, Math.min(4, k)); }
+    // what kind of document it is says it more surely than a few words
+    const byType = [[/Μισθωτήριο/, 'misthosi'], [/Άδεια δόμησης/, 'oikodomi'], [/φορολογικής/, 'forologia'], [/Σύμβαση εργασίας/, 'ergasia'], [/Διακήρυξη/, 'diagonismos'], [/Δικόγραφο|Δικαστική/, 'diki']];
+    for (const [rx, e] of byType) if (rx.test(type)) out.set(e, 10);
+    return out;
+  }
+  // the professions and categories of the laws found, weighted by why each law was found and how central it is;
+  // an event of the document spreads a little weight over all the laws tagged with it
+  function docRank(cand, evs) {
+    if (evs && evs.size) {
+      if (!EVD) { EVD = new Map(); DOCS.forEach((d, i) => { for (const e of d.ev) { const a = EVD.get(e); if (a) a.push(i); else EVD.set(e, [i]); } }); }
+      cand = new Map(cand);
+      for (const [e, k] of evs) {
+        const list = EVD.get(e) || [];
+        for (const d of list) { const c = cand.get(d) || { d, s: 0, why: new Set() }; cand.set(d, Object.assign({}, c, { s: c.s + k * 6 / Math.max(3, list.length) })); }
+      }
+    }
+    const P = new Map(), C = new Map(), EV = new Map(), TW = { K: 1, A: 0.75, B: 0.5 };
+    for (const c of cand.values()) {
+      const doc = DOCS[c.d];
+      for (const p in doc.p) {
+        if (!PROF[p] || !ADM.shown(p)) continue;
+        const [tier, cats] = doc.p[p], w = c.s * (TW[tier] || 0.5);
+        P.set(p, (P.get(p) || 0) + w);
+        for (const k of cats) C.set(p + '|' + k, (C.get(p + '|' + k) || 0) + w);
+      }
+      for (const e of doc.ev) EV.set(e, (EV.get(e) || 0) + c.s);
+    }
+    if (evs) for (const [e, k] of evs) EV.set(e, (EV.get(e) || 0) + k * 5);
+    const tot = [...P.values()].reduce((s, v) => s + v, 0) || 1;
+    const profs = [...P].sort((a, b) => b[1] - a[1]).filter(([, v], i) => i === 0 || v / tot >= 0.12).slice(0, 3)
+      .map(([p, v]) => ({ p, share: v / tot, cats: [...C].filter(([k]) => k.startsWith(p + '|')).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.slice(p.length + 1)) }));
+    const evMax = Math.max(0, ...EV.values());
+    const evl = [...EV].filter(([, v]) => v >= evMax * 0.4).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([e]) => e).filter(e => EVL[e]);
+    return { profs, evs: evl };
+  }
+  function docLocal(text) {
+    const self = docSelf(text), cites = docCites(text), subject = docSubject(text);
+    const type = self && self.d >= 0 ? '' : self ? (self.kind ? `ΦΕΚ ${self.issue || ''}΄` : `ΦΕΚ ${self.issue}΄`) : docType(text);
+    const words = docWords(subject ? subject + '\n' + text.slice(0, 4000) : text.slice(0, 12000), 8);
+    const q = (subject || words.join(' ')).replace(/[0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const cand = new Map();
+    const bump = (d, s, why) => { let c = cand.get(d); if (!c) cand.set(d, c = { d, s: 0, why: new Set() }); c.s += s; c.why.add(why); };
+    if (self && self.d >= 0) bump(self.d, 100, 'self');
+    for (const c of cites) if (c.d >= 0) bump(c.d, 10 + Math.min(4, c.n - 1) * 3 + (c.basis ? 6 : 0) + Math.min(6, c.arts.length * 2), 'cite');
+    const typeArts = new Map();
+    if (!self) for (const [rx, targets, arts] of TYPE_LAWS) {
+      if (!rx.test(type)) continue;
+      for (const t of targets) { const d = target(t); if (d >= 0) { bump(d, 12, 'type'); typeArts.set(d, arts); } }
+    }
+    let titles = [];
+    if (q) {
+      const T = ensureTitles();
+      const tr = L.searchTitles(DOCS, T.tn, T.sp, q, null).results, top = tr.length ? tr[0].score : 0;
+      titles = tr.filter(r => r.score >= top * 0.35 && !/^(PYS|DS)$/.test(DOCS[r.d].k)).slice(0, 10);
+      // the matches of titles count less when the document names its laws itself
+      const w = cites.some(c => c.d >= 0) || (self && self.d >= 0) ? 0.5 : 1;
+      titles.forEach((r, i) => bump(r.d, Math.max(1, 8 - i) * w, 'title'));
+    }
+    const evs = docEvents(text, type);
+    return { self, cites, subject, type, words, q, cand, evs, typeArts, titles: titles.map(r => r.d), rank: docRank(cand, evs) };
+  }
+
+  // ---- what the laws do: their purpose article, their main topics, the articles the document cites
+  const PURPOSE = /^(σκοποσ|αντικειμενο|πεδιο εφαρμογησ|σκοποσ και αντικειμενο|σκοποσ - αντικειμενο|αντικειμενο και σκοποσ|σκοποσ και πεδιο εφαρμογησ)/;
+  function lawFacts(E, d, A) {
+    const list = E.ix.byDoc.get(d) || [];
+    const head = a => L.norm(E.ix.head[a] || '');
+    let purpose = list.slice(0, 10).find(a => PURPOSE.test(head(a)));
+    if (purpose === undefined) purpose = list.slice(0, 4).find(a => /^(σκοποσ του παροντοσ|αντικειμενο του παροντοσ|με τον παροντα|με το παρον|ο παρων νομοσ|το παρον διαταγμα)/.test(L.norm(E.ix.text(a).slice(0, 90))));
+    const topics = [], seen = new Set();
+    for (const a of list) {
+      const h = (E.ix.head[a] || '').trim(), n = L.norm(h);
+      if (!h || h.length < 6 || seen.has(n) || /^(εναρξη ισχυοσ|καταργουμεν|μεταβατικ|εξουσιοδοτικ|ορισμοι)/.test(n)) continue;
+      seen.add(n);
+      topics.push(h.length > 90 ? h.slice(0, 90).replace(/\s+\S*$/, '') + ' …' : h);
+      if (topics.length >= 5) break;
+    }
+    const c = A.cites.find(x => x.d === d), byNo = new Map();
+    for (const a of list) { const m = /^Άρθρο\s+(\d{1,3})\s*([Α-Ωα-ω])?\b/u.exec(E.ix.label[a] || ''); if (m) byNo.set(m[1] + (m[2] || '').toUpperCase(), a); }
+    const nos = (c ? c.arts : []).concat(A.typeArts.get(d) || []);
+    const arts = [...new Set(nos.map(n => byNo.get(String(n).toUpperCase())).filter(a => a !== undefined))];
+    return { purpose: purpose === undefined ? -1 : purpose, topics, arts, n: list.length };
+  }
+  const excerpt = (E, a, n) => { const t = E.ix.text(a).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + ' …' : t; };
+  // the profession whose texts are loaded for the details: the one the document belongs to most, or the open one
+  // (the open one only when it already has the texts of all the laws the document is about)
+  function docBest(A) {
+    const ps = A.rank.profs.map(x => x.p);
+    const key = [...A.cand.values()].filter(c => c.why.has('self') || c.why.has('cite') || c.why.has('type')).sort((x, y) => y.s - x.s).slice(0, 3).map(c => c.d);
+    const has = p => key.every(d => DOCS[d].p[p] && DOCS[d].x > 0);
+    if (ps.includes(S.prof) && IX[S.prof] && IX[S.prof].ix && (!key.length || has(S.prof))) return S.prof;
+    return ps.find(p => key.length && has(p)) || ps[0] || (S.prof !== 'ola' ? S.prof : '') || '';
+  }
+  async function docDeep(A, id) {
+    const p = A.best = docBest(A);
+    if (!p) return;
+    DA.loading = `Φορτώνω τα κείμενα (${PROF[p].label}) για να δω τι λένε οι νόμοι…`;
+    docRender();
+    try { await ensureProf(p); } catch (e) { if (id === DA.id) { DA.loading = ''; A.deepErr = 'Τα κείμενα δεν φόρτωσαν· δείχνω μόνο τους τίτλους.'; docRender(); } return; }
+    if (id !== DA.id) return;
+    const E = IX[p];
+    A.facts = new Map();
+    const keys = [...A.cand.values()].sort((x, y) => y.s - x.s).map(c => c.d).filter(d => E.ix.byDoc.has(d));
+    for (const d of keys.slice(0, 8)) A.facts.set(d, lawFacts(E, d, A));
+    // the articles that match the document best, by its subject or its words (and by meaning, if switched on)
+    A.rel = [];
+    if (A.q) {
+      DA.loading = 'Ψάχνω τα άρθρα που ταιριάζουν στο έγγραφο…';
+      docRender();
+      let R = { kind: 'search', items: L.search(E.ix, E.sp, A.q, { prof: p, docs: DOCS, allow: null, titleNorm: tnorm, members: E.members }).results };
+      if (S.sem && MAN.emb && ADM.on('sem')) { try { R = mergeSem(R, await semSearch(A.q, p), p); } catch (e) { /* words only */ } }
+      if (id !== DA.id) return;
+      const shown = new Set();
+      for (const f of A.facts.values()) { if (f.purpose >= 0) shown.add(f.purpose); f.arts.forEach(a => shown.add(a)); }
+      for (let round = 0; round < 2 && A.rel.length < 6; round++) {
+        for (const it of R.items.slice(0, 10)) {
+          const a = it.arts && it.arts[round];
+          if (a !== undefined && !shown.has(a)) { shown.add(a); A.rel.push(a); if (A.rel.length >= 6) break; }
+        }
+      }
+      A.relTerms = L.parseQuery(A.q).terms;
+    }
+    DA.loading = '';
+    docRender();
+  }
+
+  // ---- reading the files
+  const DSTEP = {
+    open: x => `Ανοίγω το «${x.file}»…`,
+    pdf: x => `Διαβάζω το PDF «${x.file}»: σελίδα ${nf(x.page)} από ${nf(x.pages)}`,
+    'ocr-load': () => 'Ετοιμάζω την αναγνώριση κειμένου (OCR)· την πρώτη φορά κατεβαίνει, μετά δουλεύει και χωρίς internet…',
+    ocr: x => `Αναγνώριση κειμένου (OCR)${x.pages > 1 ? `: σελίδα ${nf(x.page)} από ${nf(x.pages)}` : ''} · ${Math.round((x.frac || 0) * 100)}%`,
+    'ocr-turn': () => 'Ελέγχω αν η φωτογραφία είναι γυρισμένη…'
+  };
+  function docWork(t, frac) {
+    $('doccv').hidden = true;
+    $('docin').hidden = true;
+    $('docres').hidden = true;
+    $('docwork').hidden = false;
+    $('docst').textContent = t;
+    $('docpb').style.width = frac == null ? '100%' : Math.max(3, Math.min(100, frac * 100)).toFixed(1) + '%';
+    $('docpb').classList.toggle('ind', frac == null);
+  }
+  function openDoc() {
+    if (!docOn()) return;
+    if (!DOCD.open) { if (DOCD.showModal) DOCD.showModal(); else DOCD.setAttribute('open', ''); }
+    if (!DA.ctrl && !DA.A) docIntake();
+  }
+  function closeDoc() {
+    if (DA.ctrl) DA.ctrl.abort();
+    camHalt();
+    if (DOCD.close) DOCD.close(); else DOCD.removeAttribute('open');
+  }
+  function docIntake(msg) {
+    $('doccv').hidden = true;
+    $('docwork').hidden = true;
+    $('docres').hidden = true;
+    $('docin').hidden = false;
+    $('docmsg').hidden = !msg;
+    $('docmsg').textContent = msg || '';
+    $('docsz').textContent = `Το έγγραφο διαβάζεται μόνο σε αυτή τη συσκευή και δεν ανεβαίνει πουθενά. Την πρώτη φορά κατεβαίνουν τα εργαλεία ανάγνωσης (έως ${docMB()} MB) και μετά δουλεύουν και χωρίς internet.`;
+  }
+  async function docFiles(list, add) {
+    if (!docOn()) return;
+    const files = [...list].filter(f => f && f.size > 0);
+    if (!files.length) return;
+    openDoc();
+    const big = files.find(f => f.size > 80 * 1048576);
+    if (big) { docIntake(`Το «${big.name}» είναι πολύ μεγάλο (${mb(big.size)} MB)· έως 80 MB.`); return; }
+    if (add && DA.A) DA.files = DA.files.concat(files); else { DA.files = files; DA.pages = []; DA.notes = []; DA.read = new Map(); }
+    if (DA.files.length > 30) DA.files = DA.files.slice(0, 30);
+    await docRead();
+  }
+  async function docRead(force) {
+    if (DA.ctrl) DA.ctrl.abort();
+    const ctrl = DA.ctrl = new AbortController(), id = ++DA.id;
+    DA.A = null;
+    DA.all = false;
+    docWork('Ανοίγω…', null);
+    const errs = [];
+    let R;
+    try { R = await docReader(); }
+    catch (e) { DA.ctrl = null; docIntake(navigator.onLine === false ? 'Χωρίς internet δεν φόρτωσαν τα εργαλεία ανάγνωσης· δοκίμασε όταν συνδεθείς (μία φορά αρκεί).' : 'Τα εργαλεία ανάγνωσης δεν φόρτωσαν. Δοκίμασε ξανά.'); return; }
+    const pages = [], notes = [];
+    try {
+      for (let i = 0; i < DA.files.length; i++) {
+        const f = DA.files[i];
+        let r = !force && DA.read.get(f);
+        if (!r) {
+          try {
+            r = await R.read(f, { signal: ctrl.signal, forceOcr: !!force, progress: x => {
+              if (id !== DA.id) return;
+              const t = (DSTEP[x.step] || (() => 'Διαβάζω…'))(x);
+              const base = i / DA.files.length, part = x.pages ? ((x.page - 1) + (x.step === 'ocr' ? x.frac || 0 : x.step === 'pdf' ? 0 : 0.5)) / x.pages : x.step === 'ocr' ? x.frac || 0 : 0;
+              docWork((DA.files.length > 1 ? `Αρχείο ${nf(i + 1)} από ${nf(DA.files.length)} · ` : '') + t, base + part / DA.files.length);
+            } });
+            DA.read.set(f, r);
+          } catch (e) {
+            if (e && e.name === 'AbortError') throw e;
+            errs.push(`«${f.name}»: ${e.user || 'δεν διαβάστηκε (' + (e && e.message || e) + ')'}`);
+            continue;
+          }
+        }
+        for (const p of r.pages) pages.push(Object.assign({ file: f.name }, p));
+        for (const n of r.notes) notes.push(`«${f.name}»: ${n}`);
+      }
+    } catch (e) {
+      if (id !== DA.id) return;
+      DA.ctrl = null;
+      docIntake('Σταμάτησε.');
+      return;
+    }
+    if (id !== DA.id) return;
+    DA.ctrl = null;
+    DA.pages = pages;
+    DA.notes = notes.concat(errs);
+    DA.name = DA.files.length === 1 ? DA.files[0].name : `${nf(DA.files.length)} αρχεία`;
+    const text = pages.map(p => p.text).join('\n\n');
+    if ((text.match(/\p{L}/gu) || []).length < 20) {
+      const qrs = [...new Set(pages.flatMap(p => p.qr || []))];
+      if (qrs.length) { docQROnly(qrs); return; }
+      docIntake(errs.length ? errs.join(' ') : 'Δεν βρέθηκε κείμενο στο έγγραφο. Αν είναι φωτογραφία, τράβηξέ τη πιο κοντά, ίσια και με καλό φως.');
+      return;
+    }
+    docAnalyze(text);
+  }
+  // a picture with a QR code and hardly any text: the codes alone
+  function docQROnly(qrs) {
+    DA.A = null;
+    for (const id of ['doccv', 'docin', 'docwork']) $(id).hidden = true;
+    $('docres').hidden = false;
+    $('docres').innerHTML = `<div class="dsum"><p class="dfile">${esc(DA.name)}</p><h3 class="dk">${qrs.length === 1 ? 'Βρέθηκε ένας κωδικός QR' : `Βρέθηκαν ${nf(qrs.length)} κωδικοί QR`}</h3>`
+      + `<p class="fine">Δεν υπάρχει κείμενο για ανάλυση νόμων. Αν θέλεις και τη σελίδα, φωτογράφισέ τη ολόκληρη, ίσια και με καλό φως.</p>${qrs.slice(0, 5).map(t => qrHTML(t, false)).join('')}</div>`
+      + '<div class="dact"><button type="button" class="dbtn" data-dnew="1">Νέο έγγραφο</button></div>';
+  }
+  function docAnalyze(text) {
+    const id = ++DA.id;
+    DA.text = text;
+    docWork('Ψάχνω τους νόμους…', null);
+    const A = DA.A = docLocal(text);
+    docRender();
+    docDeep(A, id);
+  }
+
+  // ---- results
+  const docProfChips = d => Object.keys(DOCS[d].p).filter(p => PROF[p] && ADM.shown(p)).map(p => `<button type="button" class="ch" data-dgo="${p}" data-d="${d}">${esc(PROF[p].label)}</button>`).join('');
+  function docLawHTML(d, A, E) {
+    const doc = DOCS[d], c = A.cites.find(x => x.d === d), f = A.facts && A.facts.get(d), why = A.cand.get(d) ? A.cand.get(d).why : new Set();
+    const meta = [];
+    if (doc.k !== 'CODE') meta.push(`ΦΕΚ ${esc(doc.f)}`, esc(fmtDate(doc.d)));
+    else meta.push(esc(['Ενοποιημένο κείμενο', [doc.src, fmtYM(doc.upd)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')));
+    if (why.has('self')) meta.unshift('<b class="dtag s">Αυτό είναι το έγγραφο</b>');
+    else if (c) meta.unshift(`<b class="dtag">${c.n === 1 ? 'Αναφέρεται 1 φορά' : `Αναφέρεται ${nf(c.n)} φορές`}${c.basis ? ' · νομική βάση' : ''}</b>`);
+    else if (why.has('type')) meta.unshift(`<b class="dtag">Βασικό πλαίσιο για: ${esc(A.type.replace(/ \(.*$/, ''))}</b>`);
+    else meta.unshift(`<b class="dtag m">${why.has('title') ? 'Ταιριάζει στο θέμα' : 'Έχει άρθρα για το θέμα'}</b>`);
+    if (c && c.arts.length) meta.push(`άρθρ${c.arts.length === 1 ? 'ο' : 'α'} ${esc(c.arts.slice(0, 8).join(', '))}${c.arts.length > 8 ? ' …' : ''}`);
+    if (doc.am) meta.push(`τροποποιήσεις: ${nf(doc.am)}${doc.al ? ` (πιο πρόσφατη ${esc(doc.al)})` : ''}`);
+    let what = '';
+    if (f && E) {
+      if (f.purpose >= 0) what += `<p class="dwhat"><b>Τι ρυθμίζει${E.ix.head[f.purpose] ? ` (${esc(E.ix.label[f.purpose])}, ${esc(E.ix.head[f.purpose])})` : ''}:</b> ${esc(excerpt(E, f.purpose, 420))}</p>`;
+      else if (f.topics.length && doc.k !== 'CODE') what += `<p class="dwhat"><b>Τι ρυθμίζει (${pl(f.n, 'άρθρο', 'άρθρα')}):</b> ${f.topics.map(esc).join(' · ')}</p>`;
+      for (const a of f.arts.slice(0, 3)) what += `<button type="button" class="dart" data-dd="${d}" data-da="${a}"><b>${esc(E.ix.label[a])}${E.ix.head[a] ? ' — ' + esc(E.ix.head[a]) : ''}</b><span>${esc(excerpt(E, a, 300))}</span></button>`;
+    } else if (DA.loading && A.best && doc.p[A.best]) what = '<p class="fine dwait">Φορτώνω τι λέει…</p>';
+    const canRd = E && E.ix.byDoc.has(d), a0 = f ? (f.arts[0] !== undefined ? f.arts[0] : f.purpose) : -1;
+    const acts = [];
+    if (canRd) acts.push(`<button type="button" class="dbtn pri" data-dd="${d}" data-da="${a0}">Διάβασε τον νόμο</button>`);
+    else if (Object.keys(doc.p).some(p => PROF[p] && ADM.shown(p))) acts.push(`<span class="dgo">Διάβασέ τον στην ενότητα: ${docProfChips(d)}</span>`);
+    if (ADM.on('net') && (doc.nout || doc.nin)) acts.push(`<button type="button" class="dbtn" data-dnet="${d}">Δίκτυο νόμων</button>`);
+    if (doc.u) acts.push(`<a class="dbtn" href="${esc(MAN.pdf_base + doc.u)}" target="_blank" rel="noopener">PDF του ΦΕΚ ↗</a>`);
+    const tl = doc.k === 'CODE' ? '<span class="fine">ενοποιημένο κείμενο</span>' : esc(doc.t);
+    return `<li class="dlaw"><p class="dlh"><b>${esc(lawLabel(doc))}</b> ${tl}</p><p class="dlm">${meta.join(' · ')}</p>${what}${acts.length ? `<div class="dla">${acts.join('')}</div>` : ''}</li>`;
+  }
+  function docRender() {
+    const A = DA.A;
+    if (!A) return;
+    if (!$('doccv').hidden) return;   // the camera is open: the results wait behind it
+    $('docin').hidden = true;
+    $('docwork').hidden = true;
+    $('docres').hidden = false;
+    const E = A.best && IX[A.best] && IX[A.best].ix ? IX[A.best] : null;
+    const ocr = DA.pages.filter(p => p.how === 'ocr'), conf = ocr.length ? Math.round(ocr.reduce((s, p) => s + (p.conf || 0), 0) / ocr.length) : 0;
+    const how = DA.pages.every(p => p.how === 'qr') ? 'κείμενο από κωδικό QR' : ocr.length === DA.pages.length ? `με αναγνώριση κειμένου (OCR, ακρίβεια περίπου ${conf}%)` : ocr.length ? `${pl(ocr.length, 'σελίδα', 'σελίδες')} με OCR` : 'κείμενο από το αρχείο';
+    const self = A.self;
+    let h = `<div class="dsum"><p class="dfile">${esc(DA.name)} · ${pl(DA.pages.length, 'σελίδα', 'σελίδες')} · ${how}</p>`;
+    if (self && self.d >= 0) h += `<h3 class="dk">Είναι ο ${esc(lawLabel(DOCS[self.d]))}: ${esc(DOCS[self.d].t)}</h3>`;
+    else if (self) h += `<h3 class="dk">ΦΕΚ ${esc(self.issue || '')}${self.issue ? '΄' : ''}${self.fno ? ` ${self.fno}/${self.year || ''}` : ''}${self.kind ? ` · ${esc(KIND[self.kind] || '')} ${esc(self.no)}/${self.year || ''}` : ''}</h3><p class="fine">${self.issue && self.issue !== 'Α' ? 'Η βάση έχει μόνο ΦΕΚ Α΄ (νόμους και διατάγματα)· δες τους νόμους που αναφέρει.' : 'Δεν βρέθηκε στη βάση (έχει ΦΕΚ Α΄ από το 2000).'}</p>`;
+    else if (A.type) h += `<h3 class="dk">Μοιάζει με: ${esc(A.type)}</h3>`;
+    if (A.subject) h += `<p class="dsubj"><b>Θέμα:</b> ${esc(A.subject)}</p>`;
+    if (DA.notes.length) h += `<p class="fine">${DA.notes.map(esc).join(' ')}</p>`;
+    const qrs = [...new Set(DA.pages.flatMap(p => p.qr || []))].slice(0, 3);
+    if (qrs.length) h += qrs.map(t => qrHTML(t, false)).join('');
+    h += '</div>';
+    // where it belongs
+    const R = A.rank;
+    h += '<section class="dsec"><h3>Πού ανήκει</h3>';
+    if (R.profs.length) {
+      h += '<ul class="dprofs">' + R.profs.map(x => `<li><div class="dph"><b>${esc(PROF[x.p].label)}</b><span class="dbar" aria-hidden="true"><i style="width:${Math.round(x.share * 100)}%"></i></span><span class="fine">${Math.round(x.share * 100)}%</span></div>` +
+        `<div class="chs">${x.cats.map(k => `<button type="button" class="ch" data-dp="${x.p}" data-dc="${esc(k)}">${esc(catLabel(x.p, k))}</button>`).join('')}<button type="button" class="ch lnk" data-dp="${x.p}">Όλοι οι νόμοι της ενότητας</button></div></li>`).join('') + '</ul>';
+      if (R.evs.length) h += `<p class="devs"><span>Συμβάν:</span>${R.evs.map(e => `<button type="button" class="evb" data-dp="${R.profs[0].p}" data-de="${e}">${esc(EVL[e].short)}</button>`).join('')}</p>`;
+      const nc = A.cites.filter(c => c.d >= 0).length;
+      const why = [self && self.d >= 0 ? 'τον ίδιο τον νόμο' : '', nc ? (nc === 1 ? 'τον νόμο που αναφέρει' : `τους ${nf(nc)} νόμους που αναφέρει`) : '', A.typeArts.size ? 'το είδος του' : '', A.titles.length || A.evs.size ? (A.subject ? 'το θέμα του' : 'τις λέξεις του') : ''].filter(Boolean);
+      h += `<p class="fine">Με βάση ${why.length > 1 ? why.slice(0, -1).join(', ') + ' και ' + why[why.length - 1] : why[0]}.</p>`;
+    } else h += '<p>Δεν βρέθηκε σε ποια ενότητα ανήκει: το έγγραφο δεν αναφέρει νόμους της βάσης και οι λέξεις του δεν ταιριάζουν σε τίτλους ΦΕΚ. Δοκίμασε την αναζήτηση με δικά σου λόγια ή την εξήγηση με AI.</p>';
+    h += '</section>';
+    // the laws: the document itself, the ones it cites, the ones whose titles match
+    const laws = [...A.cand.values()].sort((x, y) => y.s - x.s).map(c => c.d);
+    const cited = laws.filter(d => { const w = A.cand.get(d).why; return w.has('self') || w.has('cite') || w.has('type'); });
+    const hasCite = A.cites.some(c => c.d >= 0);
+    let matched = laws.filter(d => !cited.includes(d)).slice(0, 5);
+    if (cited.length) matched = E && A.rel ? [...new Set(A.rel.map(a => E.ix.doc[a]))].filter(d => !cited.includes(d)).slice(0, 4) : [];
+    const shownN = DA.all ? cited.length : 6;
+    if (cited.length) {
+      h += `<section class="dsec"><h3>${self && self.d >= 0 ? 'Ο νόμος και όσοι αναφέρει' : hasCite ? 'Οι νόμοι που αναφέρει' : 'Το βασικό πλαίσιο'}</h3><ul class="dlaws">${cited.slice(0, shownN).map(d => docLawHTML(d, A, E)).join('')}</ul>`;
+      if (cited.length > shownN) h += `<button type="button" class="more" data-dall="1">Όλοι οι νόμοι (${nf(cited.length)})</button>`;
+      h += '</section>';
+    }
+    const out = A.cites.filter(c => c.d < 0);
+    if (out.length) h += `<p class="fine dout"><b>Αναφέρει και (δεν είναι στη βάση, που έχει ΦΕΚ Α΄ από το 2000 και ${nf(DOCS.filter(d => d.k === 'CODE').length)} κώδικες):</b> ${out.map(c => c.eli ? `<a href="${esc(c.eli)}" target="_blank" rel="noopener">${esc(c.label)} ↗</a>` : esc(c.label)).join(' · ')}</p>`;
+    if (DA.loading) h += `<p class="dload"><i aria-hidden="true"></i>${esc(DA.loading)}</p>`;
+    if (A.deepErr) h += `<p class="fine bad">${esc(A.deepErr)}</p>`;
+    if (E && A.rel && A.rel.length) {
+      h += `<section class="dsec"><h3>Άρθρα που ταιριάζουν στο έγγραφο</h3><p class="fine">Από την ενότητα ${esc(PROF[A.best].label)}, με ${A.subject ? 'το θέμα του' : 'τις λέξεις του'}${S.sem && MAN.emb ? ' και με νόημα' : ''}.</p><div class="drel">` +
+        A.rel.map(a => { const d = E.ix.doc[a]; return `<button type="button" class="hit" data-dd="${d}" data-da="${a}"><b>${esc(lawLabel(DOCS[d]))}, ${esc(E.ix.label[a])}${E.ix.head[a] ? ' — ' + L.headingHTML(E.ix, a, A.relTerms || []) : ''}</b>${L.snippet(E.ix, a, A.relTerms || [])}</button>`; }).join('') + '</div></section>';
+    }
+    if (matched.length) {
+      h += `<section class="dsec"><h3>${cited.length ? 'Σχετικοί νόμοι' : 'Νόμοι που ταιριάζουν στο θέμα'}</h3>${cited.length ? '<p class="fine">Οι νόμοι των άρθρων που ταιριάζουν, που δεν τους αναφέρει το έγγραφο.</p>' : ''}<ul class="dlaws">${matched.map(d => docLawHTML(d, A, E)).join('')}</ul></section>`;
+    }
+    // actions
+    const ai = !EMBEDDED && ADM.on('ai');
+    h += '<div class="dact">' + (ai ? `<button type="button" class="dbtn pri" data-dai="1">${SPARK}<span>Εξήγησέ το με AI</span></button>` : '') +
+      (A.q ? `<button type="button" class="dbtn" data-dq="1">Αναζήτηση με ${A.subject ? 'το θέμα' : 'τις λέξεις του'}</button>` : '') +
+      '<button type="button" class="dbtn" data-dadd="1">Πρόσθεσε σελίδα ή αρχείο</button>' + (camOK() ? '<button type="button" class="dbtn" data-dcam="1">Πρόσθεσε με την κάμερα</button>' : '') + '<button type="button" class="dbtn" data-dnew="1">Νέο έγγραφο</button></div>';
+    if (ai) h += `<p class="fine">Με το AI, ${DA.pages.some(p => p.image) ? 'το κείμενο και οι εικόνες του εγγράφου στέλνονται' : 'το κείμενο του εγγράφου στέλνεται'} στο Claude με το κλειδί σου, μαζί με τα άρθρα που βρέθηκαν. Δεν είναι νομική συμβουλή.</p>`;
+    const pdfs = DA.files.some(f => /\.pdf$/i.test(f.name));
+    h += `<details class="dtxt"><summary>Το κείμενο που διαβάστηκε (${nf(DA.text.length)} χαρακτήρες)</summary><p class="fine">Αν το OCR έκανε λάθη, διόρθωσέ το και ξανά ανάλυση.</p><textarea id="doctxt" rows="10" spellcheck="false"></textarea><div class="dact"><button type="button" class="dbtn" data-dre="1">Ανάλυση με αυτό το κείμενο</button>${pdfs ? '<button type="button" class="dbtn" data-docr="1">Διάβασε τα PDF με OCR</button>' : ''}</div></details>`;
+    const keep = $('doctxt') ? $('doctxt').value : null, open = $('docres').querySelector('details.dtxt[open]');
+    $('docres').innerHTML = h;
+    $('doctxt').value = keep !== null && open ? keep : DA.text;
+    if (open) $('docres').querySelector('details.dtxt').open = true;
+  }
+  // open a law: in the profession whose texts are loaded, or in the first one that has it
+  function docOpenLaw(d, a, p) {
+    const E = IX[S.prof];
+    if (!p && E && E.ix && E.ix.byDoc.has(d)) { openReader(d, a); return; }
+    const A = DA.A, ps = Object.keys(DOCS[d].p).filter(k => PROF[k] && ADM.shown(k));
+    const go = p || (A && A.best && ps.includes(A.best) ? A.best : ps[0]);
+    if (!go) return;
+    if (S.prof === go && E && E.ix) { openReader(d, a); return; }
+    selectProf(go, { after: () => { const it = S.res && S.res.items.find(x => x.d === d); openReader(d, a >= 0 ? a : it && it.arts && it.arts.length ? it.arts[0] : -1); } });
+  }
+  function docGo(p, cat, ev) {
+    closeDoc();
+    S.q = '';
+    $('q').value = '';
+    selectProf(p, { after: () => { S.cat = cat || ''; S.ev = ev || ''; S.shown = 20; render(); reveal(true); } });
+  }
+  // the AI: the document (text, and the pictures of scanned pages or photos) with the articles found
+  async function docImages() {
+    const out = [];
+    for (const p of DA.pages) {
+      if (!p.image || out.length >= 4) continue;
+      const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => res(''); r.readAsDataURL(p.image); });
+      if (b64) out.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } });
+    }
+    return out;
+  }
+  async function docAI() {
+    const A = DA.A;
+    if (!A || EMBEDDED || !ADM.on('ai')) return;
+    if (!aiKey()) { CHAT.pending = { doc: DA.name }; openSet('ai'); return; }
+    const p = A.best || (S.prof !== 'ola' ? S.prof : firstProf());
+    closeDoc();
+    if (S.prof !== p) await selectProf(p);
+    const E = IX[p], arts = [];
+    if (A.facts) for (const f of A.facts.values()) { for (const a of f.arts.slice(0, 3)) arts.push(a); if (f.purpose >= 0) arts.push(f.purpose); }
+    for (const a of A.rel || []) arts.push(a);
+    let text = DA.text;
+    if (text.length > 24000) text = text.slice(0, 18000) + '\n[…]\n' + text.slice(-5000);
+    const found = [
+      A.self && A.self.d >= 0 ? `Το έγγραφο είναι ο ${lawLabel(DOCS[A.self.d])} (${DOCS[A.self.d].t}).` : A.type ? `Μοιάζει με: ${A.type}.` : '',
+      A.cites.length ? `Παραπομπές που βρέθηκαν: ${A.cites.slice(0, 20).map(c => c.label + (c.arts.length ? ` (άρθρα ${c.arts.slice(0, 6).join(', ')})` : '')).join('· ')}.` : 'Δεν βρέθηκαν παραπομπές σε νόμους.',
+      A.rank.profs.length ? `Ενότητες: ${A.rank.profs.map(x => `${PROF[x.p].label} (${x.cats.map(k => catLabel(x.p, k)).join(', ')})`).join('· ')}.` : ''
+    ].filter(Boolean).join('\n');
+    askAI(`Ανάλυση εγγράφου: ${DA.name}`, false, { name: DA.name, text, found, arts: [...new Set(arts)].filter(a => E && a < E.ix.n), query: A.q, images: await docImages(), ocr: DA.pages.some(x => x.how === 'ocr') });
+  }
+
+  // ---- events
+  $('docb').addEventListener('click', openDoc);
+  $('docx').addEventListener('click', closeDoc);
+  DOCD.addEventListener('click', e => { if (e.target === DOCD) closeDoc(); });
+  DOCD.addEventListener('close', () => { if (DA.ctrl) DA.ctrl.abort(); camHalt(); $('doccv').hidden = true; });
+  $('docpick').addEventListener('click', () => { $('docf').click(); });
+  $('doccam').addEventListener('click', () => { $('doccf').click(); });
+  for (const id of ['docf', 'doccf', 'docaf']) $(id).addEventListener('change', e => {
+    const fs = [...e.target.files];
+    e.target.value = '';
+    if (e.target.id === 'doccf' && !$('doccv').hidden) {
+      // a photo from the phone's own camera joins the pages taken in the app
+      CAM.shots.push(...fs.filter(f => /^image\//.test(f.type) || !f.type));
+      camThumbs();
+      const tr = CAM.stream && CAM.stream.getVideoTracks()[0];
+      if ((!tr || tr.readyState === 'ended') && !document.hidden) camStart();
+      return;
+    }
+    docFiles(fs, e.target.id === 'docaf');
+  });
+  $('docstop').addEventListener('click', () => { if (DA.ctrl) DA.ctrl.abort(); });
+  const dz = $('docdz');
+  dz.addEventListener('click', () => { $('docf').click(); });
+  dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('docf').click(); } });
+  $('docres').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const A = DA.A;
+    if (b.dataset.dai) { docAI(); return; }
+    if (b.dataset.dnew) { DA.A = null; DA.files = []; docIntake(); return; }
+    if (b.dataset.dadd) { $('docaf').click(); return; }
+    if (b.dataset.dcam) { camOpen(true); return; }
+    if (b.dataset.dall) { DA.all = true; docRender(); return; }
+    if (b.dataset.dre) { const t = $('doctxt').value; if ((t.match(/\p{L}/gu) || []).length >= 20) docAnalyze(t); return; }
+    if (b.dataset.docr) { docRead(true); return; }
+    if (b.dataset.dq && A) { closeDoc(); const p = A.best || S.prof; S.example = false; S.q = A.q; $('q').value = A.q; if (S.prof !== p && p) selectProf(p, { after: () => reveal(true) }); else run().then(reveal); return; }
+    if (b.dataset.dnet) { openNet(+b.dataset.dnet); return; }
+    if (b.dataset.dgo) { docOpenLaw(+b.dataset.d, -1, b.dataset.dgo); return; }
+    if (b.dataset.dp) { docGo(b.dataset.dp, b.dataset.dc, b.dataset.de); return; }
+    if (b.dataset.dd !== undefined) docOpenLaw(+b.dataset.dd, +b.dataset.da);
+  });
+
+  // ---- the camera: pages photographed in the app, QR codes read as soon as they come into view
+  const CAM = { stream: null, timer: 0, shots: [], urls: [], seen: new Set(), add: false, dev: '', devs: [], qrOpen: false, n: 0 };
+  const camOK = () => {
+    if (!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return false;
+    const pp = document.permissionsPolicy || document.featurePolicy;   // inside a frame that does not allow the camera
+    try { if (pp && pp.allowsFeature && !pp.allowsFeature('camera')) return false; } catch (e) { /* no policy API */ }
+    return true;
+  };
+  const coarse = () => matchMedia('(pointer: coarse)').matches;
+  // a computer with no camera at all gets no camera buttons (the browser lists the kinds of devices before any permission)
+  let camHas = true;
+  function camAvail() {
+    if (!camOK() || !navigator.mediaDevices.enumerateDevices) return;
+    navigator.mediaDevices.enumerateDevices().then(ds => {
+      camHas = !ds.length || ds.some(d => d.kind === 'videoinput');
+      camButtons();
+    }).catch(() => { /* keep them */ });
+  }
+  function camButtons() {
+    const ok = camOK() && camHas;
+    $('docqrb').hidden = !ok;
+    $('doccam').hidden = !ok && !coarse();   // a phone without camera access in the page still has its own camera app
+  }
+  const camSay = t => { $('doccst').textContent = t || ''; };
+  function camErr(e) {
+    const n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return DESK ? 'Δεν δόθηκε άδεια για την κάμερα. Στα Windows: Ρυθμίσεις › Απόρρητο και ασφάλεια › Κάμερα › «Να επιτρέπεται στις εφαρμογές υπολογιστή η πρόσβαση στην κάμερα».'
+      : 'Δεν δόθηκε άδεια για την κάμερα. Επίτρεψέ την από το εικονίδιο δίπλα στη διεύθυνση της σελίδας (ή στις ρυθμίσεις του κινητού) και δοκίμασε ξανά.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'DevicesNotFoundError') return 'Δεν βρέθηκε κάμερα σε αυτή τη συσκευή.';
+    if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return 'Η κάμερα χρησιμοποιείται από άλλη εφαρμογή· κλείσ’ την και δοκίμασε ξανά.';
+    return 'Η κάμερα δεν άνοιξε (' + ((e && e.message) || n || 'σφάλμα') + ').';
+  }
+  async function camOpen(add) {
+    if (!docOn()) return;
+    openDoc();
+    if (DA.ctrl) return;
+    CAM.add = !!add && !!DA.A;
+    CAM.qrOpen = false;
+    for (const id of ['docin', 'docwork', 'docres', 'docqr']) $(id).hidden = true;
+    $('doccv').hidden = false;
+    $('docnatp').hidden = !coarse();
+    camThumbs();
+    if (!camOK()) { camSay(window.isSecureContext ? 'Αυτός ο browser δεν δίνει πρόσβαση στην κάμερα.' : 'Η κάμερα θέλει ασφαλή σύνδεση (https).'); return; }
+    await camStart();
+  }
+  async function camStart() {
+    camHalt();
+    camSay('Ανοίγω την κάμερα…');
+    const pick = CAM.dev ? { deviceId: { exact: CAM.dev } } : { facingMode: { ideal: 'environment' } };
+    try { CAM.stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 3840 }, height: { ideal: 2160 } }, pick), audio: false }); }
+    catch (e) {
+      // some cameras refuse a high resolution: once more with whatever they give
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { camSay(camErr(e)); return; }
+      try { CAM.stream = await navigator.mediaDevices.getUserMedia({ video: CAM.dev ? pick : true, audio: false }); }
+      catch (e2) { camSay(camErr(e2)); return; }
+    }
+    if ($('doccv').hidden || !DOCD.open) { camHalt(); return; }   // closed meanwhile
+    const v = $('docvid');
+    v.srcObject = CAM.stream;
+    try { await v.play(); } catch (e) { /* muted autoplay: plays as soon as it can */ }
+    try { CAM.devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) { CAM.devs = []; }
+    $('docflip').hidden = CAM.devs.length < 2;
+    camSay('');
+    camScan();
+  }
+  function camHalt() {
+    clearTimeout(CAM.timer);
+    CAM.timer = 0;
+    if (CAM.stream) { for (const t of CAM.stream.getTracks()) t.stop(); CAM.stream = null; }
+    $('docvid').srcObject = null;
+  }
+  function camClose(back) {
+    camHalt();
+    $('doccv').hidden = true;
+    if (back) { if (DA.A) docRender(); else docIntake(); }
+  }
+  async function camScan() {
+    if (!CAM.stream || $('doccv').hidden) return;
+    const v = $('docvid');
+    if (v.readyState >= 2 && !CAM.qrOpen) {
+      try {
+        const R = await docReader();
+        const t = (await R.findQR(v, 900, true)).find(x => !CAM.seen.has(x));
+        if (t && CAM.stream) {
+          CAM.seen.add(t);
+          CAM.qrOpen = true;
+          $('docqr').innerHTML = qrHTML(t, true);
+          $('docqr').hidden = false;
+          if (navigator.vibrate) navigator.vibrate(60);
+        }
+      } catch (e) { /* the next frame */ }
+    }
+    if (CAM.stream) CAM.timer = setTimeout(camScan, 300);
+  }
+  async function camShot() {
+    const v = $('docvid');
+    if (!CAM.stream || !v.videoWidth) return;
+    let blob = null;
+    // a full-resolution still where the phone's browser can take one, else the frame of the video
+    try { if (window.ImageCapture && coarse()) blob = await new ImageCapture(CAM.stream.getVideoTracks()[0]).takePhoto(); }
+    catch (e) { blob = null; }
+    if (!blob) {
+      const cv = document.createElement('canvas');
+      cv.width = v.videoWidth;
+      cv.height = v.videoHeight;
+      cv.getContext('2d').drawImage(v, 0, 0);
+      blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+      cv.width = cv.height = 0;
+    }
+    if (!blob) return;
+    CAM.shots.push(new File([blob], `kamera-${++CAM.n}.jpg`, { type: 'image/jpeg' }));
+    v.classList.remove('cvflash');
+    void v.offsetWidth;
+    v.classList.add('cvflash');
+    camThumbs();
+  }
+  function camThumbs() {
+    for (const u of CAM.urls) URL.revokeObjectURL(u);
+    CAM.urls = CAM.shots.map(f => URL.createObjectURL(f));
+    $('docthumbs').innerHTML = CAM.urls.map((u, i) => `<figure><img src="${u}" alt="Σελίδα ${i + 1}"><button type="button" data-cdel="${i}" aria-label="Αφαίρεση της σελίδας ${i + 1}">×</button></figure>`).join('');
+    $('docgo').hidden = !CAM.shots.length;
+    $('docgo').textContent = CAM.shots.length === 1 ? 'Ανάλυση της σελίδας' : `Ανάλυση (${nf(CAM.shots.length)} σελίδες)`;
+    $('docshot').querySelector('span').textContent = CAM.shots.length ? 'Φωτογράφισε κι άλλη σελίδα' : 'Φωτογράφισε τη σελίδα';
+  }
+  function camGo() {
+    const files = CAM.shots;
+    CAM.shots = [];
+    camThumbs();
+    camClose(false);
+    if (files.length) docFiles(files, CAM.add);
+  }
+  // what a QR holds: a link (with what it usually is, by its address), or text that can be analysed
+  const QR_KINDS = [
+    [/(^|\.)dilosi\.services\.gov\.gr$/, 'Επαλήθευση εγγράφου του gov.gr (υπεύθυνη δήλωση ή εξουσιοδότηση)'],
+    [/(^|\.)diavgeia\.gov\.gr$/, 'Πράξη στη Διαύγεια'],
+    [/(^|\.)aade\.gr$/, 'ΑΑΔΕ (π.χ. ηλεκτρονικό παραστατικό ή βεβαίωση)'],
+    [/(^|\.)et\.gr$/, 'Εθνικό Τυπογραφείο (ΦΕΚ)'],
+    [/(^|\.)efka\.gov\.gr$/, 'e-ΕΦΚΑ'],
+    [/(^|\.)ktimatologio\.gr$/, 'Κτηματολόγιο'],
+    [/(^|\.)gov\.gr$/, 'Υπηρεσία του Δημοσίου (gov.gr)']
+  ];
+  function qrHTML(t, cam) {
+    let u = null;
+    try { u = new URL(t.trim()); } catch (e) { u = null; }
+    const web = !!u && /^https?:$/.test(u.protocol);
+    const host = web ? u.hostname.replace(/^www\./, '') : '';
+    const kind = web ? (QR_KINDS.find(([rx]) => rx.test(host)) || [0, 'Σύνδεσμος'])[1] : 'Κείμενο';
+    const acts = [];
+    if (web) acts.push(`<a class="dbtn pri" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">Άνοιξε τον σύνδεσμο ↗</a>`);
+    if (!web && ((t.match(/\p{L}/gu) || []).length >= 20 || /\d{1,4}\s*\/\s*\d{2,4}/.test(t))) acts.push('<button type="button" class="dbtn pri" data-qrtext="1">Ανάλυση του κειμένου</button>');
+    acts.push('<button type="button" class="dbtn" data-qrcopy="1">Αντιγραφή</button>');
+    if (cam) acts.push('<button type="button" class="dbtn" data-qrnext="1">Συνέχισε τη σάρωση</button>');
+    const note = web ? `<p class="fine">Ανοίγει το ${esc(host)}${u.protocol === 'http:' ? ', χωρίς κρυπτογράφηση (http)' : ''}. Άνοιξέ τον μόνο αν εμπιστεύεσαι το έγγραφο.</p>` : '';
+    return `<div class="dqr" data-qr="${esc(t)}"><b>QR · ${esc(kind)}</b><code>${esc(t.length > 600 ? t.slice(0, 600) + ' …' : t)}</code>${note}<div class="dact">${acts.join('')}</div></div>`;
+  }
+  $('doccam').addEventListener('click', () => { if (camOK() && camHas) camOpen(false); else $('doccf').click(); });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', camAvail);
+  camAvail();
+  // the camera is let go while the page is not seen (another app, the phone's own camera, a minimised window)
+  document.addEventListener('visibilitychange', () => {
+    if ($('doccv').hidden || !DOCD.open) return;
+    if (document.hidden) camHalt();
+    else if (!CAM.stream && camOK()) camStart();
+  });
+  $('docqrb').addEventListener('click', () => camOpen(false));
+  $('docshot').addEventListener('click', camShot);
+  $('docgo').addEventListener('click', camGo);
+  $('doccvx').addEventListener('click', () => camClose(true));
+  $('docflip').addEventListener('click', () => {
+    if (CAM.devs.length < 2) return;
+    const cur = CAM.stream && CAM.stream.getVideoTracks()[0] && CAM.stream.getVideoTracks()[0].getSettings().deviceId;
+    const i = CAM.devs.findIndex(d => d.deviceId === (CAM.dev || cur));
+    CAM.dev = CAM.devs[(i + 1) % CAM.devs.length].deviceId;
+    camStart();
+  });
+  $('docnat').addEventListener('click', () => { $('doccf').click(); });
+  $('docthumbs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-cdel]');
+    if (!b) return;
+    CAM.shots.splice(+b.dataset.cdel, 1);
+    camThumbs();
+  });
+  DOCD.addEventListener('click', e => {
+    const b = e.target.closest('button[data-qrtext],button[data-qrcopy],button[data-qrnext]');
+    if (!b) return;
+    const t = b.closest('.dqr').dataset.qr;
+    if (b.dataset.qrcopy) { copyText(b, t, 'Αντιγράφηκε'); return; }
+    if (b.dataset.qrnext) { CAM.qrOpen = false; $('docqr').hidden = true; return; }
+    camClose(false);
+    Object.assign(DA, { files: [], read: new Map(), pages: [{ n: 1, text: t, how: 'qr', file: 'QR' }], notes: [], name: 'Κείμενο από QR' });
+    docAnalyze(t);
+  });
+  // drop a file anywhere on the page, or paste a picture
+  let dragN = 0;
+  const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  const blocked = () => [...document.querySelectorAll('dialog[open]')].some(x => x !== DOCD) || document.documentElement.classList.contains('lock');
+  document.addEventListener('dragenter', e => { if (!hasFiles(e) || !docOn() || blocked()) return; e.preventDefault(); dragN++; document.body.classList.add('ddrop'); });
+  document.addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragN <= 0) { dragN = 0; document.body.classList.remove('ddrop'); } });
+  document.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = docOn() && !blocked() ? 'copy' : 'none'; });
+  document.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragN = 0;
+    document.body.classList.remove('ddrop');
+    if (docOn() && !blocked()) docFiles(e.dataTransfer.files, DOCD.open && !!DA.A && e.shiftKey);
+  });
+  document.addEventListener('paste', e => {
+    if (!docOn() || blocked() || (e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]'))) return;
+    const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\/|pdf/.test(f.type));
+    if (files.length) { e.preventDefault(); docFiles(files); }
+  });
+
   // ---- settings
   const SETD = $('setd');
   function openSet(focus) {
@@ -2398,7 +3420,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('aisave').hidden = $('aitest').hidden = $('aidel').hidden = EMBEDDED || !ADM.on('ai');
     $('semsz').textContent = semSizeLine();
     $('aist').className = 'fine';
-    $('aist').textContent = CHAT.pending ? `Βάλε το κλειδί σου και πάτα «Αποθήκευση»: το AI θα απαντήσει στο «${CHAT.pending}».` : '';
+    $('aist').textContent = CHAT.pending ? (typeof CHAT.pending === 'object' ? `Βάλε το κλειδί σου και πάτα «Αποθήκευση»: το AI θα εξηγήσει το «${CHAT.pending.doc}».` : `Βάλε το κλειδί σου και πάτα «Αποθήκευση»: το AI θα απαντήσει στο «${CHAT.pending}».`) : '';
     if (!SETD.open) { if (SETD.showModal) SETD.showModal(); else SETD.setAttribute('open', ''); }
     if (focus === 'ai') $('aikey').focus();
   }
@@ -2414,7 +3436,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     LS.set('nomothesia-ai-model', $('aimodel').value);
     if (k && !/^sk-ant-/.test(k)) { aiSay('Αποθηκεύτηκε, αλλά δεν μοιάζει με κλειδί Claude API (αρχίζει από «sk-ant-»).', 'bad'); return; }
     const q = CHAT.pending;
-    if (k && q) { CHAT.pending = ''; closeSet(); askAI(q); return; }
+    if (k && q) { CHAT.pending = ''; closeSet(); if (typeof q === 'object') docAI(); else askAI(q); return; }
     aiSay(k ? 'Αποθηκεύτηκε.' : 'Δεν υπάρχει κλειδί: οι απαντήσεις AI είναι κλειστές.', k ? 'ok' : '');
   });
   $('aidel').addEventListener('click', async () => {
@@ -2445,7 +3467,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     if (ax === 'close') { if (CHAT.ctrl) CHAT.ctrl.abort(); Object.assign(CHAT, { msgs: [], src: [], turns: [] }); renderAns(); }
     else if (ax === 'stop') { if (CHAT.ctrl) CHAT.ctrl.abort(); }
     else if (ax === 'set') openSet('ai');
-    else if (ax === 'retry') { const t = CHAT.turns.pop(); askAI(t.q, CHAT.turns.length > 0); }
+    else if (ax === 'retry') { const t = CHAT.turns.pop(); askAI(t.q, CHAT.turns.length > 0, t.doc); }
     else if (ax === 'copy') copyText(b, answerText(CHAT.turns[+b.dataset.i]), 'Αντιγράφηκε');
     else if (ax === 'speak') speakAns(+b.dataset.i);
   });
@@ -2967,6 +3989,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('aim').hidden = !emb || !ADM.on('sem');
     $('aisb').hidden = (EMBEDDED && !emb) || (!ADM.on('ai') && !(emb && ADM.on('sem')));
     MIC.apply();
+    $('docrow').hidden = !docOn();
+    camButtons();
+    if (!docOn() && DOCD.open) closeDoc();
     $('updb').hidden = !updAllowed();
     buildPicker();
     markProfs();
@@ -2983,6 +4008,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     ['tts', 'Ανάγνωση με φωνή', 'Το 🔊 στα αποτελέσματα, στα άρθρα και στις απαντήσεις.'],
     ['mic', 'Αναζήτηση με φωνή', 'Το 🎤 στο πεδίο αναζήτησης.'],
     ['net', 'Δίκτυο νόμων', 'Τα κουμπιά «Δίκτυο νόμων» και οι σύνδεσμοι από νόμο σε νόμο.'],
+    ['doc', 'Ανάλυση εγγράφων', 'Το κουμπί «Ανάλυση εγγράφου» (PDF, Word, φωτογραφίες) και η μεταφορά αρχείων στη σελίδα.'],
     ['upd', 'Ενημερώσεις για όλους', 'Το κουμπί «Ενημερώσεις» και στους απλούς χρήστες· ο διαχειριστής το βλέπει πάντα.']
   ];
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

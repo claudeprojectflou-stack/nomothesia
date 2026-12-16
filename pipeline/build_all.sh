@@ -2,6 +2,8 @@
 # Builds the search page and its data from a corpus folder (gr/ + codes/, the layout of legalize-gr).
 # Usage: pipeline/build_all.sh <corpus_dir> <work_dir> <site_out_dir>
 # The corpus is only read as text; nothing from it is executed (python -I).
+# With pipeline/ai/node_modules installed (npm ci --prefix pipeline/ai) it also adds the document analysis
+# (doc/: pdf.js, the OCR and the QR reader, see pipeline/doc/assets.py).
 # With AI_MODEL_DIR set (the trimmed model of pipeline/ai/trim_model.py) it also adds the search by meaning:
 # vectors for every article, the model and its libraries (pipeline/ai/node_modules, from npm ci).
 # AI_CACHE / AI_CACHE_OUT: vectors of an earlier build, so that only new articles are embedded again.
@@ -19,6 +21,10 @@ step "5/7 references and events"    python3 -I "$HERE/net_scan.py" "$CORPUS" "$P
 step "6/7 search data"              python3 -I "$HERE/build_site.py" "$CORPUS" "$PKG" "$WORK/out/features.csv" "$SITE"
 step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
+# document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
+if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then
+  step "documents: reader, pdf.js, OCR and QR" python3 -I "$HERE/doc/assets.py" "$SITE" "$HERE/ai/node_modules"
+fi
 if [ -n "${AI_MODEL_DIR:-}" ]; then
   args=()
   [ -n "${AI_CACHE:-}" ] && args+=(--cache "$AI_CACHE")
