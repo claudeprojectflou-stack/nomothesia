@@ -58,6 +58,8 @@ args = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__))
 v3 = os.path.join(args.site, "v3")
 tok = Tokenizer.from_file(os.path.join(args.model, "tokenizer.json"))
+if not hasattr(tok, "encode_batch"):
+    sys.exit("embed.py needs tokenizers 0.x (pip install 'tokenizers<1'): version 1.0 changed the API")
 tok.no_padding()
 tok.no_truncation()
 so = ort.SessionOptions()
