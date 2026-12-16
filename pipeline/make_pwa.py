@@ -71,8 +71,8 @@ webman = {
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
-    "background_color": "#1166bd",
-    "theme_color": "#1166bd",
+    "background_color": "#000000",
+    "theme_color": "#000000",
     "categories": ["reference", "productivity", "education"],
     "icons": [
         {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
@@ -173,12 +173,11 @@ with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
 
 # ---------------------------------------------------------------- index.html: head tags, offline line, bar
 HEAD = """<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1166bd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e4f94" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Νομοθεσία">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 """
 OFFLINE_LINE = """<p class="src" id="pwaoff" hidden>Χωρίς internet: <span id="pwast">…</span> <button type="button" class="sg" id="pwadl" hidden>Αποθήκευση όλων στη συσκευή</button></p>"""
