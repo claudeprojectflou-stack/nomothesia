@@ -1,29 +1,28 @@
-# App icon: white section sign (§) on the page's blue, rounded square. Each size is drawn on its own at 4x and
-# reduced, so the 16 and 24 px versions stay sharp.
-import sys
-from PIL import Image, ImageDraw, ImageFont
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
+# App icon in the page's look: a white italic section sign (§, Noto Serif Display) on a black rounded square with the
+# soft light of the top of the page in the corner. Each size is drawn on its own at 4x and reduced; the small ones get
+# a heavier sign so they stay readable. Run from desktop/: python3 build/make_icon.py
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+FONT = '../pipeline/fonts/noto-serif-display-latin-400i.woff2'
 def draw(size):
     S = size * 4
-    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
     pad = round(S * (0.04 if size <= 32 else 0.07))
     r = round((S - 2 * pad) * 0.22)
-    # vertical blue gradient inside the rounded square
-    grad = Image.new('RGBA', (S, S))
-    gd = ImageDraw.Draw(grad)
-    top, bot = (26, 115, 209), (11, 78, 150)
-    for y in range(S):
-        t = y / (S - 1)
-        gd.line([(0, y), (S, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bot)) + (255,))
+    sq = Image.new('RGBA', (S, S), (0, 0, 0, 255))
+    glow = Image.new('L', (S, S), 0)
+    ImageDraw.Draw(glow).ellipse((-S * 0.55, -S * 0.65, S * 0.75, S * 0.55), fill=70)
+    glow = glow.filter(ImageFilter.GaussianBlur(S * 0.16))
+    sq.paste(Image.new('RGBA', (S, S), (190, 205, 230, 255)), (0, 0), glow)
+    d = ImageDraw.Draw(sq)
+    d.rounded_rectangle((pad, pad, S - pad, S - pad), radius=r, outline=(255, 255, 255, 46), width=max(2, S // 160))
+    fs = round(S * (0.8 if size <= 24 else 0.66))
+    stroke = round(S * (0.035 if size <= 24 else 0.02 if size <= 48 else 0.012))
+    f = ImageFont.truetype(FONT, fs)
+    x0, y0, x1, y1 = d.textbbox((0, 0), '§', font=f, stroke_width=stroke)
+    d.text(((S - (x1 - x0)) / 2 - x0, (S - (y1 - y0)) / 2 - y0), '§', font=f, fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=(255, 255, 255, 255))
     mask = Image.new('L', (S, S), 0)
     ImageDraw.Draw(mask).rounded_rectangle((pad, pad, S - pad, S - pad), radius=r, fill=255)
-    im.paste(grad, (0, 0), mask)
-    # the sign, a bit larger at small sizes so it stays readable
-    fs = round(S * (0.78 if size <= 24 else 0.70))
-    f = ImageFont.truetype(FONT, fs)
-    x0, y0, x1, y1 = d.textbbox((0, 0), '§', font=f)
-    d.text(((S - (x1 - x0)) / 2 - x0, (S - (y1 - y0)) / 2 - y0), '§', font=f, fill=(255, 255, 255, 255))
+    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    im.paste(sq, (0, 0), mask)
     return im.resize((size, size), Image.LANCZOS)
 sizes = [16, 24, 32, 48, 64, 128, 256]
 imgs = {s: draw(s) for s in sizes}
