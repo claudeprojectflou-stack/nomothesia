@@ -2,14 +2,17 @@ name: Δοκιμή εφαρμογής Windows
 
 # Χτίζει το πρόγραμμα των Windows χωρίς να το δημοσιεύσει και τρέχει τον αυτοέλεγχό του σε Windows: το
 # onnxruntime-node μέσα από το πακέτο, τις φωνές των Windows (PowerShell/WinRT) για την ανάγνωση, μία
-# ελληνική αναγνώριση ομιλίας για την αναζήτηση με φωνή και την ενημέρωση από αρχείο των ρυθμίσεων
-# διαχειριστή (εγκατεστημένη έκδοση 2026.12.90 → 2026.12.91). Τρέχει όταν αλλάζει ο κώδικας της εφαρμογής.
+# ελληνική αναγνώριση ομιλίας για την αναζήτηση με φωνή, την ανάλυση εγγράφων μέσα στην εφαρμογή (pdf.js, OCR,
+# QR και άδεια κάμερας) και την ενημέρωση από αρχείο των ρυθμίσεων διαχειριστή (εγκατεστημένη έκδοση
+# 2026.12.90 → 2026.12.91). Τρέχει όταν αλλάζει ο κώδικας της εφαρμογής ή ο αναγνώστης εγγράφων.
 on:
   push:
     branches: [main]
     paths:
       - ".github/workflows/desktop-test.yml"
       - "desktop/**"
+      - "pipeline/doc/**"
+      - "pipeline/ai/package*.json"
   workflow_dispatch:
 
 permissions:
@@ -36,9 +39,14 @@ jobs:
       - name: Εξαρτήσεις
         run: npm ci
 
+      - name: Αναγνώστης εγγράφων (pdf.js, OCR, QR) μέσα στην εφαρμογή
+        run: |
+          mkdir -p app/v3 && echo '<!DOCTYPE html><title>test</title>' > app/index.html && echo '{}' > app/v3/manifest-3.json
+          npm ci --prefix ../pipeline/ai --no-audit --no-fund
+          python -I ../pipeline/doc/assets.py app ../pipeline/ai/node_modules
+
       - name: Πακέτο χωρίς εγκατάσταση
         run: |
-          mkdir -p app && echo '<!DOCTYPE html><title>test</title>' > app/index.html
           npx electron-builder --win dir --x64 --publish never
           ls dist/win-unpacked dist/win-unpacked/resources
           ls -la dist/win-unpacked/resources/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/win32/x64
@@ -55,6 +63,11 @@ jobs:
         run: |
           NOMO_SELFTEST="$(pwd -W)/selftest.json" NOMO_SELFTEST_VOICE="$(cd ../voice && pwd -W)" ./dist/win-unpacked/Nomothesia.exe || true
           cat selftest.json
+
+      - name: Ανάλυση εγγράφων μέσα στην εφαρμογή
+        run: |
+          NOMO_SELFTEST_DOC="$(pwd -W)/doc.json" ./dist/win-unpacked/Nomothesia.exe || true
+          cat doc.json
 
       - name: Δύο δοκιμαστικά προγράμματα εγκατάστασης
         run: |
@@ -125,6 +138,15 @@ jobs:
           node -e "
           const r = require('./selftest.json');
           const bad = [];
+          let d = {};
+          try { d = require('./doc.json'); } catch (e) { bad.push('ανάλυση εγγράφων: δεν έγραψε αποτέλεσμα'); }
+          const doc = d.doc || {};
+          if (d.docError) bad.push('ανάλυση εγγράφων: ' + d.docError);
+          if (!doc.secure) bad.push('app:// δεν είναι ασφαλές πλαίσιο');
+          if (!doc.pdf || !/4495\/2017/.test(doc.pdf.text) || doc.pdf.how !== 'text') bad.push('PDF: ' + (doc.pdfError || JSON.stringify(doc.pdf)));
+          if (!doc.ocr || !/4495\/2017/.test(doc.ocr.text)) bad.push('OCR: ' + (doc.ocrError || JSON.stringify(doc.ocr)));
+          if (!doc.qr || doc.qr[0] !== 'https://dilosi.services.gov.gr/show/q/TEST2026') bad.push('QR: ' + (doc.qrError || JSON.stringify(doc.qr)));
+          if (!doc.camera || !doc.camera.length) bad.push('κάμερα: ' + (doc.cameraError || 'καμία'));
           if (r.ort !== 'function') bad.push('onnxruntime-node: ' + (r.ortError || r.ort));
           if (!r.asr_first || !r.asr_first.text) bad.push('αναγνώριση ομιλίας: ' + (r.asrError || 'κενό κείμενο'));
           if (r.ttsError || !Array.isArray(r.voices)) bad.push('φωνές Windows: ' + r.ttsError);
