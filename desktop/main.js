@@ -22,6 +22,8 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 if (!app.requestSingleInstanceLock()) app.quit();
+// the document self-test (below) asks for the camera as the page does; a fake one, so a computer without a camera passes too
+if (process.env.NOMO_SELFTEST_DOC) app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 if (process.platform === 'win32') app.setAppUserModelId('gr.nomothesia.desktop');
 
 let win = null;
@@ -420,12 +422,84 @@ async function selftest(out) {
   app.exit(0);
 }
 
+// NOMO_SELFTEST_DOC=<out.json>: the document analysis inside the app, in a hidden window of app://: pdf.js with its module
+// worker, the OCR worker with its WebAssembly and the Greek and English data, the QR reader, and the camera permission.
+const QR_TEST = 'iVBORw0KGgoAAAANSUhEUgAAAKQAAACkAQAAAAAxzrjsAAABRElEQVR42u2XsW3FQAxDn4L01AbefyxvQE3AFOePFEkVKN0/wDCkQpB5FEVX+Hnmg9/OO/unbFV10VPNUFW9UZdEiaIE+wm88xXVzF0EGqpXcPg8r07KF9Nb+D51KUuzfJsx6KKdnGChboUCfY8ayLPChySRYmSfyEs8EyDZxLDDM5I4tkCJHbPVLwlEPo+9hgMKkixLi/hCnnblM8xemYsMaa70zYtzO3p2Td0GEJaKLT1zghWDrCV8P+CmWnIhuKjZ6jckMlhmjb8VetCkEJ6D8o4+oAQ5scDx1r7wPRW6G5OrWOODbGEZWdrThxiMHQlHm3WNgdjynk7iYCm81HKr32df6BgJ7enZWRaOJeGtOVbC3YjCWKz5KCQIQXkucs0NRpO2SzDLLrPpOQZl0U/akl/kWOQDORqpeGcu6v3f8q/ZLxz8Nv2h5PzsAAAAAElFTkSuQmCC';
+async function docSelftest(out) {
+  const res = { version: app.getVersion(), packaged: app.isPackaged };
+  const w = new BrowserWindow({ show: false, width: 1200, height: 800, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') } });
+  try {
+    await w.loadURL(HOME);
+    let timer;
+    res.doc = await Promise.race([
+      w.webContents.executeJavaScript(`(${docProbe.toString()})(${JSON.stringify(QR_TEST)})`, true),
+      new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('no answer in 240 s')), 240000); })
+    ]);
+    clearTimeout(timer);
+  } catch (e) { res.docError = String(e && e.stack || e); }
+  fs.writeFileSync(out, JSON.stringify(res, null, 1));
+  app.exit(0);
+}
+// runs in the page (as text): each part of the document reader once
+async function docProbe(qrPng) {
+  const out = { secure: isSecureContext };
+  const now = () => performance.now();
+  let t0 = now();
+  const R = await import('./doc/read.mjs');
+  out.importMs = Math.round(now() - t0);
+  const tx = 'Law 4495/2017 on the control and protection of the built environment and other provisions';
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  const st = `BT /F1 14 Tf 40 700 Td (${tx}) Tj ET`;
+  objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+  let pdf = '%PDF-1.4\n';
+  const offs = objs.map((o, i) => { const at = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  t0 = now();
+  try {
+    const r = await R.read(new File([pdf], 'test.pdf', { type: 'application/pdf' }));
+    out.pdf = { text: r.pages.map(p => p.text).join(' '), how: r.pages.map(p => p.how).join(','), ms: Math.round(now() - t0) };
+  } catch (e) { out.pdfError = String(e && e.stack || e); }
+  const cv = document.createElement('canvas');
+  cv.width = 1600;
+  cv.height = 260;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#111';
+  g.font = '56px Arial, sans-serif';
+  g.fillText('ΑΠΟΦΑΣΗ: Τις διατάξεις του ν. 4495/2017', 40, 110);
+  g.fillText('για τα αυθαίρετα και τη μεταβίβαση', 40, 200);
+  const png = await new Promise(r => cv.toBlob(r, 'image/png'));
+  t0 = now();
+  try {
+    const r = await R.read(new File([png], 'test.png', { type: 'image/png' }));
+    out.ocr = { text: r.pages[0].text, conf: r.pages[0].conf, ms: Math.round(now() - t0) };
+  } catch (e) { out.ocrError = String(e && e.stack || e); }
+  try {
+    const bm = await createImageBitmap(new Blob([Uint8Array.from(atob(qrPng), c => c.charCodeAt(0))], { type: 'image/png' }));
+    out.qr = await R.findQR(bm, 1600);
+    out.qrWith = self.BarcodeDetector ? 'BarcodeDetector' : 'jsQR';
+  } catch (e) { out.qrError = String(e && e.stack || e); }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    out.camera = s.getVideoTracks().map(x => x.label || 'camera');
+    s.getTracks().forEach(x => x.stop());
+  } catch (e) { out.cameraError = `${e.name}: ${e.message}`; }
+  return out;
+}
+
 app.whenReady().then(() => {
-  if (process.env.NOMO_SELFTEST) { selftest(process.env.NOMO_SELFTEST); return; }
+  if (process.env.NOMO_SELFTEST && !process.env.NOMO_SELFTEST_DOC) { selftest(process.env.NOMO_SELFTEST); return; }
   protocol.handle('app', serve);
-  // the page needs to copy text and, for searching by voice, the microphone; camera, location and the rest are refused
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) =>
-    cb(perm === 'clipboard-sanitized-write' || (perm === 'media' && !!d && Array.isArray(d.mediaTypes) && d.mediaTypes.length > 0 && d.mediaTypes.every(t => t === 'audio'))));
+  // the page may copy text and, only for the app's own page, use the microphone (search by voice) and the camera
+  // (document analysis, QR codes); location, notifications and the rest are refused
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => {
+    const own = /^app:\/\/nomothesia(\/|$)/.test(String((d && (d.requestingUrl || d.securityOrigin)) || (wc && wc.getURL()) || ''));
+    cb(perm === 'clipboard-sanitized-write' || (perm === 'media' && own && !!d && Array.isArray(d.mediaTypes) && d.mediaTypes.length > 0 && d.mediaTypes.every(t => t === 'audio' || t === 'video')));
+  });
   session.defaultSession.setSpellCheckerEnabled(false);  // no dictionary downloads: the app works offline
   // the page's own origin is app://nomothesia; make sure the Claude API answers it (CORS), whatever it sends back
   session.defaultSession.webRequest.onHeadersReceived({ urls: ['https://api.anthropic.com/*'] }, (d, cb) => {
@@ -436,6 +510,7 @@ app.whenReady().then(() => {
     h['Access-Control-Allow-Methods'] = ['GET, POST, OPTIONS'];
     cb({ responseHeaders: h, statusLine: d.method === 'OPTIONS' ? 'HTTP/1.1 204 No Content' : d.statusLine });
   });
+  if (process.env.NOMO_SELFTEST_DOC) { docSelftest(process.env.NOMO_SELFTEST_DOC); return; }
   Menu.setApplicationMenu(menu());
   createWindow();
   updates();
