@@ -3,7 +3,7 @@
 // The page is served over an app:// scheme because fetch() cannot read file:// URLs.
 // Only the AI answers go online, straight to the Claude API with the user's own key, and the voice model
 // is downloaded once, the first time the microphone is used.
-const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, session, shell } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -355,7 +355,7 @@ function createWindow() {
     minHeight: 560,
     title: 'Νομοθεσία ανά επάγγελμα',
     icon: path.join(__dirname, 'icon.png'),
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0e1319' : '#ffffff',
+    backgroundColor: '#000000',   // the page is black unless the administrator picks the light look
     autoHideMenuBar: true,
     show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
