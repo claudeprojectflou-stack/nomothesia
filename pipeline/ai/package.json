@@ -1,10 +1,15 @@
 {
   "name": "nomothesia-ai-libs",
   "private": true,
-  "description": "Βιβλιοθήκες για την αναζήτηση με νόημα στη συσκευή: ONNX Runtime Web και tokenizers.js",
+  "description": "Βιβλιοθήκες που τρέχουν στη συσκευή: αναζήτηση με νόημα (ONNX Runtime Web, tokenizers.js) και ανάλυση εγγράφων (pdf.js, tesseract.js με ελληνικά και αγγλικά)",
   "license": "UNLICENSED",
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",
-    "onnxruntime-web": "1.31.1"
+    "@tesseract.js-data/ell": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "jsqr": "1.4.0",
+    "onnxruntime-web": "1.31.1",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
   }
 }
