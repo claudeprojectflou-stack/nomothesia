@@ -10,7 +10,7 @@ try { if (window.top === window && window.crypto && crypto.subtle && window.inde
 // (dark) unless the administrator picks otherwise; one colour tints the accent: links, chosen cards, main buttons
 // and the light at the top of the page, for light and dark mode
 window.nomoLook = function (t) {
-  t = Object.assign({ color: '#000000', mode: 'dark' }, t || {});
+  t = Object.assign({ color: '#000000', mode: 'dark', bg: '' }, t || {});
   // saved before the black-and-white look ("v" missing): the old defaults, blue and "like the device", become the new
   if (!t.v) {
     if (String(t.color).toLowerCase() === '#0d5eaf') t.color = '#000000';
@@ -20,9 +20,34 @@ window.nomoLook = function (t) {
 };
 window.nomoTheme = function (t) {
   var st = document.documentElement.style;
-  ['--blue', '--b1', '--b2', '--b3', '--tint', '--pri1', '--pri2', '--pri3', '--glow'].forEach(function (k) { st.removeProperty(k); });
+  ['--blue', '--b1', '--b2', '--b3', '--tint', '--pri1', '--pri2', '--pri3', '--glow', '--bg', '--bg2', '--card', '--card2', '--soft'].forEach(function (k) { st.removeProperty(k); });
   t = window.nomoLook(t);
   st.colorScheme = t.mode === 'light' ? 'light' : t.mode === 'auto' ? 'light dark' : 'dark';
+  // a background of their own: the page turns light or dark by whichever text reads better on it, and the cards and
+  // panels are a shade of the same colour
+  var bgm = /^#([0-9a-f]{6})$/i.exec(t.bg || ''), bg = bgm ? '#' + bgm[1].toLowerCase() : '';
+  if (bg) {
+    var mix = function (h, to, a) {
+      var n = parseInt(h.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (to - v) * a); });
+      return '#' + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1);
+    };
+    var n = parseInt(bg.slice(1), 16), L = [n >> 16, n >> 8 & 255, n & 255].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    L = .2126 * L[0] + .7152 * L[1] + .0722 * L[2];
+    var dark = .938 / (L + .05) >= (L + .05) / .0575;   // light text (#f2f2f2) against dark text (#151515)
+    st.colorScheme = dark ? 'dark' : 'light';
+    st.setProperty('--bg', bg);
+    st.setProperty('--bg2', dark ? mix(bg, 255, .04) : mix(bg, 255, .6));
+    st.setProperty('--card', dark ? mix(bg, 255, .028) : mix(bg, 255, .55));
+    st.setProperty('--card2', dark ? mix(bg, 255, .055) : mix(bg, 0, .03));
+    st.setProperty('--soft', dark ? mix(bg, 255, .022) : mix(bg, 0, .025));
+    st.setProperty('--tint', dark ? mix(bg, 255, .07) : mix(bg, 0, .05));
+  }
+  // the phone's bar above the page follows the background
+  var tc = document.getElementById('nomotc'), bar = bg || (t.mode === 'light' ? '#ffffff' : '');
+  if (bar) {
+    if (!tc) { tc = document.createElement('meta'); tc.name = 'theme-color'; tc.id = 'nomotc'; document.head.insertBefore(tc, document.head.firstChild); }
+    tc.content = bar;
+  } else if (tc) tc.parentNode.removeChild(tc);
   var m = /^#([0-9a-f]{6})$/i.exec(t.color || '');
   if (!m || m[1] === '000000') return;
   var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
@@ -39,7 +64,7 @@ window.nomoTheme = function (t) {
   st.setProperty('--b1', ld(c(s, 40), c(s, 32)));
   st.setProperty('--b2', ld(c(s, 30), c(s, 21)));
   st.setProperty('--b3', ld(c(s, 24), c(s, 15)));
-  st.setProperty('--tint', ld(c(s * .7, 96), c(s * .45, 13)));
+  if (!bg) st.setProperty('--tint', ld(c(s * .7, 96), c(s * .45, 13)));
   st.setProperty('--pri1', ld(c(s, 44), c(s, 72)));
   st.setProperty('--pri2', ld(c(s, 37), c(s, 64)));
   st.setProperty('--pri3', ld(c(s, 31), c(s, 56)));
@@ -52,7 +77,7 @@ try { if (window.top === window) window.nomoTheme(JSON.parse(localStorage.getIte
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%C2%A7%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="fonts/noto-serif-display-greek-400i.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-html,body{background:light-dark(#ffffff,#000000)}
+html,body{background:var(--bg,light-dark(#ffffff,#000000))}
 @font-face{font-family:"Noto Serif";font-weight:600;font-display:swap;src:url(fonts/noto-serif-greek-600.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
 @font-face{font-family:"Noto Serif";font-weight:600;font-display:swap;src:url(fonts/noto-serif-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Noto Serif Display";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-greek-400i.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
@@ -837,11 +862,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 .sws button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .sws svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 1.5px #000)}
 .sws button[aria-pressed=true] svg{opacity:1}
-#admcol{width:72px;height:42px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#admcol,#admbgc{width:72px;height:42px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{min-height:42px;padding:6px 14px;border:0;background:var(--bg);font-weight:600;font-size:14px;line-height:1.2}
 @media (max-width:520px){.seg{display:grid;width:100%}.seg button{padding:6px 8px;font-size:13.5px}}
 .seg button+button{border-left:1px solid var(--line)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
 .seg button[aria-pressed=true]{background:var(--blue);color:var(--onblue)}
 #admst{min-height:1.3em;margin:12px 0 4px}
 #admst.ok,#accst{color:var(--grn);font-weight:600}
@@ -904,8 +930,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <h3>Χρώμα</h3>
 <div class="sws" id="admsw" role="group" aria-label="Έτοιμα χρώματα"></div>
 <label class="f" for="admcol">Ή δικό σου χρώμα</label><input type="color" id="admcol">
+<h3>Φόντο</h3>
+<div class="sws" id="admbg" role="group" aria-label="Έτοιμα φόντα"></div>
+<label class="f" for="admbgc">Ή δικό σου φόντο</label><input type="color" id="admbgc">
 <h3>Φωτεινό ή σκοτεινό</h3>
 <div class="seg" id="admmode" role="group" aria-label="Φωτεινό ή σκοτεινό"><button type="button" data-m="auto">Όπως η συσκευή</button><button type="button" data-m="light">Φωτεινό</button><button type="button" data-m="dark">Σκοτεινό</button></div>
+<p class="fine" id="admbgn" hidden>Με δικό σου φόντο, η σελίδα γίνεται φωτεινή ή σκοτεινή ανάλογα με το χρώμα, ώστε τα γράμματα να διαβάζονται. Για να το διαλέξεις εσύ, βάλε το φόντο «Κανονικό».</p>
 <p><button type="button" id="admlookreset">Επαναφορά στα αρχικά</button></p>
 <p class="fine">Τα χρώματα ισχύουν για όλους τους χρήστες αυτής της συσκευής, και στην οθόνη σύνδεσης.</p>
 </section>
@@ -2143,7 +2173,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   // and whether people may make their own account. Nothing secret, so plain localStorage, read by every user.
   const ADM = (() => {
     const KEY = 'nomothesia-admin';
-    const DEF = { color: '#000000', mode: 'dark', off: {}, hide: [], signup: true, v: 2 };
+    const DEF = { color: '#000000', mode: 'dark', bg: '', off: {}, hide: [], signup: true, v: 2 };
     const read = () => {
       let c = null;
       try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { c = null; }
@@ -4056,6 +4086,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 
   // ---------- the administrator's settings
   const ADMD = $('admd');
+  // backgrounds: '' is the page's own, black in dark and white in light mode
+  const BGS = [['', 'Κανονικό (μαύρο ή λευκό)'], ['#141414', 'Ανθρακί'], ['#0b1424', 'Σκούρο μπλε'], ['#0c1a14', 'Σκούρο πράσινο'], ['#1c1014', 'Σκούρο μπορντό'], ['#f5f0e6', 'Κρεμ'], ['#eef1f5', 'Ανοιχτό γκρι']];
   const COLORS = [['#000000', 'Ασπρόμαυρο'], ['#0d5eaf', 'Μπλε'], ['#0f7a55', 'Πράσινο'], ['#0e7c86', 'Τιρκουάζ'], ['#6a3fb3', 'Μωβ'], ['#9b2335', 'Μπορντό'], ['#b4570c', 'Πορτοκαλί'], ['#455a64', 'Γραφίτης']];
   const FEATS = [
     ['ai', 'Ρώτα το AI', 'Απαντήσεις από το Claude, με το κλειδί API του κάθε χρήστη.'],
@@ -4086,7 +4118,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const c = ADM.get(), col = String(c.color || '').toLowerCase();
     $('admsw').innerHTML = COLORS.map(([hex, name]) => `<button type="button" data-c="${hex}" style="--c:${hex === '#000000' ? 'linear-gradient(135deg,#fff 50%,#0a0a0a 50%)' : hex}" aria-pressed="${col === hex}" title="${name}" aria-label="${name}">${TICK}</button>`).join('');
     $('admcol').value = /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#000000';
-    for (const b of $('admmode').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.m === (c.mode || 'dark')));
+    const bg = /^#[0-9a-f]{6}$/i.test(c.bg || '') ? c.bg.toLowerCase() : '';
+    $('admbg').innerHTML = BGS.map(([hex, name]) => `<button type="button" data-bg="${hex}" style="--c:${hex || 'linear-gradient(135deg,#fff 50%,#0a0a0a 50%)'}" aria-pressed="${bg === hex}" title="${name}" aria-label="${name}">${TICK}</button>`).join('');
+    $('admbgc').value = bg || '#000000';
+    // with a background of their own, light or dark follows the colour
+    for (const b of $('admmode').querySelectorAll('button')) { b.setAttribute('aria-pressed', String(!bg && b.dataset.m === (c.mode || 'dark'))); b.disabled = !!bg; }
+    $('admbgn').hidden = !bg;
   }
   function admFeat() {
     const c = ADM.get();
@@ -4172,8 +4209,11 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   $('admsw').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) setTheme({ color: b.dataset.c }); });
   $('admcol').addEventListener('input', e => { const c = ADM.set({ color: e.target.value }); if (window.nomoTheme) window.nomoTheme(c); });
   $('admcol').addEventListener('change', e => setTheme({ color: e.target.value }));
+  $('admbg').addEventListener('click', e => { const b = e.target.closest('button[data-bg]'); if (b) setTheme({ bg: b.dataset.bg }); });
+  $('admbgc').addEventListener('input', e => { const c = ADM.set({ bg: e.target.value }); if (window.nomoTheme) window.nomoTheme(c); });
+  $('admbgc').addEventListener('change', e => setTheme({ bg: e.target.value }));
   $('admmode').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setTheme({ mode: b.dataset.m }); });
-  $('admlookreset').addEventListener('click', () => setTheme({ color: ADM.DEF.color, mode: ADM.DEF.mode }));
+  $('admlookreset').addEventListener('click', () => setTheme({ color: ADM.DEF.color, mode: ADM.DEF.mode, bg: '' }));
   // ---- features and professions
   $('admfl').addEventListener('change', e => {
     const i = e.target.closest('input[data-f]');
