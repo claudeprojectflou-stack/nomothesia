@@ -85,7 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pip install -q onnx onnxruntime tokenizers numpy
+          pip install -q onnx onnxruntime "tokenizers<1" numpy
           mkdir -p ai-orig ai-cache
           gh release download ai-model -R "$GITHUB_REPOSITORY" -D ai-orig -p model_quantized.onnx -p tokenizer.json -p tokenizer_config.json -p special_tokens_map.json -p config.json
           gh release download ai-model -R "$GITHUB_REPOSITORY" -D ai-cache -p emb-cache.bin || echo "Χωρίς αποθηκευμένα διανύσματα: υπολογίζονται όλα από την αρχή."
