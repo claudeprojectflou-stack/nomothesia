@@ -383,7 +383,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <p class="eyebrow">Πώς δουλεύει</p>
 <h2 id="howt">Μια ερώτηση μπαίνει, <em>τα άρθρα που χρειάζεσαι</em> βγαίνουν.</h2>
 <ol class="steps">
-<li><span class="stn" aria-hidden="true">01</span><h3>Διάλεξε επάγγελμα ή θέμα</h3><p>Λογιστής, δικηγόρος, μηχανικός, ή θέματα όπως οι Φόροι και το Κτηματολόγιο. Η αναζήτηση μένει στους νόμους που σε αφορούν.</p></li>
+<li><span class="stn" aria-hidden="true">01</span><h3>Διάλεξε επάγγελμα ή θέμα</h3><p>Λογιστής, δικηγόρος, μηχανικός, ή θέματα όπως οι Φόροι, το Κτηματολόγιο και τα Εργασιακά δικαιώματα. Η αναζήτηση μένει στους νόμους που σε αφορούν.</p></li>
 <li><span class="stn" aria-hidden="true">02</span><h3>Γράψε όπως μιλάς</h3><p>Τόνοι και ορθογραφικά λάθη δεν πειράζουν. Για συγκεκριμένο άρθρο γράψε «4495/2017 άρθρο 82» ή «ΑΚ 281».</p></li>
 <li><span class="stn" aria-hidden="true">03</span><h3>Διάβασε τον νόμο</h3><p>Ανοίγεις ολόκληρο το άρθρο (και το PDF του ΦΕΚ, όπου υπάρχει) και φιλτράρεις ανά συμβάν, όπως κληρονομιά ή απόλυση.</p></li>
 </ol>
@@ -1023,6 +1023,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       g: '<path d="M3.5 11 12 4l8.5 7v9.5h-17z"/><path d="M12 17.6l-2.7-2.6a1.7 1.7 0 0 1 2.4-2.4l.3.3.3-.3a1.7 1.7 0 0 1 2.4 2.4z"/>' },
     { key: 'psifiaka', hash: 'web-krypto', label: 'Web, apps &\u00a0κρύπτο', short: 'Web & κρύπτο', desc: 'Κρυπτοστοιχεία, e-shop, δεδομένα, διεθνής φορολογία', group: 'topic',
       g: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/>' },
+    { key: 'ergatika', hash: 'ergatika', label: 'Εργασιακά δικαιώματα', short: 'Εργασιακά', desc: 'Μισθός, δώρα, άδειες, ωράριο, απόλυση, ισότητα', group: 'topic',
+      g: '<rect x="3.5" y="8" width="17" height="11.5" rx="1.6"/><path d="M9 8V6.2A1.7 1.7 0 0 1 10.7 4.5h2.6A1.7 1.7 0 0 1 15 6.2V8M3.5 13.2h17M10.5 13.2v1.8h3v-1.8"/>' },
+    /*__BRANCH_PROFS__*/
     { key: 'ola', hash: 'ola', label: 'Όλα τα ΦΕΚ\u00a0Α΄', short: 'Όλα τα ΦΕΚ', desc: 'Αναζήτηση στους τίτλους όλων των ΦΕΚ\u00a0Α΄ από το 2000', group: 'all',
       g: '<path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9 11.5h7M9 14.5h7M9 17.5h4.5"/>' }
   ];
@@ -1038,6 +1041,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     paravaseis: ['όριο ταχύτητας πρόστιμο', 'κράνος', 'αλκοόλ οδηγός', 'αδήλωτη εργασία πρόστιμο', 'πρόστιμο αυθαιρέτου', 'κάπνισμα κλειστούς χώρους'],
     epidomata: ['επίδομα παιδιού', 'επίδομα στέγασης', 'ελάχιστο εγγυημένο εισόδημα', 'επίδομα μητρότητας', 'επίδομα ανεργίας'],
     psifiaka: ['πάροχοι υπηρεσιών κρυπτοστοιχείων', 'ηλεκτρονικό εμπόριο', 'cookies', 'διαχειριστές πλατφορμών', 'διασυνοριακή συγχώνευση', 'ψηφιακοί νομάδες'],
+    ergatika: ['δώρο Χριστουγέννων', 'κατώτατος μισθός', 'ετήσια άδεια', 'άδεια μητρότητας', 'αποζημίωση απόλυσης', 'υπερωρίες', 'τηλεργασία'],
+    /*__BRANCH_EX__*/
     ola: ['κτηματολόγιο', 'ΦΠΑ', '4495/2017', 'αιγιαλός']
   };
   const KIND = { N: 'ν.', PD: 'π.δ.', PNP: 'ΠΝΠ', AP: 'Απόφαση', PYS: 'Πράξη Υπουργικού Συμβουλίου', KAN: 'Κανονισμός', DS: 'Διόρθωση σφαλμάτων', CODE: 'Κώδικας' };
@@ -1223,8 +1228,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const grp = (list, label, id) => `<div><p class="pgl" id="${id}">${label}</p><div class="pgg" role="group" aria-labelledby="${id}">${list.map(card).join('')}</div></div>`;
     // the administrator may hide professions and topics; a group with nothing left loses its heading too
     const vis = PROFS.filter(p => ADM.shown(p.key));
-    const prof = vis.filter(p => !p.group), topic = vis.filter(p => p.group === 'topic');
+    const prof = vis.filter(p => !p.group), topic = vis.filter(p => p.group === 'topic'), branch = vis.filter(p => p.group === 'branch');
     $('profs').innerHTML = (prof.length ? grp(prof, 'Ανά επάγγελμα', 'g-prof') : '') + (topic.length ? grp(topic, 'Ανά θέμα', 'g-topic') : '') +
+      (branch.length ? grp(branch, 'Ανά κλάδο δικαίου', 'g-branch') : '') +
       vis.filter(p => p.group === 'all').map(card).join('').replace('class="pr"', 'class="pr pr-all"');
   }
   function markProfs() {

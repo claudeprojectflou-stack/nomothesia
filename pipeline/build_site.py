@@ -26,7 +26,8 @@ TABLE = str.maketrans("άέήίόύώϊϋΐΰςabehikmnoptuvxyz", "αεηιου�
 
 
 def norm(s):
-    return s.lower().translate(TABLE)
+    # U+00B5 (micro sign) looks like a mu but is a different code point; several ΦΕΚ titles use it
+    return s.lower().replace("\u00b5", "\u03bc").translate(TABLE)
 
 
 LETTER = "α-ωa-z0-9"
@@ -52,7 +53,21 @@ TOPICS = [
     ("paravaseis", "Παραβάσεις & πρόστιμα", "ΚΟΚ, φορολογικές, εργατικές, αγορά, αυθαίρετα"),
     ("epidomata", "Επιδόματα", "Παιδιού, γέννησης, στέγασης, αναπηρίας, ανεργίας, ΕΕΕ"),
     ("psifiaka", "Web, apps & κρύπτο", "Κρυπτοστοιχεία, ηλεκτρονικό εμπόριο, δεδομένα, πληρωμές, διεθνείς εταιρείες και φορολογία"),
+    ("ergatika", "Εργασιακά δικαιώματα", "Μισθός, δώρα, άδειες, ωράριο, απόλυση, ισότητα, ασφάλεια, Επιθεώρηση Εργασίας"),
 ]
+# more topics ("legal branches"): one JSON file per topic in pipeline/topics/ with its keystone laws, title and body stems,
+# subcategories and consolidated codes; pipeline/topics/_codes.json attaches codes to groups. Stems are written in plain
+# Greek and normalised here, so they match the same way as the stems above.
+TOPIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "topics")
+EXTRA = []
+if os.path.isdir(TOPIC_DIR):
+    for _fn in sorted(os.listdir(TOPIC_DIR)):
+        if _fn.endswith(".json") and not _fn.startswith("_"):
+            with open(os.path.join(TOPIC_DIR, _fn), encoding="utf-8") as _fh:
+                EXTRA.append(json.load(_fh))
+EXTRA.sort(key=lambda t: (t.get("order", 0), t["key"]))
+TOPICS = TOPICS + [(t["key"], t["label"], t["desc"]) for t in EXTRA]
+TOPIC_GROUP = {t["key"]: t.get("group", "topic") for t in EXTRA}
 PROF_ONLY = [p[0] for p in PROFS]
 TOPIC_KEYS = [t[0] for t in TOPICS]
 PROFS = PROFS + TOPICS
@@ -161,7 +176,66 @@ TOPIC_CFG = {
               "διασυνοριακων συγχωνευσ", "διασυνοριακεσ μετατροπ", "διασυνοριακεσ συγχωνευσ", "νεοφυ", "ψηφιακων νομαδων", "ψηφιακοι νομαδεσ",
               "τεχνητησ νοημοσυνησ", "ελαχιστου επιπεδου φορολογ", "προσβασιμοτητ"],
         body_min=25, dens_min=3.0),
+    "ergatika": dict(
+        keys=[(80, 2022, "κωδικασ ατομικου εργατικου δικαιου", ["misthos", "dora", "adeies", "chronos", "simvasi", "apolysi", "isotita", "ygeia"]),
+              (62, 2025, "κωδικασ εργατικου δικαιου", ["misthos", "dora", "adeies", "chronos", "simvasi", "apolysi", "syllogikes", "isotita", "ygeia"]),
+              (5053, 2023, "ενισχυση τησ εργασιασ", ["simvasi", "chronos", "apolysi", "adeies", "epitheorisi"]),
+              (5239, 2025, "δικαιη εργασια", ["misthos", "dora", "adeies", "chronos", "simvasi", "apolysi", "syllogikes", "epitheorisi", "asfalisi"]),
+              (4808, 2021, "προστασια τησ εργασιασ", ["adeies", "chronos", "isotita", "ygeia", "epitheorisi", "syllogikes", "simvasi"]),
+              (5278, 2026, "συλλογικων συμβασεων εργασιασ", ["syllogikes", "misthos"]),
+              (5163, 2024, "κατωτατουσ μισθουσ", ["misthos"]),
+              (4807, 2021, "τηλεργασιασ", ["simvasi", "chronos"]),
+              (3302, 2004, "ετησιασ αδειασ εργαζομενων", ["adeies", "dora"]),
+              (3174, 2003, "μερικη απασχολη", ["simvasi"]),
+              (3846, 2010, "εργασιακη ασφαλεια", ["simvasi", "apolysi"]),
+              (3863, 2010, "εργασιακεσ σχεσεισ", ["misthos", "chronos", "simvasi", "apolysi", "syllogikes"], True),
+              (4075, 2012, "2010/18", ["adeies"], True),
+              (3144, 2003, "κοινωνικοσ διαλογοσ", ["syllogikes"]),
+              (3896, 2010, "ισησ μεταχειρισησ ανδρων και γυναικων", ["isotita", "misthos"]),
+              (3488, 2006, "ισησ μεταχειρισησ ανδρων και γυναικων", ["isotita"]),
+              (5023, 2023, "ισησ μεταχειρισησ ανεξαρτητωσ αναπηριασ", ["isotita"], True),
+              (4990, 2022, "προσωπων που αναφερουν παραβιασεισ", ["isotita"]),
+              (3850, 2010, "υγεια και την ασφαλεια των εργαζομενων", ["ygeia"]),
+              (3996, 2011, "επιθεωρητων εργασιασ", ["epitheorisi"]),
+              (3762, 2009, "επιθεωρησησ εργασιασ", ["epitheorisi"]),
+              (4144, 2013, "παραβατικοτητασ", ["epitheorisi"]),
+              (4225, 2014, "αδηλωτη εργασια", ["epitheorisi"]),
+              (4554, 2018, "αδηλωτησ εργασιασ", ["epitheorisi", "asfalisi"]),
+              (4488, 2017, "προστασιασ των εργαζομενων", ["epitheorisi", "chronos"], True),
+              (4756, 2020, "ενισχυσησ των εργαζομενων", ["asfalisi", "misthos"]),
+              (4921, 2022, "δουλειεσ ξανα", ["asfalisi"]),
+              (3227, 2004, "αντιμετωπιση τησ ανεργιασ", ["asfalisi"]),
+              (3667, 2008, "ειδικων επιδοτησεων ανεργιασ", ["asfalisi"]),
+              (5316, 2026, "ισοτητασ τησ αμοιβησ", ["isotita", "misthos"])],
+        title=["εργατικου δικαιου", "εργατικο δικαιο", "εργατικων διαφορων", "εργατικα ατυχηματα", "εργατικου ατυχηματοσ", "εργασιακ", "εργαζομεν", "σχεσεισ εργασιασ", "σχεσεων εργασιασ", "συμβασεισ εργασιασ", "συμβασεων εργασιασ",
+               "συλλογικεσ συμβασεισ εργασιασ", "συλλογικων συμβασεων εργασιασ", "χρονου εργασιασ", "τηλεργασ", "αδηλωτ",
+               "επιθεωρησησ εργασιασ", "επιθεωρητων εργασιασ", "κατωτατουσ μισθουσ", "κατωτατου μισθου", "κατωτατων μισθων",
+               "ετησιασ αδειασ", "γονικη αδεια", "γονικησ αδειασ", "ασφαλεια και υγεια", "υγεια και ασφαλεια", "ισησ μεταχειρισησ",
+               "ισων ευκαιριων", "παρενοχλ", "ομαδικων απολυσεων", "απολυσ", "μερικη απασχολη", "κοινωνικοσ διαλογοσ",
+               "προσωπων που αναφερουν παραβιασεισ"],
+        excl=["εγκαταστασεων καυσησ", "στρατιωτικ", "ενοπλ", "αστυνομ", "πυροσβεστ", "λιμενικ", "δικαστικ", "υπαλληλ", "βουλευτ", "αθλητ", "μισθολογ",
+              "προσωπικου", "ηλεκτρονικου εθνικου φορεα", "συνταξ", "αναστολη εργασιων", "αναστολησ εργασιων", "εκπαιδευτικ",
+              "ολυμπιακ", "ιατρων", "σμυριδ", "ενοριασ", "μητροπολ", "οργανισμου απασχολησησ", "οργανισμοσ απασχολησησ"],
+        intl=True, pd_tier="A",
+        body=["δωρο χριστουγεννων", "δωρου χριστουγεννων", "δωρο πασχα", "δωρου πασχα", "επιδομα αδειασ", "επιδοματοσ αδειασ",
+              "κατωτατοσ μισθοσ", "κατωτατου μισθου", "κατωτατων μισθων", "αδεια μητροτητασ", "αδειασ μητροτητασ", "αδεια πατροτητασ",
+              "αδειασ πατροτητασ", "γονικη αδεια", "γονικησ αδειασ", "ετησια αδεια", "ετησιασ αδειασ", "αδεια αναψυχησ",
+              "συλλογικη συμβαση εργασιασ", "συλλογικησ συμβασεωσ εργασιασ", "συλλογικεσ συμβασεισ εργασιασ", "συλλογικων συμβασεων εργασιασ",
+              "καταγγελια τησ συμβασεωσ εργασιασ", "καταγγελιασ τησ συμβασεωσ εργασιασ", "αποζημιωση απολυσησ", "αποζημιωσησ απολυσησ",
+              "ομαδικεσ απολυσεισ", "ομαδικων απολυσεων", "υπερωρι", "χρονοσ εργασιασ", "χρονου εργασιασ", "ωραριο εργασιασ",
+              "ωραριου εργασιασ", "τηλεργασ", "μερικη απασχολη", "αδηλωτη εργασια", "αδηλωτησ εργασιασ", "επιθεωρηση εργασιασ",
+              "επιθεωρησησ εργασιασ", "κωδικασ ατομικου εργατικου δικαιου", "κωδικα ατομικου εργατικου δικαιου"],
+        body_min=25, dens_min=3.0),
 }
+
+for _t in EXTRA:
+    TOPIC_CFG[_t["key"]] = dict(
+        keys=[tuple([k[0], k[1], norm(k[2])] + list(k[3:])) for k in _t["keys"]],
+        title=[norm(x) for x in _t["title"]], excl=[norm(x) for x in _t.get("excl", [])],
+        excl_full=[norm(x) for x in _t.get("excl_full", [])],  # matched against the whole title (the ministry names are cut out of the title used for excl)
+        intl=_t.get("intl", True), intl_multi=_t.get("intl_multi", False), pd=_t.get("pd", True), pd_tier=_t.get("pd_tier", "B"),
+        a_max=_t.get("a_max", 150000), doc_max=_t.get("doc_max", 700000),
+        body=[norm(x) for x in _t.get("body", [])], body_min=_t.get("body_min", 40), dens_min=_t.get("dens_min", 4.0))
 
 KYROSI_INTL = re.compile(r"(?<![α-ω])κυρωσ.{0,80}(συμφωνι|μνημονι|συμβασ|πρωτοκολλ|διακοινωσ|πραξε)")
 
@@ -282,7 +356,23 @@ PROF_CATS.update({
         ("diethnis_forologia", "Διεθνής φορολογία & ανταλλαγή πληροφοριών", ["διπλησ φορολογιασ", "ανταλλαγη πληροφοριων", "ανταλλαγησ πληροφοριων", "αυτοματη ανταλλαγη", "αυτοματησ ανταλλαγησ", "ελαχιστου επιπεδου φορολογ", "διοικητικη συνεργασια", "διοικητικησ συνεργασιασ", "χρηματοοικονομικων λογαριασμων", "εκθεσεων ανα χωρα", "φοροαποφυγ"]),
         ("pneumatika", "Πνευματική ιδιοκτησία, σήματα & τεχνογνωσία", ["πνευματικησ ιδιοκτησιασ", "σηματ", "τεχνογνωσιασ", "συλλογικη διαχειριση", "βιομηχανικ"]),
     ],
+    "ergatika": [
+        ("misthos", "Μισθός, κατώτατος μισθός & αποδοχές", ["κατωτατ", "μισθων", "μισθου", "μισθοσ", "μισθωτ", "αποδοχ", "αμοιβ", "ημερομισθ", "ισοτητασ τησ αμοιβησ"]),
+        ("dora", "Δώρα εορτών & επίδομα αδείας", ["δωρο χριστουγεννων", "δωρο πασχα", "δωρων εορτων", "επιδομα αδειασ", "επιδοματοσ αδειασ", "εορτων"]),
+        ("adeies", "Άδειες: ετήσια, ασθενείας, μητρότητας, γονική", ["αδεια", "αδειασ", "αδειεσ", "μητροτητ", "πατροτητ", "γονικ", "φροντιδασ", "ασθενει"]),
+        ("chronos", "Χρόνος εργασίας: ωράριο, υπερωρίες, Κάρτα Εργασίας", ["χρονου εργασιασ", "χρονοσ εργασιασ", "ωραριο", "υπερωρι", "κυριακη", "αργι", "καρτα εργασιασ", "καρτασ εργασιασ", "τηλεργασ"]),
+        ("simvasi", "Σύμβαση εργασίας, πρόσληψη & ευέλικτες μορφές", ["συμβαση εργασιασ", "συμβασεισ εργασιασ", "συμβασεων εργασιασ", "προσληψ", "μερικη απασχολη", "τηλεργασ", "δοκιμαστικ", "ορισμενου χρονου", "εκ περιτροπησ", "ευελικτ", "εργασιακεσ σχεσεισ", "προωθηση τησ απασχολησησ", "ενισχυση τησ εργασιασ"]),
+        ("apolysi", "Απόλυση, αποζημίωση & καταγγελία", ["απολυσ", "καταγγελια", "καταγγελιασ", "αποζημιωσ", "διαθεσιμοτητ", "εργασιακη ασφαλεια"]),
+        ("syllogikes", "Συλλογικές συμβάσεις, συνδικαλισμός & απεργία", ["συλλογικ", "συνδικαλ", "απεργι", "κοινωνικοσ διαλογοσ", "διαιτησ", "σωματει"]),
+        ("isotita", "Ίση μεταχείριση, παρενόχληση & καταγγελίες", ["ισησ μεταχειρισησ", "ισων ευκαιριων", "ισοτητα", "παρενοχλ", "διακριση", "βιασ και παρενοχλ", "αναφερουν παραβιασεισ", "αναπηρ"]),
+        ("ygeia", "Υγεία & ασφάλεια στην εργασία", ["υγεια και την ασφαλεια", "υγεια και ασφαλεια", "ασφαλεια και υγεια", "επαγγελματικων ασθενειων", "εργατικο ατυχημα", "εργατικα ατυχηματα", "γιατρο εργασιασ", "τεχνικο ασφαλειασ"]),
+        ("epitheorisi", "Επιθεώρηση Εργασίας, αδήλωτη εργασία & πρόστιμα", ["επιθεωρ", "αδηλωτ", "ανασφαλιστ", "παραβατικοτητ", "προστιμ", "κυρωσ", "εργανη"]),
+        ("asfalisi", "Ανεργία, ασφάλιση & επιδόματα εργαζομένων", ["ασφαλιστ", "εισφορ", "ανεργ", "επιδομα", "εφκα", "συνταξ", "κοινωνικησ ασφαλισησ", "κοινωνικησ ασφαλειασ", "δουλειεσ ξανα"]),
+    ],
 })
+
+for _t in EXTRA:
+    PROF_CATS[_t["key"]] = [(c[0], c[1], [norm(x) for x in c[2]]) for c in _t["cats"]]
 
 GLOBAL_CATS = [
     ("forologia", "Φορολογία & δημόσια οικονομικά", ["φορολογ", "φορου", "φορων", "φπα", "φ.π.α", "προστιθεμενησ αξιασ", "τελωνει", "δημοσιονομ", "προυπολογισμ", "απολογισμ", "δημοσιων εσοδων", "εισπραξ"]),
@@ -308,6 +398,8 @@ GLOBAL_CATS = [
 ]
 
 C_PROF = {p: [(k, rx_list(st)) for k, _, st in cats] for p, cats in PROF_CATS.items()}
+TOPIC_BILATERAL = re.compile(r"μεταξυ (?:τησ )?κυβερνησ|μεταξυ τησ ελληνικησ δημοκρατιασ και|μεταξυ τησ ελληνικησ δημοκρατιασ κ|μνημονι|διακανονισμ|μεταξυ των κυβερνησεων|μεταξυ του υπουργειου|μεταξυ των υπουργειων|μεταξυ τησ κυβερνησεωσ")
+OMNI_TITLE = re.compile(r"κατεπειγοντων θεματων|κατεπειγουσων θεματων|κατεπειγουσων ρυθμισεων|κατεπειγουσων αναγκων|επειγοντων θεματων")
 TOPIC_INTL = re.compile(r"(?<![α-ω])κυρωσ.{0,80}(συμφωνι|μνημονι|συμβασ|πρωτοκολλ|διακοινωσ)")
 OMNI = {t: {(str(k[0]), k[1]) for k in c["keys"] if len(k) > 4 and k[4]} for t, c in TOPIC_CFG.items()}
 KEY_CATS = {t: {(str(k[0]), k[1]): k[3] for k in c["keys"] if len(k) > 3} for t, c in TOPIC_CFG.items()}
@@ -342,9 +434,23 @@ CODES = [
     ("GDPR", "Προστασία προσωπικών δεδομένων (ν. 4624/2019)", {"dikigoroi": ["dedomena"], "psifiaka": ["dedomena"]}),
     ("PDKA", "Δεδομένα στις ηλεκτρονικές επικοινωνίες, cookies & spam (ν. 3471/2006)", {"dikigoroi": ["dedomena"], "psifiaka": ["dedomena"]}),
     ("DigGov", "Ψηφιακή διακυβέρνηση & ηλεκτρονικές επικοινωνίες (ν. 4727/2020)", {"psifiaka": ["epikoinonies"]}),
-    ("KYAE", "Κώδικας Υγείας & Ασφάλειας Εργαζομένων (ν. 3850/2010)", {"michanikoi": ["asfaleia"]}),
-    ("SEPE", "ΣΕΠΕ & εργατική νομοθεσία (ν. 3996/2011)", {"paravaseis": ["ergatikes"], "dikigoroi": ["ergatiko"]}),
+    ("KYAE", "Κώδικας Υγείας & Ασφάλειας Εργαζομένων (ν. 3850/2010)", {"michanikoi": ["asfaleia"], "ergatika": ["ygeia"]}),
+    ("SEPE", "ΣΕΠΕ & εργατική νομοθεσία (ν. 3996/2011)", {"paravaseis": ["ergatikes"], "dikigoroi": ["ergatiko"], "ergatika": ["epitheorisi", "asfalisi"]}),
+    ("ISOT", "Ίση μεταχείριση (ν. 3304/2005)", {"ergatika": ["isotita"], "dikigoroi": ["dedomena"]}),
 ]
+
+_CF = os.path.join(TOPIC_DIR, "_codes.json")
+if os.path.exists(_CF):
+    with open(_CF, encoding="utf-8") as _fh:
+        for _folder, _short, _pm in json.load(_fh):
+            for _i, _c in enumerate(CODES):
+                if _c[0] == _folder:
+                    _m = dict(_c[2])
+                    _m.update(_pm)
+                    CODES[_i] = (_c[0], _c[1], _m)
+                    break
+            else:
+                CODES.append((_folder, _short, _pm))
 
 # articles of tier-B (omnibus / loosely related) docs are kept only if they mention the profession
 REL_STEMS = {
@@ -573,7 +679,7 @@ RANK_CODE = {"nomos": "N", "proedriko_diatagma": "PD", "pnp": "PNP", "apofasi": 
 TOPIC_COUNTS = {}
 with open(os.path.join(os.path.dirname(feat_csv), "topic_counts.csv"), encoding="utf-8") as fh:
     for row in csv.DictReader(fh):
-        TOPIC_COUNTS[row["identifier"]] = {t: int(row[t]) for t in TOPIC_KEYS}
+        TOPIC_COUNTS[row["identifier"]] = {t: int(row.get(t) or 0) for t in TOPIC_KEYS}
 
 docs = []          # catalog records (dicts during build)
 doc_text = {}      # doc index -> list of articles
@@ -586,7 +692,8 @@ for r in idx_all:
         raw = fh.read()
     fm, body = strip_fm(raw)
     title = clean_title(f.get("title", r["title"]), body[:20000])
-    nt = MIN_RE.sub(" ", norm(title))
+    nt_full = norm(title)
+    nt = MIN_RE.sub(" ", nt_full)
     profs = {}
     for p in PROF_KEYS:
         tier = r.get(p, "")
@@ -612,16 +719,21 @@ for r in idx_all:
             tier = "K"
             if kk in OMNI[t]:
                 omni_doc.add(t)
-        elif not (cfg["intl"] and is_intl) and not any(x in nt for x in ct["excl"]):
+        elif not (cfg["intl"] and is_intl and not (cfg.get("intl_multi") and not TOPIC_BILATERAL.search(nt))) \
+                and not any(x in nt for x in ct["excl"]) and not any(x in nt_full for x in cfg.get("excl_full", ())):
             strong = any(rx.search(nt) for rx in ct["title"])
             if strong and r["rank"] in ("nomos", "pnp"):
                 tier = "A"
+                if (cfg.get("a_max") and int(f.get("chars") or 0) > cfg["a_max"]) or OMNI_TITLE.search(nt):
+                    tier = "B"  # a long law (or a catch-all of urgent matters of several ministries) that only mentions the topic in its title keeps just the articles about it
             elif strong and r["rank"] == "proedriko_diatagma" and cfg.get("pd", True):
-                tier = "B"
+                tier = cfg.get("pd_tier", "B")
             elif tc is not None and r["rank"] in ("nomos", "pnp"):
                 hits = tc[t]
                 if hits >= cfg["body_min"] and hits / (max(1, int(f.get("chars") or 1)) / 1e4) >= cfg["dens_min"]:
                     tier = "B"
+        if tier in ("A", "B") and cfg.get("doc_max") and int(f.get("chars") or 0) > cfg["doc_max"]:
+            tier = ""  # a very long law that is not a keystone (annexes, tables) stays out of this topic
         if tier:
             cats = cats_for(nt, C_PROF[t])
             if tier == "K":
@@ -1032,7 +1144,9 @@ links_file = [f"{DATA}/links-2.json", write_array(os.path.join(out_dir, DATA, "l
 
 FILE_LIMIT = 24 * 1024 * 1024
 INITIAL = {"logistika": "L", "dikigoroi": "D", "michanikoi": "M", "poleodomia": "P", "archaiologika": "A",
-           "ktimatologio": "K", "foroi": "F", "paravaseis": "V", "epidomata": "E", "psifiaka": "W"}
+           "ktimatologio": "K", "foroi": "F", "paravaseis": "V", "epidomata": "E", "psifiaka": "W", "ergatika": "R"}
+INITIAL.update({t["key"]: t["letter"] for t in EXTRA})
+assert len(set(INITIAL.values())) == len(INITIAL) and set(INITIAL) == set(PROF_KEYS), "every group needs its own letter"
 order = {"K": 0, "A": 1, "B": 2}
 groups = collections.defaultdict(list)
 for i, r in enumerate(docs):
@@ -1085,7 +1199,7 @@ NEWEST = max((r for r in docs if r["d"] and r["k"] != "CODE"), key=lambda r: (r[
 manifest = {
     "built": datetime.date.today().isoformat(),
     "coverage": {"from": "2000-01-19", "to": NEWEST["d"], "last_fek": NEWEST["f"]},
-    "profs": [{"key": k, "label": l, "desc": d, "group": "topic" if k in TOPIC_KEYS else "prof",
+    "profs": [{"key": k, "label": l, "desc": d, "group": TOPIC_GROUP.get(k, "topic") if k in TOPIC_KEYS else "prof",
                "cats": [{"key": ck, "label": cl} for ck, cl, _ in PROF_CATS[k]]} for k, l, d in PROFS],
     "gcats": [{"key": k, "label": l} for k, l, _ in GLOBAL_CATS],
     "files": files,
