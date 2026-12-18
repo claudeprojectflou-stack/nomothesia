@@ -1,0 +1,16 @@
+[
+  ["AK", "Αστικός Κώδικας", {"astiko": ["oikogeneia", "gonikotita", "kliromia", "prosopa", "enochiko"], "akinita": ["metavivaseis", "misthoseis", "oropokthesia"]}],
+  ["KPolD", "Κώδικας Πολιτικής Δικονομίας", {"astiko": ["dikonomia", "diamesolavisi"]}],
+  ["KD", "Κώδικας Δικηγόρων (ν. 4194/2013)", {"astiko": ["dikaiosyni"]}],
+  ["PK", "Ποινικός Κώδικας (ν. 4619/2019)", {"poiniko": ["kodikes", "prosopa", "oikonomiko", "anilikoi", "tromokratia", "kyvernoegklima", "sofronistika"]}],
+  ["KPoinD", "Κώδικας Ποινικής Δικονομίας (ν. 4620/2019)", {"poiniko": ["kodikes", "dikaiomata", "thymata", "diethnes", "sofronistika"]}],
+  ["PtK", "Πτωχευτικός Κώδικας (ν. 3588/2007)", {"emporiko": ["ptocheusi"]}],
+  ["EN", "Εμπορικός Νόμος", {"emporiko": ["emporio"]}],
+  ["AE2", "Ανώνυμες εταιρείες (ν. 4548/2018)", {"emporiko": ["etaireies"]}],
+  ["IKE", "ΙΚΕ & εταιρικό δίκαιο (ν. 4072/2012)", {"emporiko": ["etaireies"]}],
+  ["EPE", "ΕΠΕ (ν. 3190/1955)", {"emporiko": ["etaireies"]}],
+  ["KProt", "Προστασία καταναλωτή (ν. 2251/1994)", {"katanalotis": ["atheres", "apostasi", "psifiako", "agora", "archi"]}],
+  ["GDPR", "Προστασία προσωπικών δεδομένων (ν. 4624/2019)", {"dioikisi": ["psifiaki"], "ee_diethnes": ["odigies"]}],
+  ["DigGov", "Ψηφιακή διακυβέρνηση & ηλεκτρονικές επικοινωνίες (ν. 4727/2020)", {"dioikisi": ["psifiaki", "diadikasia"]}],
+  ["ADAE", "Απαγόρευση διακρίσεων (ν. 4443/2016)", {"ergatika": ["isotita"], "ee_diethnes": ["odigies"]}]
+]
