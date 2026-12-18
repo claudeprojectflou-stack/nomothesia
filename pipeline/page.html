@@ -265,6 +265,80 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 </div>
 </header>
 
+<section id="tool" class="band" hidden aria-label="Υπολογιστής: Δικαιώματα εργαζομένου"><div class="wrap" id="toolw"></div></section>
+<style id="rtcss">
+body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body.is-tool #ex,body.is-tool .tip,body.is-tool #peek,body.is-tool #res,body.is-tool #how{display:none!important}
+.pr-tool{border-color:var(--line2)}
+.pr-tool .pi{border-color:transparent;background:var(--blue);color:var(--onblue)}
+#tool{color:var(--ink)}
+.rt-head{max-width:72ch;margin:0 0 clamp(20px,3vw,32px)}
+.rt-head h2{margin:0 0 12px;font:500 clamp(28px,3.4vw,40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title)}
+.rt-head h2 em{font:italic 400 1.04em/1 var(--ital);letter-spacing:-.015em;color:var(--mute)}
+.rt-lede{margin:0;font-size:16.5px;line-height:1.55;color:var(--mute)}
+#rt-watch{display:grid;gap:10px;margin-top:16px}
+.rt-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
+.rt-card,.rt-sec{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(16px,2vw,24px)}
+.rt-form{display:grid;gap:22px}
+.rt-form fieldset{display:grid;gap:14px;margin:0;padding:0;border:0}
+.rt-form legend{padding:0;margin:0 0 12px;font:400 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.rt-f{display:grid;gap:6px}
+.rt-f label,.rt-f .lb{font-size:14px;font-weight:500;line-height:1.35;color:var(--ink)}
+.rt-f input[type=text],.rt-f input[type=date]{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
+.rt-f input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.rt-f small{font-size:12.5px;line-height:1.4;color:var(--faint)}
+.rt-f .seg{display:grid;width:100%}
+.rt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt-adv{padding-top:4px;border-top:1px solid var(--line)}
+.rt-adv>*:not(summary){margin-top:14px}
+.rt-adv summary,.rt-how summary{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
+.rt-adv summary::-webkit-details-marker,.rt-how summary::-webkit-details-marker{display:none}
+.rt-adv summary::before,.rt-how summary::before{content:"";flex:none;width:7px;height:7px;margin:0 3px 3px 1px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.rt-adv[open]>summary::before,.rt-how[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+.rt-chk{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;color:var(--ink);cursor:pointer}
+.rt-chk input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--blue)}
+.rt-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.rt-btn{min-height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink);font-size:14.5px;font-weight:600;transition:background-color .2s,border-color .2s}
+.rt-btn:hover{background:var(--card2)}
+.rt-jump{display:none}
+.rt-fine{margin:0;font-size:13.5px;line-height:1.5;color:var(--faint)}
+.rt-out{display:grid;gap:14px;min-width:0}
+.rt-svc{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.rt-sum ul{display:grid;gap:9px;margin:0 0 14px;padding:0;list-style:none}
+.rt-sum li{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;line-height:1.45}
+.rt-sum li span{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--faint2)}
+.rt-sum li.due span{background:var(--red)}
+.rt-sum li.ok span{background:var(--grn)}
+.rt-sum a{color:var(--ink);text-decoration-color:var(--line2);text-underline-offset:4px}
+.rt-sum a:hover{text-decoration-color:currentColor}
+.rt-sumact{margin-top:14px}
+.rt-sec{border-left-width:4px;scroll-margin-top:16px}
+.rt-sec.rt-due{border-left-color:var(--red)}
+.rt-sec.rt-okc{border-left-color:var(--grn)}
+.rt-sec h3{font:500 18px/1.3 var(--sans);letter-spacing:-.015em;color:var(--title)}
+.rt-hl{margin:6px 0 14px;font-size:16px;line-height:1.5;color:var(--ink)}
+.rt-w{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--glass);font-size:14px;line-height:1.5;color:var(--ink)}
+.rt-rows{display:grid;margin:0}
+.rt-rows>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.rt-rows dt{color:var(--mute)}
+.rt-rows dd{flex:none;max-width:58%;margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rt-how{margin-top:8px}
+.rt-how ul{display:grid;gap:8px;margin:2px 0 4px;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--mute)}
+.rt-how li.n{color:var(--faint)}
+.rt-basis{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.rt-bl{margin-right:2px;font:400 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.rt-basis a.ch{color:var(--ink);text-decoration:none}
+.rt-basis .ch:hover,.rt-note .ch:hover{border-color:var(--line2)}
+.rt-note{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--amb);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.55;color:var(--ink)}
+.rt-note .chs{margin-top:10px}
+.rt-disc{max-width:82ch;margin:2px 0 0;font-size:13.5px;line-height:1.6;color:var(--faint)}
+.rt-empty{color:var(--mute)}
+.rt-empty b{display:block;margin-bottom:6px;color:var(--ink)}
+.rt-empty ul{margin:6px 0 0;padding-left:20px}
+@media (min-width:901px){.rt-form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+@media (max-width:900px){.rt-grid{grid-template-columns:minmax(0,1fr)}.rt-jump{display:block;width:100%}}
+@media (max-width:560px){.rt-two{grid-template-columns:minmax(0,1fr)}.rt-rows dd{max-width:62%}}
+</style>
+
 <style>
 #res{color:var(--ink)}
 .rhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 18px}
@@ -1027,9 +1101,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       g: '<rect x="3.5" y="8" width="17" height="11.5" rx="1.6"/><path d="M9 8V6.2A1.7 1.7 0 0 1 10.7 4.5h2.6A1.7 1.7 0 0 1 15 6.2V8M3.5 13.2h17M10.5 13.2v1.8h3v-1.8"/>' },
     /*__BRANCH_PROFS__*/
     { key: 'ola', hash: 'ola', label: 'Όλα τα ΦΕΚ\u00a0Α΄', short: 'Όλα τα ΦΕΚ', desc: 'Αναζήτηση στους τίτλους όλων των ΦΕΚ\u00a0Α΄ από το 2000', group: 'all',
-      g: '<path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9 11.5h7M9 14.5h7M9 17.5h4.5"/>' }
+      g: '<path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9 11.5h7M9 14.5h7M9 17.5h4.5"/>' },
+    { key: 'dikaiomata', hash: 'dikaiomata-ergazomenou', label: 'Δικαιώματα εργαζομένου', short: 'Δικαιώματα', desc: 'Βάλε μισθό, πρόσληψη, άδειες και δώρα και δες τι δικαιούσαι', group: 'tool', tool: true,
+      g: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 7.5h7"/><circle cx="9" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="15" cy="12" r=".7"/><circle cx="9" cy="16" r=".7"/><circle cx="12" cy="16" r=".7"/><circle cx="15" cy="16" r=".7"/>' }
   ];
   const PROF = Object.fromEntries(PROFS.map(p => [p.key, p]));
+  const RTOOL = 'dikaiomata';   // κάρτα-υπολογιστής: δεν είναι νομοθεσία αλλά εργαλείο, δεν έχει δικό της ευρετήριο (ανοίγει πάνω από τα «Εργασιακά»)
   const EX = {
     logistika: ['ΦΠΑ νέες οικοδομές', 'τεκμήρια διαβίωσης', 'ηλεκτρονικά τιμολόγια', 'φόρος γονικής παροχής', 'ν. 4308/2014 άρθρο 16'],
     dikigoroi: ['αμοιβή δικηγόρου', 'αναγνώριση πατρότητας', 'διαταγή πληρωμής', 'ΑΚ 281', 'πλειστηριασμός πρώτης κατοικίας'],
@@ -1091,7 +1168,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 
   let MAN = null, DOCS = null, TITLES = null, LINKS = null, skipHash = false, runId = 0, timer = 0;
   const IX = {};
-  const S = { prof: '', cat: '', ev: '', catOpen: false, evOpen: false, q: '', sort: 'rel', shown: 20, res: null, view: [], example: false };
+  const S = { prof: '', cat: '', ev: '', catOpen: false, evOpen: false, q: '', sort: 'rel', shown: 20, res: null, view: [], example: false, tool: false };
   const BYN = new Map(), BYPD = new Map();
   const fekYear = r => { const m = /\/(\d{4})\s*$/.exec(r[4] || ''); return m ? +m[1] : +(r[3] || '0').slice(0, 4); };
   function resolveRef(kind, no, year) {
@@ -1204,7 +1281,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
 
   function countLine(k) {
-    if (!DOCS || !MAN) return '';
+    if (!DOCS || !MAN || PROF[k].tool) return '';
     if (k === 'ola') return `${pl(DOCS.filter(d => d.k !== 'CODE').length, 'τίτλος', 'τίτλοι')} ΦΕΚ Α΄`;
     let laws = 0, codes = 0;
     for (const d of DOCS) if (d.p[k]) { if (d.k === 'CODE') codes++; else laws++; }
@@ -1213,6 +1290,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
 
   function cardCount(k) {
+    if (PROF[k].tool) return RT.cardNote();
     if (k === 'ola') return pl(DOCS.filter(d => d.k !== 'CODE').length, 'τίτλος', 'τίτλοι');
     let laws = 0;
     for (const d of DOCS) if (d.p[k] && d.k !== 'CODE') laws++;
@@ -1229,18 +1307,22 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // the administrator may hide professions and topics; a group with nothing left loses its heading too
     const vis = PROFS.filter(p => ADM.shown(p.key));
     const prof = vis.filter(p => !p.group), topic = vis.filter(p => p.group === 'topic'), branch = vis.filter(p => p.group === 'branch');
-    $('profs').innerHTML = (prof.length ? grp(prof, 'Ανά επάγγελμα', 'g-prof') : '') + (topic.length ? grp(topic, 'Ανά θέμα', 'g-topic') : '') +
+    const tool = vis.filter(p => p.group === 'tool');
+    $('profs').innerHTML = (tool.length ? `<div><p class="pgl" id="g-tool">Για τον εργαζόμενο</p>${tool.map(card).join('').replace('class="pr"', 'class="pr pr-all pr-tool"')}</div>` : '') +
+      (prof.length ? grp(prof, 'Ανά επάγγελμα', 'g-prof') : '') + (topic.length ? grp(topic, 'Ανά θέμα', 'g-topic') : '') +
       (branch.length ? grp(branch, 'Ανά κλάδο δικαίου', 'g-branch') : '') +
       vis.filter(p => p.group === 'all').map(card).join('').replace('class="pr"', 'class="pr pr-all"');
   }
   function markProfs() {
-    for (const b of $('profs').querySelectorAll('.pr')) b.setAttribute('aria-pressed', String(b.dataset.p === S.prof));
+    const cur = S.tool ? RTOOL : S.prof;   // με τον υπολογιστή ανοιχτό, ο πραγματικός κλάδος από κάτω είναι τα «Εργασιακά»
+    for (const b of $('profs').querySelectorAll('.pr')) b.setAttribute('aria-pressed', String(b.dataset.p === cur));
     if (DOCS && MAN) for (const p of PROFS) { const n = $('n-' + p.key); if (n) n.textContent = cardCount(p.key); }
-    const P = PROF[S.prof];
+    else { const n = $('n-' + RTOOL); if (n) n.textContent = cardCount(RTOOL); }
+    const P = PROF[cur];
     if (P) {
       $('scope').textContent = P.short || P.label;
       $('rh').textContent = P.label;
-      $('rhs').textContent = countLine(S.prof);
+      $('rhs').textContent = countLine(cur);
     }
   }
   function renderEx() {
@@ -1248,9 +1330,47 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('q').placeholder = 'π.χ. ' + (EX[S.prof] || [''])[0];
   }
 
+  // Ο υπολογιστής «Δικαιώματα εργαζομένου» είναι τρόπος προβολής πάνω από τα «Εργασιακά»: κρύβει την αναζήτηση και τα αποτελέσματα και δείχνει τη φόρμα.
+  // Το S.prof μένει 'ergatika', ώστε ο αναγνώστης νόμων, οι σύνδεσμοι και το AI να δουλεύουν όπως πάντα.
+  function setTool(on) {
+    S.tool = on;
+    document.body.classList.toggle('is-tool', on);
+    $('tool').hidden = !on;
+    const up = $('up');   // το κουμπί «Νέα αναζήτηση» γίνεται «Επάνω» και φαίνεται μόνο αφού κατέβεις
+    up.setAttribute('aria-label', on ? 'Επάνω' : 'Νέα αναζήτηση');
+    up.querySelector('span').textContent = on ? 'Επάνω' : 'Νέα αναζήτηση';
+    if (on) up.hidden = window.scrollY < 500;
+  }
+  function showTool(opts) {
+    opts = opts || {};
+    if (S.tool !== true && S.example && !opts.initial) { S.example = false; S.q = ''; $('q').value = ''; }
+    S.prof = 'ergatika';
+    S.cat = '';
+    S.ev = '';
+    S.catOpen = false;
+    S.evOpen = false;
+    S.res = null;
+    runId++;
+    setHTML($('cats'), '');
+    setHTML($('evs'), '');
+    $('list').innerHTML = '';
+    $('pgmore').hidden = true;
+    $('peek').hidden = true;
+    setTool(true);
+    markProfs();
+    renderEx();
+    const h = '#' + PROF[RTOOL].hash;
+    if (location.hash !== h) { skipHash = true; location.hash = h; }
+    RT.show();
+    if (!opts.initial) $('tool').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+    return Promise.resolve(true);
+  }
+
   function selectProf(p, opts) {
     opts = opts || {};
     if (!PROF[p] || !ADM.shown(p)) p = firstProf();
+    if (PROF[p].tool) return showTool(opts);
+    if (S.tool) setTool(false);
     if (S.prof !== p && S.example && !opts.initial) { S.example = false; S.q = ''; $('q').value = ''; }
     S.prof = p;
     S.cat = '';
@@ -4086,9 +4206,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('updb').hidden = !updAllowed();
     buildPicker();
     markProfs();
-    if (!ADM.shown(S.prof) && DOCS) selectProf(firstProf());
+    if (!ADM.shown(S.tool ? RTOOL : S.prof) && DOCS) selectProf(firstProf());
   }
-  const firstProf = () => (PROFS.find(p => ADM.shown(p.key)) || PROFS[0]).key;
+  const firstProf = () => (PROFS.find(p => !p.tool && ADM.shown(p.key)) || PROFS[0]).key;
 
   // ---------- the administrator's settings
   const ADMD = $('admd');
@@ -4274,8 +4394,15 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   // ---------- events
   $('profs').addEventListener('click', e => {
     const b = e.target.closest('button[data-p]');
-    if (!b || b.dataset.p === S.prof) return;
-    if (!DOCS) { S.prof = b.dataset.p; markProfs(); renderEx(); return; }
+    if (!b || b.dataset.p === (S.tool ? RTOOL : S.prof)) return;
+    if (!DOCS) {
+      if (PROF[b.dataset.p].tool) { showTool(); return; }
+      if (S.tool) setTool(false);
+      S.prof = b.dataset.p;
+      markProfs();
+      renderEx();
+      return;
+    }
     selectProf(b.dataset.p);
   });
   $('sf').addEventListener('submit', e => {
@@ -4312,8 +4439,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   });
   $('peek').addEventListener('click', () => $('res').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' }));
   $('up').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }); $('q').focus({ preventScroll: true }); });
-  const upIO = new IntersectionObserver(es => { for (const en of es) $('up').hidden = en.isIntersecting || en.boundingClientRect.top > 0; });
+  const upIO = new IntersectionObserver(es => { for (const en of es) $('up').hidden = S.tool ? window.scrollY < 500 : en.isIntersecting || en.boundingClientRect.top > 0; });
   upIO.observe($('sf'));
+  window.addEventListener('scroll', () => { if (S.tool) $('up').hidden = window.scrollY < 500; }, { passive: true });
   $('cats').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -4436,16 +4564,20 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   window.addEventListener('hashchange', () => {
     if (skipHash) { skipHash = false; return; }
     const p = PROFS.find(x => '#' + x.hash === location.hash);
-    if (p && p.key !== S.prof && DOCS && ADM.shown(p.key)) selectProf(p.key);
+    if (p && DOCS && ADM.shown(p.key) && (p.tool ? !S.tool : (S.tool || p.key !== S.prof))) selectProf(p.key);
   });
+
+  /*__RIGHTS__*/
 
   // ---------- boot
   (async () => {
     const fromHash = PROFS.find(x => '#' + x.hash === location.hash);
     const saved = store.get();
-    S.prof = fromHash ? fromHash.key : (PROF[saved] ? saved : 'logistika');
-    if (!ADM.shown(S.prof)) S.prof = firstProf();
+    const wantTool = !!(fromHash && fromHash.tool && ADM.shown(RTOOL));
+    S.prof = wantTool ? 'ergatika' : fromHash && !fromHash.tool ? fromHash.key : (PROF[saved] && !PROF[saved].tool ? saved : 'logistika');
+    if (!wantTool && !ADM.shown(S.prof)) S.prof = firstProf();
     buildPicker();
+    if (wantTool) { showTool({ initial: true }); }   // η φόρμα φαίνεται αμέσως, πριν φορτώσει ο κατάλογος
     markProfs();
     renderEx();
     progress(true, 'Φορτώνω τον κατάλογο των ΦΕΚ…', 0, 0);
@@ -4479,9 +4611,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // page); the administrator may have switched either off
     $('semon').checked = S.sem;
     applyAdmin();
-    const p = S.prof;
+    const p = S.tool ? RTOOL : S.prof;
     if ($('q').value.trim()) S.q = $('q').value;
-    else if (!fromHash && !saved) { S.example = true; S.q = EX[p][0]; $('q').value = S.q; }
+    else if (!fromHash && !saved && EX[p]) { S.example = true; S.q = EX[p][0]; $('q').value = S.q; }
     selectProf(p, { initial: true });
   })();
 }

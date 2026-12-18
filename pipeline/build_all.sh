@@ -19,7 +19,22 @@ PKG=$(dirname "$(find "$WORK/pkg" -name 'INDEX_ALL_*_FEK_A.csv' | head -1)")
 step "4/7 topics"                   python3 -I "$HERE/topic_scan.py" "$CORPUS" "$WORK/out/features.csv" "$WORK/out/topic_counts.csv"
 step "5/7 references and events"    python3 -I "$HERE/net_scan.py" "$CORPUS" "$PKG" "$WORK/out/net_scan.json"
 step "6/7 search data"              python3 -I "$HERE/build_site.py" "$CORPUS" "$PKG" "$WORK/out/features.csv" "$SITE"
-step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html"
+# «Δικαιώματα εργαζομένου»: the calculator's own tests, then the check of the new ΦΕΚ against its rules (rules_watch.py).
+# Neither stops the build: a failure goes to the log and to the page, which tells its users that the check did not run.
+echo "::group::rules: tests and check of new legislation"
+RULES_TESTS=""
+if command -v node >/dev/null 2>&1; then
+  if node "$HERE/rights.test.js" > "$WORK/out/rights_test.log" 2>&1; then RULES_TESTS=1; else RULES_TESTS=0; tail -n 25 "$WORK/out/rights_test.log"; fi
+  tail -n 1 "$WORK/out/rights_test.log"
+fi
+python3 -I "$HERE/rules_watch_test.py" || echo "::warning title=rules_watch::the tests of the legislation check failed"
+RULES_STATUS="$WORK/out/rules_status.json"
+if ! python3 -I "$HERE/rules_watch.py" "$CORPUS" "$HERE/rules/ergasia.json" "$RULES_STATUS" ${RULES_TESTS:+--tests "$RULES_TESTS"}; then
+  echo "::warning title=Έλεγχος νομοθεσίας::ο έλεγχος νέων νόμων για τον υπολογιστή δικαιωμάτων δεν ολοκληρώθηκε"
+  echo '{"failed": true}' > "$RULES_STATUS"
+fi
+echo "::endgroup::"
+step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
 # document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
 if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then

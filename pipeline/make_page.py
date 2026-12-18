@@ -1,5 +1,7 @@
-"""Assemble index.html from page.html + core.js (+ the card definitions of the law-branch topics in topics/*.json).
-Usage: python3 -I make_page.py <out_index.html>"""
+"""Assemble index.html from page.html + core.js (+ the card definitions of the law-branch topics in topics/*.json)
++ the «Δικαιώματα εργαζομένου» calculator (rules/ergasia.json, rights.js, rights_ui.js, and the weekly check of new
+legislation produced by rules_watch.py).
+Usage: python3 -I make_page.py <out_index.html> [rules_status.json]"""
 import glob
 import json
 import os
@@ -37,5 +39,31 @@ for mark in ("/*__BRANCH_PROFS__*/", "/*__BRANCH_EX__*/"):
 page = page.replace("    /*__BRANCH_PROFS__*/\n", profs).replace("    /*__BRANCH_EX__*/\n", ex)
 out = page.replace("/*__CORE__*/", core)
 assert "/*__BRANCH" not in out
+
+# the employee-rights calculator: the rules (data), the status of the weekly check, the formulas and the screen
+assert out.count("/*__RIGHTS__*/") == 1
+with open(os.path.join(here, "rules", "ergasia.json"), encoding="utf-8") as fh:
+    rules = json.load(fh)
+status = {}
+if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
+    try:
+        with open(sys.argv[2], encoding="utf-8") as fh:
+            status = json.load(fh)
+        assert isinstance(status, dict)
+    except Exception as e:   # a broken status file must not stop the page; the page then says that the check did not run
+        print("rules status unreadable:", e)
+        status = {"failed": True}
+parts = []
+for name in ("rights.js", "rights_ui.js"):
+    with open(os.path.join(here, name), encoding="utf-8") as fh:
+        code = fh.read()
+    assert "</script" not in code.lower() and "<!--" not in code, name
+    parts.append(code)
+# the page needs only these from the watch settings; the rest (regexes, fingerprints) stays in the pipeline
+client = dict(rules)
+client["watch"] = {k: rules["watch"][k] for k in ("reviewedThrough", "codeAmendedBy")}
+block = "const RULES = %s;\nconst RULES_STATUS = %s;\n%s\n%s\n" % (js(client), js(status), parts[0], parts[1])
+out = out.replace("/*__RIGHTS__*/", block)
+assert "/*__RIGHTS__*/" not in out
 open(sys.argv[1], "w", encoding="utf-8").write(out)
-print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics")
+print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics; rules verified", rules["verified"], "; watch flags", len(status.get("flags", [])))
