@@ -89,4 +89,8 @@ jobs:
       - name: Δοκιμές fetch_wanted
         run: |
           python3 -m pip install -q --break-system-packages reportlab pillow
-          python3 -I ingest/wanted_test.py
+          # χωρίς -I: το pip βάζει τις βιβλιοθήκες στον φάκελο του χρήστη, που το -I δεν βλέπει
+          python3 ingest/wanted_test.py > "$RUNNER_TEMP/wanted_test.log" 2>&1 || { cat "$RUNNER_TEMP/wanted_test.log"; exit 1; }
+          cat "$RUNNER_TEMP/wanted_test.log"
+          # μια δοκιμή που «παραλείφθηκε» δεν πρέπει να φαίνεται πράσινη
+          if grep -q "^wanted: παραλείπεται" "$RUNNER_TEMP/wanted_test.log"; then echo "::error::η δοκιμή fetch_wanted παραλείφθηκε"; exit 1; fi
