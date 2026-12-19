@@ -494,11 +494,12 @@ async function docProbe(qrPng) {
 app.whenReady().then(() => {
   if (process.env.NOMO_SELFTEST && !process.env.NOMO_SELFTEST_DOC) { selftest(process.env.NOMO_SELFTEST); return; }
   protocol.handle('app', serve);
-  // the page may copy text and, only for the app's own page, use the microphone (search by voice) and the camera
-  // (document analysis, QR codes); location, notifications and the rest are refused
+  // the page may copy text and, only for the app's own page, use the microphone (search by voice), the camera
+  // (document analysis, QR codes) and show notifications (the deadline reminders of the «ΕΣΠΑ» screen, which the user
+  // switches on there); location and the rest are refused
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => {
     const own = /^app:\/\/nomothesia(\/|$)/.test(String((d && (d.requestingUrl || d.securityOrigin)) || (wc && wc.getURL()) || ''));
-    cb(perm === 'clipboard-sanitized-write' || (perm === 'media' && own && !!d && Array.isArray(d.mediaTypes) && d.mediaTypes.length > 0 && d.mediaTypes.every(t => t === 'audio' || t === 'video')));
+    cb(perm === 'clipboard-sanitized-write' || (own && perm === 'notifications') || (perm === 'media' && own && !!d && Array.isArray(d.mediaTypes) && d.mediaTypes.length > 0 && d.mediaTypes.every(t => t === 'audio' || t === 'video')));
   });
   session.defaultSession.setSpellCheckerEnabled(false);  // no dictionary downloads: the app works offline
   // the page's own origin is app://nomothesia; make sure the Claude API answers it (CORS), whatever it sends back
