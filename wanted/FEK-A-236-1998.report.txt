@@ -1,0 +1,35 @@
+https://ia37rg02wpsa01.blob.core.windows.net/fek/01/1998/19980100236.pdf
+bytes: 1722929
+Title:           ΕΦΗΜΕΡΙΔΑ ΤΗΣ ΚΥΒΕΡΝΗΣΕΩΣ
+Subject:         ΤΕΥΧΟΣ ΠΡΩΤΟ
+Author:          ΕΘΝΙΚΟ ΤΥΠΟΓΡΑΦΕΙΟ
+Creator:         c42pdf 0.08 args: 
+Producer:        PDFlib V0.6 (C) Thomas Merz 1997-98
+CreationDate:    Mon Feb 14 15:26:01 2000 UTC
+ModDate:         Wed May 10 10:43:37 2006 UTC
+Custom Metadata: no
+Metadata Stream: yes
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            AcroForm
+JavaScript:      no
+Pages:           20
+Encrypted:       no
+Page size:       595 x 842 pts (A4)
+Page rot:        0
+File size:       1722929 bytes
+Optimized:       yes
+PDF version:     1.4
+--- pdfimages -list (πρώτες γραμμές)
+page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+--------------------------------------------------------------------------------------------
+   1     0 image    2480  3507  gray    1   1  ccitt  no       196  0   300   300 58.8K 5.5%
+   2     1 image    2480  3507  gray    1   1  ccitt  no         9  0   300   300 97.7K 9.2%
+   3     2 image    2480  3507  gray    1   1  ccitt  no        18  0   300   300 99.4K 9.4%
+   4     3 image    2480  3507  gray    1   1  ccitt  no        27  0   300   300  104K 9.8%
+   5     4 image    2480  3507  gray    1   1  ccitt  no        36  0   300   300 97.4K 9.2%
+   6     5 image    2480  3507  gray    1   1  ccitt  no        45  0   300   300 91.1K 8.6%
+--- χαρακτήρες κειμένου: 21
+*01002362010980020*
+
