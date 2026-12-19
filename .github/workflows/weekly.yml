@@ -37,7 +37,7 @@ jobs:
 
       - name: Κείμενα νόμων (legalize-gr και όσα έχουμε προσθέσει)
         run: |
-          git clone --depth 1 https://github.com/lighteternal/legalize-gr corpus
+          git clone --depth 1 "$(python3 -I pipeline/srcreg.py corpus)" corpus   # το λινκ είναι στο pipeline/sources.json
           mkdir -p corpus-extra/gr
           cp corpus-extra/gr/*.md corpus/gr/ 2>/dev/null || true
           # κάποια PDF γράφουν το «μ» με το σύμβολο micro (µ), που χαλάει την αναζήτηση
@@ -57,10 +57,27 @@ jobs:
         run: |
           python3 ingest/gh_commit.py --list "$RUNNER_TEMP/new_fek.txt" main "Νέα ΦΕΚ Α΄: ${{ steps.fetch.outputs.count }} ($(date +%F))"
 
+      # Νόμοι πριν από το 2000 που λείπουν από τη βάση (π.χ. ο Στρατιωτικός Ποινικός Κώδικας): η λίστα είναι στο ingest/wanted.json.
+      # Ό,τι υπάρχει ήδη παραλείπεται· αν το PDF δεν έχει αξιόπιστο κείμενο γίνεται κάρτα με σύνδεσμο στο ΦΕΚ. Μια αποτυχία εδώ δεν
+      # σταματά την ενημέρωση.
+      - name: Παλιοί νόμοι που λείπουν από τη βάση
+        id: wanted
+        continue-on-error: true
+        env:
+          NEW_LIST: ${{ runner.temp }}/new_wanted.txt
+        run: python3 -I ingest/fetch_wanted.py corpus corpus-extra
+
+      - name: Αποθήκευση των παλιών νόμων στο αποθετήριο
+        if: steps.wanted.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 ingest/gh_commit.py --list "$RUNNER_TEMP/new_wanted.txt" main "Παλιοί νόμοι: ${{ steps.wanted.outputs.count }} ($(date +%F))"
+
       - name: Χρειάζεται νέα έκδοση;
         id: decide
         run: |
-          if [ "${{ steps.fetch.outputs.changed }}" = "true" ] || [ "${{ inputs.force }}" = "true" ]; then
+          if [ "${{ steps.fetch.outputs.changed }}" = "true" ] || [ "${{ steps.wanted.outputs.changed }}" = "true" ] || [ "${{ inputs.force }}" = "true" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"

@@ -23,7 +23,7 @@ jobs:
 
       - name: Κείμενα νόμων (legalize-gr και όσα έχουμε προσθέσει)
         run: |
-          git clone --depth 1 https://github.com/lighteternal/legalize-gr corpus
+          git clone --depth 1 "$(python3 -I pipeline/srcreg.py corpus)" corpus   # το λινκ είναι στο pipeline/sources.json
           cp corpus-extra/gr/*.md corpus/gr/ 2>/dev/null || true
           # κάποια PDF γράφουν το «μ» με το σύμβολο micro (µ), που χαλάει την αναζήτηση
           find corpus/gr -name '*.md' -exec sed -i 's/µ/μ/g' {} +

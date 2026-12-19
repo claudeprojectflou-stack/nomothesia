@@ -36,9 +36,10 @@ jobs:
           NUMBERS: ${{ inputs.numbers || '2026:58 2026:59 2026:60 2026:100 2026:150 2026:200 2025:230' }}
         run: |
           mkdir -p /tmp/probe
+          base=$(python3 -I pipeline/srcreg.py fek_pdf)   # το λινκ είναι στο pipeline/sources.json
           for yn in $NUMBERS; do
             y=${yn%%:*}; n=${yn##*:}
-            url="https://ia37rg02wpsa01.blob.core.windows.net/fek/01/$y/${y}01$(printf %05d $n).pdf"
+            url="${base}01/$y/${y}01$(printf %05d $n).pdf"
             if curl -sfL -A "nomothesia-updater/1.0" -o "/tmp/probe/FEK-A-$n-$y.pdf" "$url"; then
               python3 ingest/fetch_fek.py --pdf "/tmp/probe/FEK-A-$n-$y.pdf" --id "FEK-A-$n-$y" > "/tmp/probe/FEK-A-$n-$y.md"
               pdftotext -enc UTF-8 -nopgbrk "/tmp/probe/FEK-A-$n-$y.pdf" "/tmp/probe/FEK-A-$n-$y.txt"
@@ -50,6 +51,30 @@ jobs:
           done
           ls -la /tmp/probe
 
+      # Οι παλιοί νόμοι του ingest/wanted.json (π.χ. Στρατιωτικός Ποινικός Κώδικας): τι έχει πραγματικά το PDF του κάθε ΦΕΚ
+      # (σελίδες, εικόνες, κείμενο) και τι θα έγραφε το ingest/fetch_wanted.py. Δεν γράφει τίποτα στα δεδομένα.
+      - name: Παλιοί νόμοι, ζωντανός έλεγχος
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/probe/wanted /tmp/w /tmp/wprobe/corpus/gr /tmp/wprobe/extra/gr
+          python3 -I ingest/fetch_wanted.py /tmp/wprobe/corpus /tmp/wprobe/extra 2>&1 | tee /tmp/probe/wanted/log.txt
+          cp /tmp/wprobe/extra/gr/*.md /tmp/probe/wanted/ 2>/dev/null || true
+          base=$(python3 -I pipeline/srcreg.py fek_pdf)
+          for id in $(python3 -I -c 'import json;[print(i["id"]) for i in json.load(open("ingest/wanted.json",encoding="utf-8"))["laws"]]'); do
+            y=${id##*-}; n=${id#FEK-A-}; n=${n%%-*}
+            url="${base}01/$y/${y}01$(printf %05d $n).pdf"
+            r=/tmp/probe/wanted/$id.report.txt
+            echo "$url" > "$r"
+            if curl -sfL -A "nomothesia-updater/1.0" -o "/tmp/w/$id.pdf" "$url"; then
+              { echo "bytes: $(wc -c < /tmp/w/$id.pdf)"; pdfinfo "/tmp/w/$id.pdf"; echo "--- pdfimages -list (πρώτες γραμμές)"; pdfimages -list "/tmp/w/$id.pdf" | head -8
+                pdftotext -enc UTF-8 -nopgbrk "/tmp/w/$id.pdf" "/tmp/w/$id.txt"; echo "--- χαρακτήρες κειμένου: $(wc -m < /tmp/w/$id.txt)"; head -c 1500 "/tmp/w/$id.txt"; } >> "$r" 2>&1
+            else
+              echo "ΔΕΝ ΚΑΤΕΒΗΚΕ" >> "$r"
+            fi
+            sleep 1
+          done
+          ls -la /tmp/probe/wanted
+
       - name: Αποτελέσματα στον κλάδο probe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -59,3 +84,9 @@ jobs:
           for f in /tmp/probe/*.pdf; do pdfinfo "$f" > "${f%.pdf}.info" 2>/dev/null || true; done
           rm -f /tmp/probe/*.pdf
           python3 ingest/gh_commit.py --orphan --root /tmp/probe probe "Δοκιμή μετατροπής: ${{ github.sha }}"
+
+      # οι δοκιμές του ingest/fetch_wanted.py με συνθετικά PDF (τελευταίες, ώστε να μη χάνεται ο ζωντανός έλεγχος αν αποτύχουν)
+      - name: Δοκιμές fetch_wanted
+        run: |
+          python3 -m pip install -q --break-system-packages reportlab pillow
+          python3 -I ingest/wanted_test.py
