@@ -2,7 +2,9 @@
 + the «Δικαιώματα εργαζομένου» calculator (rules/ergasia.json, rights.js, rights_ui.js, and the weekly check of new
 legislation produced by rules_watch.py).
 + the registry of source links (sources.json, srcreg.py) with the result of its last check (sources_check.py).
-Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json]"""
++ the «ΕΣΠΑ και επιδοτήσεις» screen: its logic and screen (espa.js, espa_ui.js) and the snapshot of the programmes that the
+  build found (programs.json, changes.json, from the branch espa-data); the page loads the live data at run time.
+Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json] [espa_dir]"""
 import glob
 import json
 import os
@@ -29,6 +31,12 @@ topics.sort(key=lambda t: (t.get("order", 0), t["key"]))
 
 def js(s):
     return json.dumps(s, ensure_ascii=False).replace("</", "<\\/")
+
+
+def js_data(s):
+    """JSON that comes from the internet, written into a <script>: neither «</script» nor «<!--» may survive (inside a string,
+    «<\\!--» is the same text)."""
+    return json.dumps(s, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
 
 
 profs, ex = "", ""
@@ -99,5 +107,30 @@ out = out.replace("/*__SOURCES__*/", "const SOURCES_DATA = %s;" % js(sdata))
 block = "const RULES = %s;\nconst RULES_STATUS = %s;\n%s\n%s\n" % (js(client), js(status), parts[0], parts[1])
 out = out.replace("/*__RIGHTS__*/", block)
 assert "/*__RIGHTS__*/" not in out
+
+# the programmes and subsidies screen: the data of the build is only a starting point (and what the app shows offline)
+assert out.count("/*__ESPA__*/") == 1
+snap = {"programs": None, "changes": None}
+if len(sys.argv) > 4:
+    for key, name in (("programs", "programs.json"), ("changes", "changes.json")):
+        f = os.path.join(sys.argv[4], name)
+        if os.path.exists(f):
+            try:
+                with open(f, encoding="utf-8") as fh:
+                    snap[key] = json.load(fh)
+                assert isinstance(snap[key], dict)
+            except Exception as e:   # a broken file must not stop the page; the page then loads the live data
+                print("espa snapshot unreadable:", name, e)
+                snap[key] = None
+eparts = []
+for name in ("espa.js", "espa_ui.js"):
+    with open(os.path.join(here, name), encoding="utf-8") as fh:
+        code = fh.read()
+    assert "</script" not in code.lower() and "<!--" not in code, name
+    eparts.append(code)
+eblock = "const ESPA_SNAP = %s;\n%s\n%s\n" % (js_data(snap), eparts[0], eparts[1])
+assert "</script" not in eblock.lower() and "<!--" not in eblock
+out = out.replace("/*__ESPA__*/", eblock)
+assert "/*__ESPA__*/" not in out
 open(sys.argv[1], "w", encoding="utf-8").write(out)
-print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics; rules verified", rules["verified"], "; watch flags", len(status.get("flags", [])))
+print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics; rules verified", rules["verified"], "; watch flags", len(status.get("flags", [])), "; espa snapshot", len((snap["programs"] or {}).get("items", [])), "items")

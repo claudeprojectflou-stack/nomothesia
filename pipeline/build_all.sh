@@ -47,7 +47,26 @@ else
   python3 -I "$HERE/sources_check.py" "$SOURCES_STATUS" --offline
 fi
 echo "::endgroup::"
-step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS"
+# «ΕΣΠΑ και επιδοτήσεις»: the tests of its logic, then the snapshot of the programmes that the page starts with. The live data come
+# from the branch espa-data (espa/update.py, twice a day); the build takes its latest copy, so that the app has something to show
+# offline and before its first update. Neither stops the build.
+echo "::group::espa: tests and snapshot"
+if command -v node >/dev/null 2>&1; then node "$HERE/espa.test.js" | tail -n 1 || echo "::warning title=espa::the tests of the ESPA screen failed"; fi
+if command -v node >/dev/null 2>&1; then node "$HERE/espa_sw.test.js" | tail -n 1 || echo "::warning title=espa::the tests of the ESPA notifications (service worker) failed"; fi
+ESPA_DIR="$WORK/espa"
+mkdir -p "$ESPA_DIR"
+if [ -n "${GITHUB_ACTIONS:-}" ] || [ -n "${ESPA_ONLINE:-}" ]; then
+  ROOT=$(cd "$HERE/.." && pwd)
+  if git -C "$ROOT" fetch --quiet --depth 1 origin espa-data 2>/dev/null; then
+    git -C "$ROOT" show FETCH_HEAD:programs.json > "$ESPA_DIR/programs.json" 2>/dev/null || rm -f "$ESPA_DIR/programs.json"
+    git -C "$ROOT" show FETCH_HEAD:changes.json > "$ESPA_DIR/changes.json" 2>/dev/null || rm -f "$ESPA_DIR/changes.json"
+  else
+    echo "::notice title=espa::no branch espa-data yet: the page starts without a snapshot and loads the live data"
+  fi
+fi
+ls -l "$ESPA_DIR" | tail -n +2 || true
+echo "::endgroup::"
+step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS" "$ESPA_DIR"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
 # document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
 if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then

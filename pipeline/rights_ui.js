@@ -196,7 +196,7 @@ ${fld('trienYears', 'Έτη προϋπηρεσίας για τις τριετί�
       list = E && E.ix ? (E.ix.byDoc.get(d) || []) : [];
     } catch (e) { say('Δεν φόρτωσε το κείμενο· δοκίμασε ξανά.'); return; }
     finally { btn.disabled = false; lab.textContent = was; }
-    if (!S.tool) return;   // ο χρήστης έφυγε από τον υπολογιστή όσο φόρτωνε
+    if (S.tool !== RTOOL) return;   // ο χρήστης έφυγε από τον υπολογιστή όσο φόρτωνε
     if (!list.length) { pdf(d); return; }
     const want = String(btn.dataset.art || '').replace(/\s+/g, '');
     const a = want ? list.find(x => E.ix.label[x].replace(/\s+/g, '') === 'Άρθρο' + want) : undefined;

@@ -235,7 +235,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <div class="in">
 <nav class="nav" aria-label="Κύρια">
 <a class="brand" href="#top"><span class="tile" aria-hidden="true">§</span><span class="bt"><b>Νομοθεσία</b><small>ΦΕΚ Α΄ 2000–<span id="ylast">2026</span></small></span></a>
-<div class="nr"><button type="button" class="nrb" id="updb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg><span>Ενημερώσεις</span></button><button type="button" class="nrb" id="aisb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI</span></button><button type="button" class="nrb" id="usrb" hidden title="Λογαριασμός"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="usrn">Λογαριασμός</span></button><a href="#how">Πώς δουλεύει</a><a href="#notes">Πριν στηριχτείς</a><a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">Πηγή ↗</a></div>
+<div class="nr"><button type="button" class="nrb" id="espab" aria-label="Ειδοποιήσεις ΕΣΠΑ" title="Ειδοποιήσεις για προγράμματα και επιδοτήσεις"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5zM10 19.5a2 2 0 0 0 4 0"/></svg><span>Ειδοποιήσεις</span><i class="es-nb" id="espabadge" hidden aria-hidden="true"></i></button><button type="button" class="nrb" id="updb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg><span>Ενημερώσεις</span></button><button type="button" class="nrb" id="aisb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI</span></button><button type="button" class="nrb" id="usrb" hidden title="Λογαριασμός"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="usrn">Λογαριασμός</span></button><a href="#how">Πώς δουλεύει</a><a href="#notes">Πριν στηριχτείς</a><a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">Πηγή ↗</a></div>
 </nav>
 <p class="hbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 6.7 6.8.3-5.4 4.2 1.9 6.8-5.5-3.9-5.5 3.9 1.9-6.8-5.4-4.2 6.8-.3z"/></svg>Ελληνική νομοθεσία, ταξινομημένη</p>
 <h1>Νομοθεσία ανά επάγγελμα <em>και θέμα</em></h1>
@@ -266,9 +266,10 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 </header>
 
 <section id="tool" class="band" hidden aria-label="Υπολογιστής: Δικαιώματα εργαζομένου"><div class="wrap" id="toolw"></div></section>
+<section id="espav" class="band" hidden aria-label="ΕΣΠΑ και επιδοτήσεις"><div class="wrap" id="espaw"></div></section>
 <style id="rtcss">
 body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body.is-tool #ex,body.is-tool .tip,body.is-tool #peek,body.is-tool #res,body.is-tool #how{display:none!important}
-.pr-tool{border-color:var(--line2)}
+.pr-tool{border-color:var(--line2);width:100%}
 .pr-tool .pi{border-color:transparent;background:var(--blue);color:var(--onblue)}
 #tool{color:var(--ink)}
 .rt-head{max-width:72ch;margin:0 0 clamp(20px,3vw,32px)}
@@ -337,6 +338,102 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 @media (min-width:901px){.rt-form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
 @media (max-width:900px){.rt-grid{grid-template-columns:minmax(0,1fr)}.rt-jump{display:block;width:100%}}
 @media (max-width:560px){.rt-two{grid-template-columns:minmax(0,1fr)}.rt-rows dd{max-width:62%}}
+</style>
+<style id="escss">
+#espav{color:var(--ink)}
+.es-head{max-width:78ch}
+.es-fresh{margin:14px 0 0;font-size:14px;line-height:1.7;color:var(--mute)}
+.es-fresh b{color:var(--ink);font-weight:600}
+.es-warn{display:inline-block;margin-left:4px;padding:1px 9px;border:1px solid var(--amb);border-radius:8px;font-size:13px;line-height:1.5;color:var(--ink)}
+.es-link{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.es-link:hover{text-decoration-thickness:2px}
+.es-bar{display:grid;gap:12px;margin:0 0 12px}
+.es-lb{margin:6px 0 -4px;font:400 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.es-sr{display:flex;gap:10px;align-items:stretch}
+#es-q{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
+#es-q:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.es-bellb{flex:none}
+.es-fol{display:flex;flex-wrap:wrap;gap:8px}
+.es-fol:empty{display:none}
+.es-msg{margin:0 0 8px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.es-msg:empty{display:none}
+.es-count{margin:6px 0 14px;font-size:14px;color:var(--mute)}
+.es-list{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.es-card{display:grid;gap:10px;padding:clamp(16px,2vw,22px);border:1px solid var(--line);border-left-width:4px;border-radius:16px;background:var(--card)}
+.es-card[data-st=open]{border-left-color:var(--grn)}
+.es-card[data-st=soon]{border-left-color:var(--amb)}
+.es-card[data-u]{border-left-color:var(--red)}
+.es-card[data-st=closed]{opacity:.8}
+.es-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.es-bd{display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:0 11px;border:1px solid var(--line2);border-radius:999px;font-size:13px;font-weight:600;line-height:1}
+.es-bd::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--faint2)}
+.es-b-open::before{background:var(--grn)}
+.es-b-soon::before{background:var(--amb)}
+.es-b-closed::before{background:var(--red)}
+.es-b-rolling::before,.es-b-seasonal::before{background:var(--pur)}
+.es-when{font-size:14px;font-weight:600;color:var(--ink)}
+.es-card[data-u] .es-when{color:var(--red)}
+.es-star{margin:-8px 0 -8px auto;display:grid;place-items:center;width:44px;height:44px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mute)}
+.es-star:hover{border-color:var(--line2);color:var(--ink)}
+.es-star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.es-star[aria-pressed=true]{color:var(--amb)}
+.es-star[aria-pressed=true] svg{fill:currentColor}
+.es-card h3{margin:0;font:500 clamp(17px,1.9vw,20px)/1.3 var(--sans);letter-spacing:-.015em;color:var(--title);overflow-wrap:anywhere}
+.es-meta{margin:0;font-size:13.5px;color:var(--faint)}
+.es-sum{margin:0;font-size:15px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.es-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 18px;margin:0}
+.es-facts>div{display:grid;gap:2px}
+.es-facts dt{font-size:12.5px;color:var(--faint)}
+.es-facts dd{margin:0;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.es-dt summary{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
+.es-dt summary::-webkit-details-marker{display:none}
+.es-dt summary::before{content:"";flex:none;width:7px;height:7px;margin:0 3px 3px 1px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.es-dt[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+.es-dd{display:grid;gap:10px;padding:2px 0 6px;font-size:14.5px;line-height:1.55;color:var(--mute)}
+.es-dd p{margin:0}
+.es-dd b{color:var(--ink)}
+.es-nt2{padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--amb);border-radius:10px;background:var(--glass);color:var(--ink)}
+.es-ul{display:grid;gap:6px;margin:0;padding-left:20px}
+.es-dd a,.es-ul a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}
+.es-src1{font-size:13px;color:var(--faint)}
+.es-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.es-off{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--blue);border-radius:12px;background:var(--blue);color:var(--onblue);font-size:14.5px;font-weight:600;text-decoration:none}
+.es-off:hover{opacity:.9}
+.es-cs{display:flex;flex-wrap:wrap;gap:6px}
+.es-cc{min-height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);font-size:12.5px}
+.es-cc:hover{border-color:var(--line2);color:var(--ink)}
+.es-empty{padding:22px;border:1px dashed var(--line2);border-radius:16px;line-height:1.55;color:var(--mute)}
+.es-empty b{display:block;margin-bottom:6px;color:var(--ink)}
+.es-mw{margin:16px 0 0;text-align:center}
+.es-src{margin:26px 0 12px;padding-top:6px;border-top:1px solid var(--line)}
+.es-src summary{display:flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:600;cursor:pointer}
+.es-srcl{padding-left:0}
+.es-srcl li{display:flex;align-items:center;gap:8px;list-style:none;font-size:14px;color:var(--mute)}
+.es-sd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--grn)}
+.es-sd.bad{background:var(--red)}
+.es-feed{display:inline-block;max-width:100%;padding:2px 6px;border-radius:6px;background:var(--glass);font-size:12.5px;overflow-wrap:anywhere}
+#espab{position:relative}
+.es-nb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/1 var(--sans);font-style:normal}
+.es-nl{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.es-n{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.es-n.new{border-color:var(--blue)}
+.es-nh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px}
+.es-nw{padding:1px 8px;border-radius:999px;background:var(--blue);color:var(--onblue);font-size:12px;font-weight:700}
+.es-nd{margin-left:auto;color:var(--faint)}
+.dlg .es-nt{margin:6px 0 0;font-weight:600}
+.dlg .es-nx{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.es-na{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px}
+.dlg .es-none{color:var(--mute)}
+.es-fl{display:grid;gap:2px;margin:8px 0;padding:0;list-style:none}
+.es-oa{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.es-oa button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600}
+.es-oa button:hover{border-color:var(--line2)}
+.es-oa .pri{border-color:var(--pri1);background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);box-shadow:inset 0 1px 0 var(--prihi)}
+.dlg .es-dmsg{font-size:14px;color:var(--blue)}
+.dlg .es-dmsg:empty{display:none}
+.dlg .es-feed{font-size:12.5px}
+@media (max-width:560px){.es-sr{flex-wrap:wrap}.es-bellb{width:100%}}
+.es-bar .chs,.es-dd .chs{display:flex}   /* ο κανόνας «.chs{display:contents}» του κινητού είναι για τη λωρίδα των επαγγελμάτων· εδώ τα φίλτρα πρέπει να τυλίγονται κανονικά */
 </style>
 
 <style>
@@ -823,6 +920,8 @@ body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";p
 <footer><button type="button" class="pri" id="updgo">Έλεγχος τώρα</button><button type="button" class="pri" id="updin" hidden>Εγκατάσταση τώρα</button></footer>
 </div></dialog>
 
+<dialog id="espad" class="dlg" aria-labelledby="espat"><div class="in3"></div></dialog>
+
 <style>
 /* ---- login */
 html.lock body>*:not(#auth){visibility:hidden}
@@ -1130,9 +1229,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     { key: 'ola', hash: 'ola', label: 'Όλα τα ΦΕΚ\u00a0Α΄', short: 'Όλα τα ΦΕΚ', desc: 'Αναζήτηση στους τίτλους όλων των ΦΕΚ\u00a0Α΄ από το 2000', group: 'all',
       g: '<path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9 11.5h7M9 14.5h7M9 17.5h4.5"/>' },
     { key: 'dikaiomata', hash: 'dikaiomata-ergazomenou', label: 'Δικαιώματα εργαζομένου', short: 'Δικαιώματα', desc: 'Βάλε μισθό, πρόσληψη, άδειες και δώρα και δες τι δικαιούσαι', group: 'tool', tool: true,
-      g: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 7.5h7"/><circle cx="9" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="15" cy="12" r=".7"/><circle cx="9" cy="16" r=".7"/><circle cx="12" cy="16" r=".7"/><circle cx="15" cy="16" r=".7"/>' }
+      g: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 7.5h7"/><circle cx="9" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="15" cy="12" r=".7"/><circle cx="9" cy="16" r=".7"/><circle cx="12" cy="16" r=".7"/><circle cx="15" cy="16" r=".7"/>' },
+    { key: 'espa', hash: 'espa', label: 'ΕΣΠΑ και επιδοτήσεις', short: 'ΕΣΠΑ', desc: 'Προγράμματα, επιδοτήσεις και επιδόματα, με ειδοποιήσεις', group: 'funds', tool: true,
+      g: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.9a4.2 4.2 0 1 0 0 6.2M7.8 10.9h5.6M7.8 13.1h5.6"/>' }
   ];
   const PROF = Object.fromEntries(PROFS.map(p => [p.key, p]));
+  const ETOOL = 'espa';   // δεύτερο εργαλείο: λίστα προγραμμάτων και επιδομάτων με ειδοποιήσεις (δεν είναι νομοθεσία, δεν έχει δικό της ευρετήριο)
   const RTOOL = 'dikaiomata';   // κάρτα-υπολογιστής: δεν είναι νομοθεσία αλλά εργαλείο, δεν έχει δικό της ευρετήριο (ανοίγει πάνω από τα «Εργασιακά»)
   const EX = {
     logistika: ['ΦΠΑ νέες οικοδομές', 'τεκμήρια διαβίωσης', 'ηλεκτρονικά τιμολόγια', 'φόρος γονικής παροχής', 'ν. 4308/2014 άρθρο 16'],
@@ -1317,7 +1419,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
 
   function cardCount(k) {
-    if (PROF[k].tool) return RT.cardNote();
+    if (PROF[k].tool) return k === ETOOL ? EP.cardNote() : RT.cardNote();
     if (k === 'ola') return pl(DOCS.filter(d => d.k !== 'CODE').length, 'τίτλος', 'τίτλοι');
     let laws = 0;
     for (const d of DOCS) if (d.p[k] && d.k !== 'CODE') laws++;
@@ -1334,18 +1436,19 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // the administrator may hide professions and topics; a group with nothing left loses its heading too
     const vis = PROFS.filter(p => ADM.shown(p.key));
     const prof = vis.filter(p => !p.group), topic = vis.filter(p => p.group === 'topic'), branch = vis.filter(p => p.group === 'branch');
-    const service = vis.filter(p => p.group === 'service'), tool = vis.filter(p => p.group === 'tool');
-    $('profs').innerHTML = (tool.length ? `<div><p class="pgl" id="g-tool">Για τον εργαζόμενο</p>${tool.map(card).join('').replace('class="pr"', 'class="pr pr-all pr-tool"')}</div>` : '') +
+    const service = vis.filter(p => p.group === 'service'), tool = vis.filter(p => p.group === 'tool'), funds = vis.filter(p => p.group === 'funds');
+    const wide = (list, label, id) => (list.length ? `<div><p class="pgl" id="${id}">${label}</p>${list.map(card).join('').replace('class="pr"', 'class="pr pr-all pr-tool"')}</div>` : '');
+    $('profs').innerHTML = wide(tool, 'Για τον εργαζόμενο', 'g-tool') + wide(funds, 'Προγράμματα και επιδοτήσεις', 'g-funds') +
       (prof.length ? grp(prof, 'Ανά επάγγελμα', 'g-prof') : '') + (topic.length ? grp(topic, 'Ανά θέμα', 'g-topic') : '') +
       (branch.length ? grp(branch, 'Ανά κλάδο δικαίου', 'g-branch') : '') +
       (service.length ? grp(service, 'Ανά υπηρεσία', 'g-service') : '') +
       vis.filter(p => p.group === 'all').map(card).join('').replace('class="pr"', 'class="pr pr-all"');
   }
   function markProfs() {
-    const cur = S.tool ? RTOOL : S.prof;   // με τον υπολογιστή ανοιχτό, ο πραγματικός κλάδος από κάτω είναι τα «Εργασιακά»
+    const cur = S.tool || S.prof;   // με τον υπολογιστή ανοιχτό, ο πραγματικός κλάδος από κάτω είναι τα «Εργασιακά»
     for (const b of $('profs').querySelectorAll('.pr')) b.setAttribute('aria-pressed', String(b.dataset.p === cur));
     if (DOCS && MAN) for (const p of PROFS) { const n = $('n-' + p.key); if (n) n.textContent = cardCount(p.key); }
-    else { const n = $('n-' + RTOOL); if (n) n.textContent = cardCount(RTOOL); }
+    else for (const k of [RTOOL, ETOOL]) { const n = $('n-' + k); if (n) n.textContent = cardCount(k); }
     const P = PROF[cur];
     if (P) {
       $('scope').textContent = P.short || P.label;
@@ -1360,19 +1463,20 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 
   // Ο υπολογιστής «Δικαιώματα εργαζομένου» είναι τρόπος προβολής πάνω από τα «Εργασιακά»: κρύβει την αναζήτηση και τα αποτελέσματα και δείχνει τη φόρμα.
   // Το S.prof μένει 'ergatika', ώστε ο αναγνώστης νόμων, οι σύνδεσμοι και το AI να δουλεύουν όπως πάντα.
-  function setTool(on) {
-    S.tool = on;
-    document.body.classList.toggle('is-tool', on);
-    $('tool').hidden = !on;
+  function setTool(on) {   // on: false, ή το κλειδί του εργαλείου που ανοίγει
+    S.tool = on || false;
+    document.body.classList.toggle('is-tool', !!on);
+    $('tool').hidden = on !== RTOOL;
+    $('espav').hidden = on !== ETOOL;
     const up = $('up');   // το κουμπί «Νέα αναζήτηση» γίνεται «Επάνω» και φαίνεται μόνο αφού κατέβεις
     up.setAttribute('aria-label', on ? 'Επάνω' : 'Νέα αναζήτηση');
     up.querySelector('span').textContent = on ? 'Επάνω' : 'Νέα αναζήτηση';
     if (on) up.hidden = window.scrollY < 500;
   }
-  function showTool(opts) {
+  function showTool(key, opts) {
     opts = opts || {};
-    if (S.tool !== true && S.example && !opts.initial) { S.example = false; S.q = ''; $('q').value = ''; }
-    S.prof = 'ergatika';
+    if (!S.tool && S.example && !opts.initial) { S.example = false; S.q = ''; $('q').value = ''; }
+    if (key === RTOOL) S.prof = 'ergatika';   // ο υπολογιστής είναι προβολή πάνω από τα «Εργασιακά»· το ΕΣΠΑ αφήνει τον κλάδο όπως ήταν
     S.cat = '';
     S.ev = '';
     S.catOpen = false;
@@ -1384,20 +1488,20 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('list').innerHTML = '';
     $('pgmore').hidden = true;
     $('peek').hidden = true;
-    setTool(true);
+    setTool(key);
     markProfs();
     renderEx();
-    const h = '#' + PROF[RTOOL].hash;
+    const h = '#' + PROF[key].hash;
     if (location.hash !== h) { skipHash = true; location.hash = h; }
-    RT.show();
-    if (!opts.initial) $('tool').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+    if (key === RTOOL) RT.show(); else EP.show(opts);
+    if (!opts.initial) $(key === RTOOL ? 'tool' : 'espav').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
     return Promise.resolve(true);
   }
 
   function selectProf(p, opts) {
     opts = opts || {};
     if (!PROF[p] || !ADM.shown(p)) p = firstProf();
-    if (PROF[p].tool) return showTool(opts);
+    if (PROF[p].tool) return showTool(p, opts);
     if (S.tool) setTool(false);
     if (S.prof !== p && S.example && !opts.initial) { S.example = false; S.q = ''; $('q').value = ''; }
     S.prof = p;
@@ -4325,7 +4429,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('updb').hidden = !updAllowed();
     buildPicker();
     markProfs();
-    if (!ADM.shown(S.tool ? RTOOL : S.prof) && DOCS) selectProf(firstProf());
+    $('espab').hidden = !ADM.shown(ETOOL);
+    if (!ADM.shown(S.tool || S.prof) && DOCS) selectProf(firstProf());
   }
   const firstProf = () => (PROFS.find(p => !p.tool && ADM.shown(p.key)) || PROFS[0]).key;
 
@@ -4565,9 +4670,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   // ---------- events
   $('profs').addEventListener('click', e => {
     const b = e.target.closest('button[data-p]');
-    if (!b || b.dataset.p === (S.tool ? RTOOL : S.prof)) return;
+    if (!b || b.dataset.p === (S.tool || S.prof)) return;
     if (!DOCS) {
-      if (PROF[b.dataset.p].tool) { showTool(); return; }
+      if (PROF[b.dataset.p].tool) { showTool(b.dataset.p); return; }
       if (S.tool) setTool(false);
       S.prof = b.dataset.p;
       markProfs();
@@ -4735,20 +4840,22 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   window.addEventListener('hashchange', () => {
     if (skipHash) { skipHash = false; return; }
     const p = PROFS.find(x => '#' + x.hash === location.hash);
-    if (p && DOCS && ADM.shown(p.key) && (p.tool ? !S.tool : (S.tool || p.key !== S.prof))) selectProf(p.key);
+    if (p && DOCS && ADM.shown(p.key) && (p.tool ? S.tool !== p.key : (S.tool || p.key !== S.prof))) selectProf(p.key);
   });
 
   /*__RIGHTS__*/
+  /*__ESPA__*/
 
   // ---------- boot
   (async () => {
     const fromHash = PROFS.find(x => '#' + x.hash === location.hash);
     const saved = store.get();
-    const wantTool = !!(fromHash && fromHash.tool && ADM.shown(RTOOL));
-    S.prof = wantTool ? 'ergatika' : fromHash && !fromHash.tool ? fromHash.key : (PROF[saved] && !PROF[saved].tool ? saved : 'logistika');
-    if (!wantTool && !ADM.shown(S.prof)) S.prof = firstProf();
+    const wantTool = fromHash && fromHash.tool && ADM.shown(fromHash.key) ? fromHash.key : '';
+    S.prof = wantTool === RTOOL ? 'ergatika' : fromHash && !fromHash.tool ? fromHash.key : (PROF[saved] && !PROF[saved].tool ? saved : 'logistika');
+    if (wantTool !== RTOOL && !ADM.shown(S.prof)) S.prof = firstProf();
     buildPicker();
-    if (wantTool) { showTool({ initial: true }); }   // η φόρμα φαίνεται αμέσως, πριν φορτώσει ο κατάλογος
+    EP.start();   // τα δεδομένα του ΕΣΠΑ και το κουδούνι ετοιμάζονται από την αρχή
+    if (wantTool) { showTool(wantTool, { initial: true }); }   // η φόρμα φαίνεται αμέσως, πριν φορτώσει ο κατάλογος
     markProfs();
     renderEx();
     progress(true, 'Φορτώνω τον κατάλογο των ΦΕΚ…', 0, 0);
@@ -4783,7 +4890,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // page); the administrator may have switched either off
     $('semon').checked = S.sem;
     applyAdmin();
-    const p = S.tool ? RTOOL : S.prof;
+    const p = S.tool || S.prof;
     if ($('q').value.trim()) S.q = $('q').value;
     else if (!fromHash && !saved && EX[p]) { S.example = true; S.q = EX[p][0]; $('q').value = S.q; }
     selectProf(p, { initial: true });

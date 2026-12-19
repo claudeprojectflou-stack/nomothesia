@@ -9,6 +9,8 @@ Usage: python3 -I make_pwa.py <site_dir> <out_dir>
   use in a cache named after their content, so they are downloaded again only when they change; the document
   analysis (doc/: its reader, pdf.js and the OCR) is cached the same way
 - adds manifest.webmanifest, the icons, sw.js (offline cache, versioned per build) and .nojekyll
+- sw.js ends with pwa/espa-sw.js, which shows the deadline reminders of the «ΕΣΠΑ» screen where the browser allows it and
+  opens the list when a notification is pressed; it uses the same espa.js as the page, copied next to sw.js
 - adds to index.html the install / update / "save everything for offline use" bar
 Only the phone build gets this: the Windows app and the Claude page use the plain site."""
 import hashlib
@@ -107,12 +109,21 @@ for u, _ in ai_assets:
     ai_digest.update(u.encode() + b"\0" + open(os.path.join(out, u), "rb").read())
 ai_cache = "nomothesia-ai-" + ai_digest.hexdigest()[:12]
 
+# «ΕΣΠΑ»: the service worker imports the very logic the page runs (espa.js, also inlined in index.html), and ends with the
+# notification part. If either is missing the build stops: an installed copy must never get a broken worker.
+espa_js = os.path.join(HERE, "espa.js")
+espa_sw = open(os.path.join(HERE, "pwa", "espa-sw.js"), encoding="utf-8").read()
+assert os.path.isfile(espa_js) and "importScripts" in espa_sw and "notificationclick" in espa_sw, "ESPA service worker parts are missing"
+shutil.copyfile(espa_js, os.path.join(out, "espa.js"))
+
 idx_path = os.path.join(out, "index.html")
 html = open(idx_path, encoding="utf-8").read()
 digest = hashlib.sha256()
 digest.update(html.encode("utf-8"))
 digest.update(open(man_path, "rb").read())
 digest.update(open(__file__, "rb").read())
+digest.update(open(espa_js, "rb").read())
+digest.update(espa_sw.encode("utf-8"))
 version = digest.hexdigest()[:12]
 
 SW = """/* Νομοθεσία ανά επάγγελμα: service worker, γραμμένο από το pipeline/make_pwa.py σε κάθε έκδοση. */
@@ -169,7 +180,7 @@ self.addEventListener("fetch", e => {
        "boot": json.dumps([catalog, links]), "files": json.dumps([u for u, _ in all_data + sem_vectors]),
        "ai_cache": json.dumps(ai_cache), "ai": json.dumps([u for u, _ in ai_assets])}
 with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
-    f.write(SW)
+    f.write(SW + "\n" + espa_sw)   # appended after the formatting: the notification part contains % and braces of its own
 
 # ---------------------------------------------------------------- index.html: head tags, offline line, bar
 HEAD = """<link rel="manifest" href="manifest.webmanifest">
