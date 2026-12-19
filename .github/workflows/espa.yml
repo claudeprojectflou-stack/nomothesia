@@ -1,9 +1,5 @@
 name: "ΕΣΠΑ και επιδόματα - ανανέωση στοιχείων"
 
-# Διαβάζει τις επίσημες πηγές (espa.gr, ΟΠΣΚΕ, ΔΥΠΑ, ΟΠΕΚΑ κ.ά.), βρίσκει τι άλλαξε και ανεβάζει τα στοιχεία στο κλαδί
-# «espa-data» (ένα μόνο commit, χωρίς ιστορικό). Η εφαρμογή τα διαβάζει από εκεί και ενημερώνεται χωρίς νέα έκδοση.
-# Με push στο espa/ κάνει δοκιμή των πηγών και αποθηκεύει δείγματα στο κλαδί «espa-debug», για να γράφονται οι αναγνώστες
-# πάνω σε πραγματικές σελίδες.
 on:
   push:
     branches: [main]
@@ -13,9 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "update = κανονική ανανέωση, discover = δοκιμή των πηγών"
-        type: choice
-        options: [update, discover]
+        description: "update = ανανέωση και δημοσίευση, discover = δοκιμή των πηγών"
         default: update
 
 permissions:
@@ -26,27 +20,69 @@ concurrency:
   group: espa-update
   cancel-in-progress: false
 
-env:
-  MODE: ${{ github.event_name == 'push' && 'discover' || inputs.mode || 'update' }}
-
 jobs:
   espa:
-    name: "Στοιχεία ΕΣΠΑ"
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: "Δοκιμή των πηγών"
-        if: env.MODE == 'discover'
+      - name: Τι θα τρέξει
+        id: plan
+        run: |
+          mode="${{ inputs.mode }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            mode=test
+            if git diff --name-only HEAD^ HEAD | grep -q '^espa/discover.py$'; then mode=discover; fi
+          fi
+          if [ -z "$mode" ]; then mode=update; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Λειτουργία: $mode"
+
+      - name: Δοκιμή των πηγών
+        if: steps.plan.outputs.mode == 'discover'
         run: python3 -I espa/discover.py "$RUNNER_TEMP/out"
 
-      - name: "Αποθήκευση των δειγμάτων (κλαδί espa-debug)"
-        if: env.MODE == 'discover'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 ingest/gh_commit.py --orphan --root "$RUNNER_TEMP/out" espa-debug "Δείγματα πηγών ($(date +%F))"
+      - name: Δοκιμές του κώδικα
+        if: steps.plan.outputs.mode != 'discover'
+        run: python3 -I espa/run_tests.py
+
+      - name: Προηγούμενα στοιχεία
+        if: steps.plan.outputs.mode != 'discover'
+        run: |
+          mkdir -p "$RUNNER_TEMP/prev"
+          if git fetch --depth 1 origin espa-data; then
+            git show FETCH_HEAD:programs.json > "$RUNNER_TEMP/prev/programs.json" || rm -f "$RUNNER_TEMP/prev/programs.json"
+            git show FETCH_HEAD:changes.json > "$RUNNER_TEMP/prev/changes.json" || rm -f "$RUNNER_TEMP/prev/changes.json"
+          else
+            echo "δεν υπάρχουν προηγούμενα στοιχεία (πρώτο τρέξιμο)"
+          fi
+          ls -la "$RUNNER_TEMP/prev"
+
+      - name: Ανανέωση στοιχείων
+        if: steps.plan.outputs.mode != 'discover'
+        run: python3 -I espa/update.py --out "$RUNNER_TEMP/out" --prev "$RUNNER_TEMP/prev"
+
+      - name: Δημοσίευση (branch espa-data)
+        if: steps.plan.outputs.mode == 'update'
+        run: |
+          python3 ingest/gh_commit.py --orphan --root "$RUNNER_TEMP/out" espa-data "ΕΣΠΑ - ενημέρωση $(date -u +%F)"
+
+      - name: Ειδοποίηση του διαχειριστή (issue)
+        if: steps.plan.outputs.mode == 'update'
+        continue-on-error: true
+        run: python3 -I espa/notify_issue.py "$RUNNER_TEMP/out"
+
+      - name: Αποθήκευση για έλεγχο (branch espa-debug)
+        if: always() && steps.plan.outputs.mode != 'update'
+        run: |
+          python3 ingest/gh_commit.py --orphan --root "$RUNNER_TEMP/out" espa-debug "Έλεγχος $(date -u +%F)"
