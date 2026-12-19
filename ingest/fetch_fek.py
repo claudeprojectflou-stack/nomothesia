@@ -20,7 +20,14 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/{y}/{y}01{n:05d}.pdf"
+# Από πού κατεβαίνουν τα PDF των ΦΕΚ: το λινκ είναι στο μητρώο πηγών (pipeline/sources.json), όπου αλλάζει χωρίς να πειραχτεί ο κώδικας.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+try:
+    import srcreg
+    BASE = srcreg.fek_pdf_template()
+except Exception as _e:  # noqa: BLE001  (η ενημέρωση δεν πρέπει να σταματά επειδή χάλασε το μητρώο)
+    print("::warning title=Μητρώο πηγών::%s — προεπιλεγμένο λινκ ΦΕΚ" % _e, file=sys.stderr)
+    BASE = "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/{y}/{y}01{n:05d}.pdf"
 UA = "nomothesia-updater/1.0 (+https://github.com/claudeprojectflou-stack/nomothesia)"
 MISSES_TO_STOP = 12          # consecutive missing numbers before we decide the newest issue was reached
 MIN_CHARS = 400              # less text than this means a scanned or empty PDF: skip it
