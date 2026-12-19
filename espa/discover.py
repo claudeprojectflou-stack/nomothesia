@@ -27,61 +27,22 @@ PAUSE = 1.2                # δευτερόλεπτα ανάμεσα σε αιτ
 
 # (id, λινκ). Όποιο δεν απαντάει καταγράφεται και δεν σταματά τίποτα.
 CANDIDATES = [
-    # ΕΣΠΑ 2021-2027 και κρατικές ενισχύσεις
-    ("espa-calls", "https://www.espa.gr/el/Pages/Proclamations.aspx"),
-    ("espa-rss", "https://www.espa.gr/el/Pages/RSS.aspx"),
-    ("espa-sea", "https://espa.gr/el/Pages/procsimsea.aspx"),
-    ("espa-home", "https://www.espa.gr/el/Pages/default.aspx"),
-    ("espa-sitemap", "https://www.espa.gr/sitemap.xml"),
-    ("opske-calls-el", "https://opske.gr/el/search-calls"),
-    ("opske-calls-el-p1", "https://opske.gr/el/search-calls?page=1"),
-    ("opske-calls-en", "https://opske.gr/en/search-calls"),
-    ("opske-ann", "https://opske.gr/el/anakoinoseis"),
-    ("opske-calendar", "https://opske.gr/el/calendar"),
-    ("opske-home-el", "https://opske.gr/el"),
-    ("opske-sitemap", "https://opske.gr/sitemap.xml"),
-    ("opske-feed", "https://opske.gr/rss.xml"),
-    ("ependyseis", "https://ependyseis.mindev.gov.gr/"),
-    ("ependyseis-sitemap", "https://ependyseis.mindev.gov.gr/sitemap.xml"),
-    ("mindev-feed", "https://www.mindev.gov.gr/feed/"),
-    ("mindev-wp", "https://www.mindev.gov.gr/wp-json/wp/v2/posts?per_page=10"),
-    ("mindev-home", "https://www.mindev.gov.gr/"),
-    ("antag-home", "https://www.antagonistikotita.gr/"),
-    ("antag-feed", "https://www.antagonistikotita.gr/feed/"),
-    ("antag-wp", "https://www.antagonistikotita.gr/wp-json/wp/v2/posts?per_page=10"),
-    ("antag2127-home", "https://21-27.antagonistikotita.gr/"),
-    ("antag2127-feed", "https://21-27.antagonistikotita.gr/feed/"),
-    ("antag2127-wp", "https://21-27.antagonistikotita.gr/wp-json/wp/v2/posts?per_page=10"),
-    ("greece20-feed", "https://greece20.gov.gr/feed/"),
-    ("digitalsme", "https://digitalsme.gov.gr/"),
-    # ΔΥΠΑ και εργασία
-    ("dypa-home", "https://www.dypa.gov.gr/"),
-    ("dypa-policies", "https://www.dypa.gov.gr/more-energhitikes-politikes-apaskholisi"),
-    ("dypa-en-policies", "https://dypa.gov.gr/index.php/en/active-employment-policies"),
-    ("dypa-rss", "https://www.dypa.gov.gr/rss.xml"),
-    ("dypa-feed", "https://www.dypa.gov.gr/feed"),
-    ("dypa-sitemap", "https://www.dypa.gov.gr/sitemap.xml"),
-    ("voucher", "https://voucher.gov.gr/"),
-    ("labour-feed", "https://labour.gov.gr/feed/"),
-    ("labour-wp", "https://labour.gov.gr/wp-json/wp/v2/posts?per_page=10"),
-    ("labour-home", "https://labour.gov.gr/"),
-    # επιδόματα και παροχές
-    ("opeka-home", "https://opeka.gr/"),
-    ("opeka-feed", "https://opeka.gr/feed/"),
-    ("opeka-wp", "https://opeka.gr/wp-json/wp/v2/posts?per_page=10"),
-    ("opeka-a21", "https://opeka.gr/oikogeneia/epidoma-paidiou-a21/"),
-    ("efka-home", "https://www.efka.gov.gr/el"),
-    ("efka-rss", "https://www.efka.gov.gr/rss.xml"),
-    ("aade-home", "https://www.aade.gr/"),
-    ("aade-rss", "https://www.aade.gr/rss.xml"),
-    ("minscfa-feed", "https://minscfa.gov.gr/feed/"),
-    ("gov-home", "https://www.gov.gr/"),
-    ("gov-dypa-voucher", "https://www.gov.gr/ipiresies/epikheirematike-drasterioteta/apaskholese-prosopikou/summetokhe-epikheireseon-ergodoton-se-programmata-katartises-anergon"),
-    ("epidomastegasis", "https://www.epidomastegasis.gr/"),
-    ("epidomapaidiou-idika", "https://www.idika.gr/epidomapaidiou"),
-    # αγροτικά
-    ("agro-feed", "https://agrotikianaptixi.gr/feed/"),
-    ("agro-home", "https://agrotikianaptixi.gr/"),
+    # δεύτερος γύρος: ό,τι δεν απάντησε ή δεν είχε δοκιμαστεί (ΔΥΠΑ, mitos, ΑΑΔΕ, Αναπτυξιακός, ΟΠΕΚΑ, ΕΦΚΑ)
+    ("dypa1-home", "https://www1.dypa.gov.gr/"),
+    ("dypa-apex", "https://dypa.gov.gr/"),
+    ("dypa-apex-rss", "https://dypa.gov.gr/rss.xml"),
+    ("mitos-home", "https://mitos.gov.gr/"),
+    ("mitos-neoi", "https://mitos.gov.gr/index.php/ΔΔ:Ενίσχυση_της_επιχειρηματικότητας_για_ανέργους_ηλικίας_18-29_ετών"),
+    ("mitos-taktiki", "https://mitos.gov.gr/index.php/ΔΔ:Τακτική_Επιδότηση_Ανεργίας"),
+    ("aade-mythermansi", "https://www.aade.gr/mythermansi"),
+    ("espa-apex-proc", "https://espa.gr/el/pages/Proclamations.aspx"),
+    ("espa-apex-item", "https://espa.gr/el/pages/ProclamationsFS.aspx?item=6704"),
+    ("ependyseis-prok", "https://ependyseis.mindev.gov.gr/el/idiotikes/prokirikseis"),
+    ("ependyseis-anak", "https://ependyseis.mindev.gov.gr/el/stratigikes/anakoinoseis"),
+    ("antag-programmatismos", "https://21-27.antagonistikotita.gr/programmatismos-epikeimenon-proskliseon/"),
+    ("opeka-gov-feed", "https://opeka.gov.gr/feed/"),
+    ("efka-deltia", "https://www.e-efka.gov.gr/el/deltia-typoy"),
+    ("agro-paa", "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/agrotiki-anaptyxi/"),
 ]
 
 # σελίδες λεπτομερειών που ανοίγουμε από κάθε λίστα, για να δούμε και τη δομή τους: (id λίστας) -> [(regex στο href, regex στο κείμενο, πόσες)]
@@ -98,6 +59,10 @@ FOLLOW = {
     "antag2127-home": [(r"/20\d\d/\d\d/", None, 2)],
     "opeka-home": [(r"/20\d\d/\d\d/|/news|/nea|/epidom", None, 3)],
     "efka-home": [(None, r"επίδομα|Επίδομα|πρόγραμμα|Πρόγραμμα", 3)],
+    "ependyseis-prok": [(r"prokirikseis/", None, 3)],
+    "dypa1-home": [(None, r"Πρόγραμμα|πρόγραμμα|Προκήρυξη|προκήρυξη", 3)],
+    "dypa-apex": [(None, r"Πρόγραμμα|πρόγραμμα|Προκήρυξη|προκήρυξη", 3)],
+    "mitos-home": [(r"index.php/", r"Ενίσχυση|Επίδομα|Επιδότηση|Βοήθημα", 3)],
 }
 FOLLOW_TOTAL_MAX = 40       # πόσες σελίδες λεπτομερειών το πολύ σε όλο το τρέξιμο
 RSS_FOLLOW = 2              # πόσους συνδέσμους «RSS» ακολουθούμε ανά σελίδα
@@ -250,7 +215,14 @@ def follow_links(cid, base, text):
     return picks
 
 
+def norm_url(url):
+    p = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((p.scheme, p.netloc.encode("idna").decode("ascii"), urllib.parse.quote(p.path, safe="/:@!$&'()*+,;=-._~%"),
+                                    urllib.parse.quote(p.query, safe="=&%+:/?-._~"), ""))
+
+
 def fetch(cid, url):
+    url = norm_url(url)
     rec = {"id": cid, "url": url, "when": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     ok, why = robots_ok(url)
     rec["robots"] = why if ok else "ΑΠΑΓΟΡΕΥΕΤΑΙ (" + why + ")"
