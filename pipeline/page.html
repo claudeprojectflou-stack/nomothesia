@@ -1334,10 +1334,11 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // the administrator may hide professions and topics; a group with nothing left loses its heading too
     const vis = PROFS.filter(p => ADM.shown(p.key));
     const prof = vis.filter(p => !p.group), topic = vis.filter(p => p.group === 'topic'), branch = vis.filter(p => p.group === 'branch');
-    const tool = vis.filter(p => p.group === 'tool');
+    const service = vis.filter(p => p.group === 'service'), tool = vis.filter(p => p.group === 'tool');
     $('profs').innerHTML = (tool.length ? `<div><p class="pgl" id="g-tool">Για τον εργαζόμενο</p>${tool.map(card).join('').replace('class="pr"', 'class="pr pr-all pr-tool"')}</div>` : '') +
       (prof.length ? grp(prof, 'Ανά επάγγελμα', 'g-prof') : '') + (topic.length ? grp(topic, 'Ανά θέμα', 'g-topic') : '') +
       (branch.length ? grp(branch, 'Ανά κλάδο δικαίου', 'g-branch') : '') +
+      (service.length ? grp(service, 'Ανά υπηρεσία', 'g-service') : '') +
       vis.filter(p => p.group === 'all').map(card).join('').replace('class="pr"', 'class="pr pr-all"');
   }
   function markProfs() {
@@ -3120,9 +3121,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       for (const e of doc.ev) EV.set(e, (EV.get(e) || 0) + c.s);
     }
     if (evs) for (const [e, k] of evs) EV.set(e, (EV.get(e) || 0) + k * 5);
-    const tot = [...P.values()].reduce((s, v) => s + v, 0) || 1;
+    // the «Ανά υπηρεσία» topics are overlapping views of laws that other topics already hold: they compete for a place
+    // but do not dilute the shares of the other topics, so a document keeps the professions it had before they existed
+    const base = [...P].reduce((s, [p, v]) => s + (PROF[p].group === 'service' ? 0 : v), 0);
+    const tot = base || [...P.values()].reduce((s, v) => s + v, 0) || 1;
     const profs = [...P].sort((a, b) => b[1] - a[1]).filter(([, v], i) => i === 0 || v / tot >= 0.12).slice(0, 3)
-      .map(([p, v]) => ({ p, share: v / tot, cats: [...C].filter(([k]) => k.startsWith(p + '|')).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.slice(p.length + 1)) }));
+      .map(([p, v]) => ({ p, share: Math.min(1, v / tot), cats: [...C].filter(([k]) => k.startsWith(p + '|')).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.slice(p.length + 1)) }));
     const evMax = Math.max(0, ...EV.values());
     const evl = [...EV].filter(([, v]) => v >= evMax * 0.4).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([e]) => e).filter(e => EVL[e]);
     return { profs, evs: evl };
