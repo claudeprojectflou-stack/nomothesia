@@ -302,6 +302,9 @@ CAT_RULES = {
 
 CAT_RULES = {k: [fold(p) for p in v] for k, v in CAT_RULES.items()}
 
+# λέξεις που, όταν υπάρχουν στον τίτλο, δείχνουν με σιγουριά την κατηγορία (τα LEADER/ΤΑΠΤΟΚ είναι προγράμματα της υπαίθρου)
+CAT_TITLE_BOOST = {"agrotes": [fold(p) for p in (r"leader", r"ταπτοκ")]}
+
 
 def classify(title, text="", default=("epix",)):
     """Μέχρι τρεις κατηγορίες, με βάση λέξεις-κλειδιά στον τίτλο (μετράει διπλά) και στο κείμενο."""
@@ -311,6 +314,10 @@ def classify(title, text="", default=("epix",)):
         n = sum(len(re.findall(p, t)) for p in pats)
         if n:
             scores[k] = n
+    ft = fold(title or "")
+    for k, pats in CAT_TITLE_BOOST.items():
+        if any(re.search(p, ft) for p in pats):
+            scores[k] = scores.get(k, 0) + 4
     if not scores:
         return list(default)
     for d in default or ():
@@ -439,7 +446,7 @@ def norm_item(raw):
 
 
 def status_of(it, now):
-    """open / soon / closed / ongoing / seasonal / unknown, στην ώρα της Ελλάδας (now: naive datetime)."""
+    """open / soon / rolling / closed / ongoing / seasonal / unknown / news, στην ώρα της Ελλάδας (now: naive datetime)."""
     if it.get("kind") == "news":
         return "news"
     o, c = it.get("opens"), it.get("closes")
@@ -447,15 +454,19 @@ def status_of(it, now):
         return "soon"
     if c and now > _dt(c, end=True):
         return "closed"
-    if o or c:
+    if c:
         return "open"
+    if o:
+        return "rolling"          # άνοιξε και η πηγή δεν δίνει λήξη: ίσως ισχύει ακόμη, χρειάζεται έλεγχος στην πρόσκληση
     h = it.get("hint")
+    if h == "open":
+        return "rolling"          # η πηγή τη λέει ενεργή αλλά χωρίς ημερομηνίες
     if h in HINTS:
         return h
     return "ongoing" if it.get("kind") in ("program", "benefit") else "unknown"
 
 
-_ORDER = {"open": 0, "soon": 1, "seasonal": 2, "ongoing": 3, "unknown": 4, "closed": 5, "news": 6}
+_ORDER = {"open": 0, "soon": 1, "rolling": 2, "seasonal": 3, "ongoing": 4, "unknown": 5, "closed": 6, "news": 7}
 
 
 def sort_key(it, now):
@@ -466,9 +477,11 @@ def sort_key(it, now):
         return (0, c, it["title"])
     if st == "soon":
         return (1, o, it["title"])
+    if st == "rolling":
+        return (2, "", it["title"])
     if st == "news":
-        return (6, "".join(reversed(it.get("date", "0000"))), it["title"])
-    return (_ORDER.get(st, 4), c, it["title"])
+        return (7, "".join(reversed(it.get("date", "0000"))), it["title"])
+    return (_ORDER.get(st, 5), c, it["title"])
 
 
 # ---------------------------------------------------------------- σύγκριση και γεγονότα

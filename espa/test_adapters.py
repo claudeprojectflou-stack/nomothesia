@@ -48,13 +48,23 @@ class OpskeCalendar(unittest.TestCase):
         items = adapters.opske_items(SRC["opske"], testutil.make_fetch(), NOW, [])
         it = core.norm_item(next(i for i in items if i["title"].startswith("Ανοικτό πρόγραμμα επιδότησης")))
         self.assertNotIn("closes", it)
-        self.assertEqual(core.status_of(it, NOW), "open")
+        self.assertEqual(core.status_of(it, NOW), "rolling")
 
     def test_inconsistent_source_dates_do_not_show_as_closed(self):
         items = adapters.opske_items(SRC["opske"], testutil.make_fetch(), NOW, [])
         kalo = core.norm_item(next(i for i in items if "Ενίσχυση/επιχορήγηση κοινωνικών επιχειρήσεων" in i["title"]))
         self.assertEqual(core.status_of(kalo, NOW), "unknown")
         self.assertIn("δεν συμφωνούν", kalo["note"])
+
+    def test_old_contradictory_calls_are_dropped_but_recent_ones_kept(self):
+        import test_update
+        old = test_update.new_event(eid=777, title="Παλιά πρόσκληση με λάθος ημερομηνίες", start="2025-10-13T13:00:00", end="2025-02-06T15:00:00")
+        recent = test_update.new_event(eid=778, title="Πρόσφατη πρόσκληση με λάθος έτος λήξης", start="2026-10-16T14:00:00", end="2026-05-14T18:00:00")
+        page = test_update.calendar_with([old, recent])
+        items = adapters.opske_items(SRC["opske"], testutil.make_fetch({"https://opske.gr/el/calendar": page}), NOW, [])
+        titles = [i["title"] for i in items]
+        self.assertNotIn("Παλιά πρόσκληση με λάθος ημερομηνίες", titles)
+        self.assertIn("Πρόσφατη πρόσκληση με λάθος έτος λήξης", titles)
 
     def test_detail_failure_keeps_the_calendar_data(self):
         notes = []

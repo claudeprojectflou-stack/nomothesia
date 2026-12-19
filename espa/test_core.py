@@ -105,6 +105,11 @@ class Classify(unittest.TestCase):
         self.assertIn("anergoi", core.classify("Πρόγραμμα για ανέργους", "", ["epix"]))
         self.assertIn("agrotes", core.classify("Σχέδια Βελτίωσης για νέους αγρότες", "", ["epix"]))
 
+    def test_leader_calls_belong_to_farmers_first(self):
+        t = "Στήριξη για Τοπική Ανάπτυξη Μέσω του LEADER ΤΑΠΤΟΚ στο Τοπικό Πρόγραμμα Ν. Ημαθίας για Πράξεις Ιδιωτικού Χαρακτήρα"
+        self.assertEqual(core.classify(t, "", ["epix"])[0], "agrotes")
+        self.assertEqual(core.classify("Ενίσχυση επενδυτικών σχεδίων νέων ΜΜΕ", "", ["epix"])[0], "epix")
+
     def test_at_most_three(self):
         self.assertLessEqual(len(core.classify("Επιδότηση ανέργων αγροτών επιχειρήσεων δήμων νέων επιδόματα στέγασης", "", ["epix"])), 3)
 
@@ -159,7 +164,8 @@ class Items(unittest.TestCase):
         self.assertEqual(core.status_of(item(opens="2026-12-22T13:00", closes="2027-02-04T15:00"), NOW), "soon")
         self.assertEqual(core.status_of(item(opens="2026-12-11T08:00", closes="2026-12-21T15:00"), NOW), "open")
         self.assertEqual(core.status_of(item(opens="2026-11-01", closes="2026-12-18"), NOW), "closed")
-        self.assertEqual(core.status_of(item(opens="2026-11-24T13:00"), NOW), "open")
+        self.assertEqual(core.status_of(item(opens="2026-11-24T13:00"), NOW), "rolling")     # άνοιξε, η πηγή δεν δίνει λήξη
+        self.assertEqual(core.status_of(item(hint="open"), NOW), "rolling")               # ενεργή χωρίς ημερομηνίες
         self.assertEqual(core.status_of(item(kind="program", hint="seasonal"), NOW), "seasonal")
         self.assertEqual(core.status_of(item(kind="benefit"), NOW), "ongoing")
         self.assertEqual(core.status_of(item(kind="call"), NOW), "unknown")
@@ -177,6 +183,14 @@ class Items(unittest.TestCase):
         d = item(id="d-1", opens="2027-01-05")
         ordered = sorted([c, d, a, b], key=lambda x: core.sort_key(x, NOW))
         self.assertEqual([x["id"] for x in ordered], ["b-1", "a-1", "d-1", "c-1"])
+
+    def test_rolling_comes_after_dated_calls_and_before_programmes(self):
+        r = item(id="r-1", opens="2025-01-10")
+        p = item(id="p-1", kind="program", hint="ongoing")
+        o = item(id="o-1", opens="2026-12-01", closes="2027-06-30")
+        s = item(id="s-1", opens="2027-02-01")
+        ordered = sorted([p, r, s, o], key=lambda x: core.sort_key(x, NOW))
+        self.assertEqual([x["id"] for x in ordered], ["o-1", "s-1", "r-1", "p-1"])
 
 
 class Merge(unittest.TestCase):

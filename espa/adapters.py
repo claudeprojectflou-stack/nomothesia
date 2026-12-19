@@ -112,6 +112,7 @@ def opske_items(src, fetch, now, notes):
     events = parse_calendar(page)
     today = now.date().isoformat()
     cutoff = (now.date() - datetime.timedelta(days=45)).isoformat()
+    cutoff_odd = (now.date() - datetime.timedelta(days=120)).isoformat()
     items, details = [], 0
     for e in events:
         try:
@@ -125,6 +126,8 @@ def opske_items(src, fetch, now, notes):
         inconsistent = bool(end and end < start)       # λήξη πριν από την έναρξη: δεν ξέρουμε ποιο είναι το λάθος
         if end and not inconsistent and end[:10] < cutoff:
             continue                                  # έληξε από καιρό
+        if inconsistent and max(start, end)[:10] < cutoff_odd:
+            continue                                  # αντιφατικές ημερομηνίες και στις δύο παλιές: σχεδόν σίγουρα έληξε
         title = core.clean(e.get("title"), 220)
         url = core.safe_url("https://opske.gr" + str(e.get("url") or ""))
         if not title or not url:
