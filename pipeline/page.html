@@ -610,7 +610,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 <div class="meta" id="rdm"></div>
 <div class="rnav"><button class="ib" id="rdp" type="button" aria-label="Προηγούμενο άρθρο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><label for="rds" class="sr">Άρθρο</label><select id="rds"></select><button class="ib" id="rdn" type="button" aria-label="Επόμενο άρθρο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
 </header>
-<div id="rdscroll"><h3 id="rdh"></h3><div id="rdb"></div></div>
+<div id="rdscroll"><p class="about" id="rdabout" hidden></p><h3 id="rdh"></h3><div id="rdb"></div></div>
 <footer><button id="rdspk" type="button" class="spkb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Άκουσε</span></button><button id="rdc" type="button">Αντιγραφή<span class="xs"> άρθρου</span></button><button id="rdnet" class="nb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.2M7.8 13.1l8.4 4.2M18.5 8v8"/></svg><span>Δίκτυο<span class="xs"> νόμου</span></span></button><a id="rdpdf" href="#" target="_blank" rel="noopener">PDF<span class="xs"> του ΦΕΚ</span> ↗</a><span id="rdnote"></span></footer>
 </div></dialog>
 
@@ -628,40 +628,61 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 #ndscroll{flex:1;overflow:auto;padding:18px 22px 30px}
 .ndg{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
 #ndsvg{display:block;width:100%;height:auto;touch-action:manipulation}
-#ndsvg .hd .h1{font:600 13px var(--sans);fill:var(--ink)}
-#ndsvg .hd .h2{font:500 11.5px var(--sans);fill:var(--mute)}
-#ndsvg .lk path{fill:none;stroke:var(--mute);stroke-opacity:.55;transition:opacity .15s}
-#ndsvg .lk path.o{stroke:var(--blue)}
-#ndsvg .lk path.i{stroke:var(--grn)}
-#ndsvg .lk path.b{stroke:var(--pur)}
-#ndsvg .lk path.s{stroke:var(--blue);stroke-opacity:.3;stroke-width:1.1}
-#ndsvg .lk path.am{stroke:var(--amb);stroke-opacity:.9;stroke-dasharray:5 4;stroke-width:1.6}
-#ndsvg[data-mode=set] .lk path.am{stroke-width:1.1;stroke-opacity:.55}
-#ndsvg.dim .lk path{opacity:.1}
-#ndsvg.dim .lk path.on{opacity:1;stroke-opacity:.95}
-#ndsvg .ao,#ndsvg .as{fill:var(--blue)}
-#ndsvg .ai{fill:var(--grn)}
-#ndsvg .ab{fill:var(--pur)}
-#ndsvg .aa{fill:var(--amb)}
-#ndsvg .bl{stroke:var(--line);stroke-width:1.5}
+#ndsvg .ah{stroke:none}
+#ndsvg .ah.am{fill:var(--amb)}
+#ndsvg .ah.ci,#ndsvg .ah.nu{fill:var(--mute)}
+#ndsvg .fb{fill:var(--glass);stroke:var(--line2);stroke-width:1.2;stroke-dasharray:6 4}
+#ndsvg .fr.am .fb{fill:var(--amb);fill-opacity:.07;stroke:var(--amb);stroke-opacity:.8}
+#ndsvg .ft{font:600 12.5px var(--sans);fill:var(--ink)}
+#ndsvg .fr.am .ft{fill:var(--amb)}
+#ndsvg .tk path,#ndsvg .rail{fill:none;stroke-width:2;stroke-linecap:round}
+#ndsvg .tk.am path{stroke:var(--amb)}
+#ndsvg .tk.ci path,#ndsvg .rail{stroke:var(--mute)}
+#ndsvg .chip rect,#ndsvg .pill rect{fill:var(--bg2);stroke-width:1.2}
+#ndsvg .chip.am rect,#ndsvg .pill.am rect{stroke:var(--amb)}
+#ndsvg .chip.ci rect,#ndsvg .pill.ci rect{stroke:var(--mute)}
+#ndsvg .chip text,#ndsvg .pill text{font:600 11px var(--sans)}
+#ndsvg .chip.am text,#ndsvg .pill.am text{fill:var(--amb)}
+#ndsvg .chip.ci text,#ndsvg .pill.ci text{fill:var(--mute)}
 #ndsvg .n{cursor:pointer;outline:none}
-#ndsvg .n circle,#ndsvg .n rect{stroke:var(--soft);stroke-width:2;transition:stroke .15s}
-#ndsvg .n:hover circle,#ndsvg .n:focus-visible circle,#ndsvg .n:hover rect,#ndsvg .n:focus-visible rect{stroke:var(--ink);stroke-width:2.5}
-#ndsvg .n text{font:500 12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--soft);stroke-width:4px;stroke-linejoin:round}
-#ndsvg .n .lb{font-weight:600;fill:var(--title)}
-#ndsvg .n .lt{fill:var(--mute)}
-#ndsvg .n.f text{font-size:13.5px}
-#ndsvg .n:hover .lb,#ndsvg .n:focus-visible .lb{text-decoration:underline}
-#ndsvg .o circle,#ndsvg .o rect{fill:var(--blue)}
-#ndsvg .i circle,#ndsvg .i rect{fill:var(--grn)}
-#ndsvg .b circle,#ndsvg .b rect{fill:var(--pur)}
-#ndsvg .f circle,#ndsvg .f rect{fill:var(--red)}
-#ndsvg .s circle,#ndsvg .s rect{fill:var(--blue)}
-#ndsvg .s.hub circle,#ndsvg .s.hub rect{fill:var(--red)}
+#ndsvg .n .nb{fill:var(--bg2);stroke:var(--line2);stroke-width:1.2;transition:stroke .15s}
+#ndsvg .n.am .nb{stroke:var(--amb);stroke-opacity:.75}
+#ndsvg .n.f .nb{stroke:var(--red);stroke-width:2.4}
+#ndsvg .n:hover .nb,#ndsvg .n:focus-visible .nb{stroke:var(--ink);stroke-width:2.4;stroke-opacity:1}
+#ndsvg .n:focus-visible .nb{stroke-dasharray:5 3}
+#ndsvg .nh{font:600 12.5px var(--sans);fill:var(--title)}
+#ndsvg .nh.big{font:700 14.5px var(--sans)}
+#ndsvg .ns{font:400 12px var(--sans);fill:var(--ink)}
+#ndsvg .ny{font:600 10.5px var(--sans);fill:var(--mute)}
+#ndsvg .n.am .ny.vb{fill:var(--amb)}
+#ndsvg .tag{font:italic 400 10.5px var(--sans);fill:var(--mute)}
+#ndsvg .more{cursor:pointer;outline:none}
+#ndsvg .more rect{fill:var(--bg);stroke:var(--line2);stroke-width:1.2}
+#ndsvg .more text{font:600 12px var(--sans);fill:var(--blue)}
+#ndsvg .more:hover rect,#ndsvg .more:focus-visible rect{stroke:var(--ink);stroke-width:2}
+#ndsvg.dim [data-g]:not(.on){opacity:.28}
+#ndsvg [data-g]{transition:opacity .15s}
 .ndleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .ndleg span{display:inline-flex;align-items:center;gap:7px}
 .ndleg i{flex:none;width:11px;height:11px;border-radius:50%}
 .ndleg i.dash{width:22px;height:0;border-radius:0;border-top:2px dashed var(--amb)}
+.ndleg i.sw-f{background:var(--bg2);border:2.4px solid var(--red);border-radius:4px}
+.ndleg i.sw-am{width:22px;height:0;border-radius:0;border-top:2px solid var(--amb)}
+.ndleg i.sw-ci{width:22px;height:0;border-radius:0;border-top:2px solid var(--mute)}
+.ndtools{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}
+.ndtools button{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13px;font-weight:600;color:var(--blue)}
+.ndtools button:hover{border-color:var(--line2)}
+.ndsum{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.ndsum h3{margin:0 0 6px;font:600 14px/1.3 var(--sans);color:var(--title)}
+.ndsum ul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}
+.ndsum li{margin:2px 0}
+.ndnotes{margin:10px 2px 0;font-size:13px;color:var(--mute)}
+.ndnotes summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.ndnotes ul{margin:6px 0 0;padding-left:20px;line-height:1.5}
+.about{max-width:70ch;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass);font-size:14.5px;line-height:1.55;color:var(--ink)}
+.about b{display:block;margin-bottom:2px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.abt{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.abt b{font-weight:600;color:var(--ink)}
 #ndtip{position:absolute;z-index:2;max-width:min(340px,80%);padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.3)}
 #ndtip b{display:block;margin-bottom:2px}
 #ndtip small{display:block;margin-top:5px;opacity:.75}
@@ -698,8 +719,10 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 <div class="nda" id="nda"></div>
 </header>
 <div id="ndscroll">
-<div class="ndg" id="ndg"><svg id="ndsvg" role="group" aria-labelledby="ndsvgt"><title id="ndsvgt">Γράφημα</title></svg><div class="ndleg" id="ndleg"></div><div id="ndtip" hidden></div></div>
+<div class="ndg" id="ndg"><svg id="ndsvg" role="group" aria-labelledby="ndsvgt"><title id="ndsvgt">Γράφημα</title></svg><div class="ndleg" id="ndleg"></div><div class="ndtools" id="ndtools"><button type="button" id="ndpng">Αποθήκευση εικόνας (PNG)</button><button type="button" id="ndmmd" title="Κείμενο Mermaid του διαγράμματος, για να το επικολλήσεις σε άλλο εργαλείο">Αντιγραφή Mermaid</button></div><div id="ndtip" hidden></div></div>
 <p class="ndhint" id="ndhint"></p>
+<section class="ndsum" id="ndsum" hidden aria-labelledby="ndsumh"><h3 id="ndsumh">Σε μια ματιά</h3><ul id="ndfacts"></ul></section>
+<details class="ndnotes" id="ndnotes" hidden><summary>Σημειώσεις ακρίβειας</summary><ul id="ndnl"></ul></details>
 <div class="ndtabs" id="ndtabs" role="tablist" aria-label="Σχέσεις"></div>
 <ul id="ndlist" role="tabpanel"></ul>
 <button class="more ndmore" id="ndmore" type="button" hidden>Περισσότεροι</button>
@@ -1290,12 +1313,38 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const nf = n => Number(n).toLocaleString('el-GR');
   const pl = (n, one, many) => `${nf(n)}\u00a0${n === 1 ? one : many}`;
-  const tidyT = s => String(s || '').replace(/\s*[.…]{4,}\s*/g, ' … ').replace(/(?:\s*…){2,}/g, ' …').trim();
+  const tidyT = s => String(s || '').replace(/\s*[.…]{4,}\s*/g, ' … ').replace(/(?:\s*…){2,}/g, ' …').replace(/~/g, '΄').replace(/([α-ωά-ώ])\?([Α-ΩΆ-Ώ])/g, '$1-$2').trim();
   const mb = b => (b / 1048576).toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fmtDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ''; };
   const fmtYM = s => { const m = /^(\d{4})-(\d{2})/.exec(s || ''); return m ? `${m[2]}/${m[1]}` : ''; };
 
-  let MAN = null, DOCS = null, TITLES = null, LINKS = null, skipHash = false, runId = 0, timer = 0;
+  let MAN = null, DOCS = null, TITLES = null, LINKS = null, SUM = null, skipHash = false, runId = 0, timer = 0;
+  // «Σε τι αναφέρεται»: the short label and the longer text of every document, written by the build from the title and the
+  // articles of the law itself (automatic, not a legal opinion). A page that cannot load them shows the titles, as before.
+  let sumP = null;
+  function ensureSum() {
+    if (SUM) return Promise.resolve(true);
+    if (sumP) return sumP;
+    return (sumP = (async () => {
+      try {
+        if (!MAN || !MAN.sum || !DOCS) return false;
+        const r = await getJSON(MAN.sum[0]);
+        if (!r || !Array.isArray(r.s) || r.s.length !== DOCS.length || !Array.isArray(r.d) || r.d.length !== DOCS.length) return false;
+        SUM = { s: r.s.map(tidyT), d: r.d.map(tidyT) };
+        return true;
+      } catch (e) { return false; } finally { if (!SUM) sumP = null; }
+    })());
+  }
+  const sumS = d => (SUM && SUM.s[d]) || '';
+  const sumD = d => (SUM && SUM.d[d]) || '';
+  // the sentence that says what a document is about, or '' when it would only repeat the title
+  function aboutOf(d) {
+    const t = sumD(d) || sumS(d);
+    if (!t) return '';
+    const nt = L.norm(t).replace(/[…\s]+$/, ''), nd = L.norm(DOCS[d].t);
+    if (nd.startsWith(nt) || nt.startsWith(nd) || nd.includes(nt)) return '';
+    return t;
+  }
   const IX = {};
   const S = { prof: '', cat: '', ev: '', catOpen: false, evOpen: false, q: '', sort: 'rel', shown: 20, res: null, view: [], example: false, tool: false };
   const BYN = new Map(), BYPD = new Map();
@@ -1702,7 +1751,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const a0 = E && it.arts && it.arts.length ? it.arts[0] : -1;
     const sid = 'card:' + it.d, on = TTS.src() === sid;
     const spk = `<button class="spk" type="button" data-spk="${it.d}" data-a="${a0}" aria-pressed="${on}" aria-label="${on ? 'Σταμάτημα ανάγνωσης' : (a0 >= 0 ? 'Άκουσε το άρθρο' : 'Άκουσε τον τίτλο')}" title="${a0 >= 0 ? 'Άκουσε το άρθρο' : 'Άκουσε τον τίτλο'}">${SPK_ICON}</button>`;
-    return `<article class="card"><div class="cth"><h3>${title}</h3>${spk}</div><div class="meta">${meta.join('')}</div>${cats ? `<div class="cats">${esc(cats)}</div>` : ''}${evs}${hits}${alt}${links.length ? `<div class="links">${links.join(' · ')}</div>` : ''}${net}</article>`;
+    const ab = aboutOf(it.d), about = ab ? `<p class="abt" title="Αυτόματη περίληψη του νόμου"><b>Σε τι αναφέρεται:</b> ${esc(ab)}</p>` : '';
+    return `<article class="card"><div class="cth"><h3>${title}</h3>${spk}</div>${about}<div class="meta">${meta.join('')}</div>${cats ? `<div class="cats">${esc(cats)}</div>` : ''}${evs}${hits}${alt}${links.length ? `<div class="links">${links.join(' · ')}</div>` : ''}${net}</article>`;
   }
 
   function render() {
@@ -1763,12 +1813,19 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     if (doc.k !== 'CODE') m.push(`<span>ΦΕΚ ${esc(doc.f)}</span>`, `<span>${esc(fmtDate(doc.d))}</span>`);
     if (doc.am) m.push(`<span>Τροποποιήσεις μετά τη δημοσίευση: ${nf(doc.am)}</span>`);
     $('rdm').innerHTML = m.join('');
+    showAbout(d);
     $('rds').innerHTML = list.map((x, k) => `<option value="${k}">${esc(E.ix.label[x])}${E.ix.head[x] ? ' — ' + esc(E.ix.head[x].slice(0, 80)) : ''}</option>`).join('');
     $('rdpdf').hidden = !doc.u;
     if (doc.u) $('rdpdf').href = MAN.pdf_base + doc.u;
     $('rdnote').textContent = doc.k === 'CODE' ? `Ενοποιημένο κείμενο${doc.src ? ` από ${doc.src}` : ''}${doc.upd ? `, ενημέρωση ${fmtYM(doc.upd)}` : ''}.` : 'Κείμενο όπως δημοσιεύθηκε· μπορεί να έχει αλλάξει από τότε.';
     showArt();
     if (!RD.open) { if (RD.showModal) RD.showModal(); else RD.setAttribute('open', ''); }
+  }
+  // «Σε τι αναφέρεται» above the article; the reader is already open when the summaries arrive, so it asks again then
+  function showAbout(d) {
+    const el = $('rdabout'), t = sumD(d) || sumS(d);
+    el.hidden = !t;
+    el.innerHTML = t ? `<b>Σε τι αναφέρεται <span title="Γράφτηκε αυτόματα από τον τίτλο και τα άρθρα του νόμου· δεν είναι νομική γνωμοδότηση. Το επίσημο κείμενο είναι αυτό που ακολουθεί.">(αυτόματη περίληψη)</span></b>${esc(t)}` : '';
   }
   function showArt() {
     const E = IX[S.prof], a = cur.list[cur.i];
@@ -1820,16 +1877,15 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     }
   }
 
-  // ---------- law network
+  /*__NETVIEW__*/
+  // ---------- law network. The logic, the layout and the SVG come from netview.js (NETVIEW, tested on its own); this part
+  // reads the data, draws the dialog and handles clicks.
   const ND = $('nd');
-  const NS = { cur: null, hist: [], tab: '', shown: 60 };
+  const NS = { cur: null, hist: [], tab: '', shown: 60, exp: {}, model: null, layout: null };
   let BOIL = new Set();
-  function netLabel(d) {
-    const doc = DOCS[d];
-    if (doc.k === 'CODE') return doc.t.replace(/ — ενοποιημένο κείμενο$/, '').replace(/\s*\((?:ν|π\.δ)\.[^)]*\)/, '');
-    if ((doc.k === 'N' || doc.k === 'PD') && doc.no) return `${KIND[doc.k]} ${doc.no}/${doc.year}`;
-    return `${{ PYS: 'ΠΥΣ', AP: 'Απόφαση', KAN: 'Κανονισμός', DS: 'Διόρθωση', PNP: 'ΠΝΠ' }[doc.k] || 'ΦΕΚ'} · ${doc.f}`;
-  }
+  const NV = NETVIEW;
+  const netLabel = d => NV.ref(DOCS[d]);
+  const nctx = () => ({ docs: DOCS, links: LINKS, boil: BOIL, sum: SUM });
   async function ensureLinks() {
     if (LINKS) return LINKS;
     const raw = await getJSON(MAN.links[0]);
@@ -1851,225 +1907,62 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     return (LINKS = { out, am, inc, amby });
   }
   const hideBoil = () => $('ndboil').checked;
-  const nodeR = d => (DOCS[d].k === 'CODE' ? 6.5 : 4.5) + Math.min(DOCS[d].k === 'CODE' ? 3 : 7, Math.sqrt(DOCS[d].nin) * 0.7);
-
-  function egoRel(f) {
-    const hide = hideBoil(), ok = j => j !== f && !(hide && BOIL.has(j)), any = j => j !== f;
-    const rel = new Map();
-    const get = j => { let r = rel.get(j); if (!r) rel.set(j, r = { o: 0, i: 0, am: false, amby: false }); return r; };
-    for (const [j, w] of LINKS.out[f]) if (ok(j)) get(j).o += w;
-    for (const [j, w] of LINKS.inc[f]) if (any(j)) get(j).i += w;
-    for (const j of LINKS.am[f]) if (ok(j)) get(j).am = true;
-    for (const j of LINKS.amby[f]) if (any(j)) get(j).amby = true;
-    return rel;
-  }
-  function egoGraph(f) {
-    const rel = egoRel(f), L = [], R = [];
-    for (const [j, r] of rel) {
-      const out = r.o || r.am, inn = r.i || r.amby;
-      const n = { d: j, rel: r, w: Math.max(r.o, r.i, 1), key: (r.am || r.amby ? 1e6 : 0) + r.o + r.i, cls: out && inn ? 'b' : out ? 'o' : 'i' };
-      (inn ? R : L).push(n);
-    }
-    const cap = a => {
-      const byW = (x, y) => y.w - x.w || DOCS[y.d].year - DOCS[x.d].year;
-      const am = a.filter(n => n.rel.am || n.rel.amby).sort(byW).slice(0, 7);
-      const pick = new Set(am);
-      for (const n of a.slice().sort(byW)) { if (pick.size >= 18) break; pick.add(n); }
-      return [...pick].sort((x, y) => DOCS[x.d].year - DOCS[y.d].year || x.d - y.d);
-    };
-    let nOut = 0, nIn = 0;
-    for (const r of rel.values()) { if (r.o || r.am) nOut++; if (r.i || r.amby) nIn++; }
-    return { f, nL: nOut, nR: nIn, L: cap(L), R: cap(R), nodes: [] };
-  }
-  function setGraph(list) {
-    const inSet = new Set(list), indeg = new Map();
-    const bump = b => indeg.set(b, (indeg.get(b) || 0) + 1);
-    for (const a of list) {
-      for (const [b] of LINKS.out[a]) if (b !== a && inSet.has(b) && !BOIL.has(b)) bump(b);
-      for (const b of LINKS.am[a]) if (b !== a && inSet.has(b)) bump(b);
-    }
-    const deg = d => indeg.get(d) || 0;
-    const ranked = list.filter(d => deg(d) > 0 || LINKS.out[d].some(([b]) => inSet.has(b) && b !== d && !BOIL.has(b)) || LINKS.am[d].some(b => inSet.has(b) && b !== d))
-      .sort((a, b) => deg(b) - deg(a) || DOCS[b].nin - DOCS[a].nin);
-    const chosen = ranked.slice(0, 36);
-    const nodes = chosen.map((d, k) => ({ d, cls: 's' + (k < 5 && deg(d) ? ' hub' : ''), r: 4.5 + Math.min(9, Math.sqrt(deg(d)) * 1.9), deg: deg(d) }));
-    const ids = new Set(chosen), links = [];
-    for (const a of chosen) {
-      const amS = new Set(LINKS.am[a]);
-      for (const [b] of LINKS.out[a]) if (b !== a && ids.has(b) && !BOIL.has(b) && !amS.has(b)) links.push({ s: a, t: b, cls: 's' });
-      for (const b of amS) if (b !== a && ids.has(b)) links.push({ s: a, t: b, cls: 'am' });
-    }
-    return { nodes, links, total: list.length, connected: ranked.length };
-  }
-
-  const f1 = v => Math.round(v * 10) / 10;
-  const mk = (id, cls) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="${cls}" d="M0 1L10 5 0 9z"/></marker>`;
-  const MARKERS = '<defs>' + mk('mo', 'ao') + mk('mi', 'ai') + mk('mb', 'ab') + mk('ma', 'aa') + mk('ms', 'as') + '</defs>';
   let MCTX = null;
-  function textW(s, font) {
+  function measure(text, kind) {
     if (!MCTX) MCTX = document.createElement('canvas').getContext('2d');
-    MCTX.font = font;
-    return MCTX.measureText(s).width;
+    MCTX.font = NV.FONTS[kind] || NV.FONTS.body;
+    return MCTX.measureText(text).width * 1.03;   // a little spare, in case the font that draws the text is not the one that was measured
   }
-  const FB = '600 12px Inter, system-ui, sans-serif', FR = '500 12px Inter, system-ui, sans-serif';
-  const FH1 = '600 13px Inter, system-ui, sans-serif', FH2 = '500 11.5px Inter, system-ui, sans-serif';
-  function fitText(s, px, font) {
-    if (textW(s, font) <= px) return s;
-    let lo = 0, hi = s.length;
-    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (textW(s.slice(0, m).trimEnd() + '…', font) <= px) lo = m; else hi = m - 1; }
-    return lo ? s.slice(0, lo).trimEnd() + '…' : '';
-  }
-  function nodeSVG(n) {
-    const doc = DOCS[n.d];
-    const shape = doc.k === 'CODE' ? `<rect x="${f1(-n.r)}" y="${f1(-n.r)}" width="${f1(2 * n.r)}" height="${f1(2 * n.r)}" rx="3"/>` : `<circle r="${f1(n.r)}"/>`;
-    return `<g class="n ${n.cls}" data-d="${n.d}" transform="translate(${f1(n.x)},${f1(n.y)})" tabindex="0" role="button" aria-label="${esc(netLabel(n.d) + ': ' + doc.t.slice(0, 140))}">${shape}${n.txt || ''}</g>`;
-  }
-  function drawEgo(G, desc) {
-    const svg = $('ndsvg'), W = Math.max(300, Math.round($('ndg').clientWidth)), narrow = W < 640;
-    const rh = 27, top = 58, rows = Math.max(G.L.length, G.R.length, 1), H = Math.max(190, top + rows * rh + 14);
-    const labW = Math.max(60, ...G.L.concat(G.R).map(n => textW(netLabel(n.d), FB)));
-    const xl = Math.round(narrow ? Math.min(W * 0.42, Math.max(W * 0.28, labW + 34)) : W * 0.37), xr = W - xl, cx = W / 2, cy = top + rows * rh / 2;
-    const yAt = (k, n) => top + (rows - n) * rh / 2 + k * rh + rh / 2;
-    const fN = { d: G.f, cls: 'f', r: 12, x: cx, y: cy };
-    const fl = netLabel(G.f);
-    fN.txt = textW(fl, FB) <= xr - xl - 16 ? `<text y="${fN.r + 18}" text-anchor="middle"><tspan class="lb">${esc(fl)}</tspan></text>` : '';
-    const label = (n, left) => {
-      const avail = (left ? xl : W - xr) - n.r - 18, lab = fitText(netLabel(n.d), avail, FB);
-      const room = avail - textW(lab, FB);
-      const rest = !narrow && DOCS[n.d].k !== 'CODE' && room > 60 ? fitText(' · ' + DOCS[n.d].t, room, FR) : '';
-      return `<text x="${left ? -(n.r + 8) : n.r + 8}" y="4" text-anchor="${left ? 'end' : 'start'}"><tspan class="lb">${esc(lab)}</tspan>${rest ? `<tspan class="lt">${esc(rest)}</tspan>` : ''}</text>`;
-    };
-    const nodes = [fN];
-    G.L.forEach((n, k) => { Object.assign(n, { x: xl, y: yAt(k, G.L.length), r: nodeR(n.d) }); n.txt = label(n, true); nodes.push(n); });
-    G.R.forEach((n, k) => { Object.assign(n, { x: xr, y: yAt(k, G.R.length), r: nodeR(n.d) }); n.txt = label(n, false); nodes.push(n); });
-    G.nodes = nodes;
-    G.W = W;
-    // column headers: centred over their column when there is room, otherwise pushed to the outer edges so the
-    // two never overlap on a phone
-    const head = (a, n, shown) => [`${a} · ${nf(n)}`, n > shown ? (narrow ? `οι ${shown} κυριότεροι` : `οι ${shown} κυριότεροι· όλοι στη λίστα κάτω`) : ''];
-    const hl = G.L.length ? head('Αναφέρει', G.nL, G.L.length) : null, hr = G.R.length ? head('Αναφέρεται από', G.nR, G.R.length) : null;
-    const hw = h => h ? Math.max(textW(h[0], FH1), h[1] ? textW(h[1], FH2) : 0) : 0, wl = hw(hl), wr = hw(hr);
-    const roomy = !hl || !hr || xr - xl >= (wl + wr) / 2 + 24;
-    const hdr = (h, w, left) => {
-      const x = roomy ? Math.min(Math.max(left ? xl : xr, 6 + w / 2), W - 6 - w / 2) : left ? Math.max(6 + w, xl - 8) : Math.min(xr + 8, W - 6 - w);
-      const anc = roomy ? 'middle' : left ? 'end' : 'start';
-      return `<text class="h1" x="${f1(x)}" y="20" text-anchor="${anc}">${esc(h[0])}</text>` + (h[1] ? `<text class="h2" x="${f1(x)}" y="37" text-anchor="${anc}">${esc(h[1])}</text>` : '');
-    };
-    let s = `<title id="ndsvgt">${esc(desc)}</title>${MARKERS}<g class="hd">` +
-      (hl ? hdr(hl, wl, true) : '') + (hr ? hdr(hr, wr, false) : '') + '</g><g class="lk">';
-    const edge = (a, b, n, dual) => {
-      const r = n.rel, am = a === fN ? r.am : r.amby, cls = am ? 'am' : n.cls;
-      const dir = b.x > a.x ? 1 : -1, x1 = a.x + dir * (a.r + (dual ? 4 : 1)), x2 = b.x - dir * (b.r + 4), mx = (x1 + x2) / 2;
-      const m = `url(#m${am ? 'a' : n.cls})`;
-      return `<path class="${cls}" data-s="${a.d}" data-t="${b.d}" d="M${f1(x1)} ${f1(a.y)}C${f1(mx)} ${f1(a.y)} ${f1(mx)} ${f1(b.y)} ${f1(x2)} ${f1(b.y)}" stroke-width="${f1(1.1 + Math.min(3, Math.log2(n.w) * 0.7))}" marker-end="${m}"${dual ? ` marker-start="${m}"` : ''}/>`;
-    };
-    for (const n of G.L) s += edge(fN, n, n, false);
-    for (const n of G.R) s += edge(n, fN, n, n.cls === 'b');
-    s += '</g><g class="nds">' + nodes.slice(1).map(nodeSVG).join('') + nodeSVG(fN) + '</g>';
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.setAttribute('width', W);
-    svg.setAttribute('height', H);
-    svg.dataset.mode = 'ego';
-    svg.innerHTML = s;
-  }
-  function drawSet(G, desc) {
-    const svg = $('ndsvg'), W = Math.max(300, Math.round($('ndg').clientWidth)), narrow = W < 640;
-    const nodes = G.nodes.slice(0, narrow ? 20 : 36);
-    nodes.sort((a, b) => DOCS[a.d].year - DOCS[b.d].year || (DOCS[a.d].d || '').localeCompare(DOCS[b.d].d || '') || a.d - b.d);
-    const n = nodes.length, pl = 24, pr = narrow ? 64 : 84, step = n > 1 ? (W - pl - pr) / (n - 1) : 0;
-    const maxArc = Math.min(narrow ? 150 : 240, Math.max(60, (W - pl - pr) / 2)), base = maxArc + 22, H = base + (narrow ? 92 : 112);
-    nodes.forEach((nd, k) => {
-      nd.x = n > 1 ? pl + k * step : W / 2;
-      nd.y = base;
-      nd.txt = `<text transform="translate(${f1(nd.r * 0.4)},${f1(nd.r + 9)}) rotate(50)" text-anchor="start"><tspan class="lb">${esc(fitText(netLabel(nd.d), narrow ? 84 : 126, FB))}</tspan></text>`;
-    });
-    const pos = new Map(nodes.map(nd => [nd.d, nd]));
-    let s = `<title id="ndsvgt">${esc(desc)}</title>${MARKERS}<g class="lk">`;
-    for (const l of G.links) {
-      const a = pos.get(l.s), b = pos.get(l.t);
-      if (!a || !b) continue;
-      const rx = Math.abs(b.x - a.x) / 2, ry = Math.max(8, (maxArc - 10) * Math.sqrt(rx / Math.max(1, (W - pl - pr) / 2)));
-      s += `<path class="${l.cls}" data-s="${a.d}" data-t="${b.d}" d="M${f1(a.x)} ${f1(base - a.r - 1)}A${f1(rx)} ${f1(ry)} 0 0 ${a.x < b.x ? 1 : 0} ${f1(b.x)} ${f1(base - b.r - 3)}" marker-end="url(#m${l.cls === 'am' ? 'a' : 's'})"/>`;
+
+  // the lists below the diagram: the same four groups, in full (the diagram shows only the first few of each)
+  const TAB_ORDER = ['out', 'inc', 'am', 'amby'];
+  function egoTabs(model) {
+    const T = {};
+    for (const k of TAB_ORDER) {
+      const g = NV.GROUPS.find(x => x.key === k), grp = model.groups.find(x => x.key === k);
+      T[k] = { label: g.title, items: grp ? grp.items.map(it => [it.d, g.sort === 'date' ? fmtDate(DOCS[it.d].d) : `${nf(it.w)} ${it.w === 1 ? 'αναφορά' : 'αναφορές'}`]) : [] };
     }
-    s += `</g><line class="bl" x1="${pl - 10}" x2="${f1(W - pr + 10)}" y1="${f1(base)}" y2="${f1(base)}"/><g class="nds">` + nodes.map(nodeSVG).join('') + '</g>';
-    G.nodes = nodes;
-    G.W = W;
-    svg.dataset.mode = 'set';
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.setAttribute('width', W);
-    svg.setAttribute('height', H);
-    svg.innerHTML = s;
-  }
-  function hilite(d) {
-    const svg = $('ndsvg');
-    svg.classList.toggle('dim', d !== null);
-    for (const p of svg.querySelectorAll('.lk path')) p.classList.toggle('on', d !== null && (+p.dataset.s === d || +p.dataset.t === d));
-  }
-
-  function relText(n) {
-    const cur = NS.cur;
-    if (cur.mode === 'set') return n.deg ? `${n.deg === 1 ? 'Τον αναφέρει' : 'Τον αναφέρουν'} ${pl(n.deg, 'νόμος', 'νόμοι')} της λίστας` : 'Αναφέρει άλλους νόμους της λίστας';
-    if (n.cls === 'f') return 'Το επιλεγμένο κείμενο';
-    const r = n.rel, fl = netLabel(cur.d), p = [];
-    if (r.o) p.push(`Το ${fl} τον αναφέρει ${nf(r.o)} ${r.o === 1 ? 'φορά' : 'φορές'}`);
-    if (r.i) p.push(`Αναφέρει ${nf(r.i)} ${r.i === 1 ? 'φορά' : 'φορές'} το ${fl}`);
-    if (r.am) p.push(`Τροποποιήθηκε από το ${fl}`);
-    if (r.amby) p.push(`Τροποποιεί το ${fl}`);
-    return p.join(' · ');
-  }
-  function showTip(g) {
-    const n = NS.graph && NS.graph.nodes.find(x => x.d === +g.dataset.d);
-    if (!n) return;
-    hilite(n.d);
-    const doc = DOCS[n.d], tip = $('ndtip');
-    tip.innerHTML = `<b>${esc(netLabel(n.d))}</b>${esc(doc.t.length > 170 ? doc.t.slice(0, 169) + '…' : doc.t)}<small>${esc(relText(n))}${n.cls === 'f' ? '' : ' · πάτα για το δίκτυό του'}</small>`;
-    tip.hidden = false;
-    const W = NS.graph.W, tw = tip.offsetWidth, th = tip.offsetHeight, gh = $('ndsvg').clientHeight;
-    let x = n.x - tw / 2, y = n.y + n.r + 10;
-    x = Math.max(8, Math.min(W - tw - 8, x));
-    if (y + th > gh - 4) y = n.y - n.r - th - 10;
-    tip.style.left = x + 'px';
-    tip.style.top = Math.max(4, y) + 'px';
-  }
-  const hideTip = () => { $('ndtip').hidden = true; if (NS.graph) hilite(null); };
-
-  function legendHTML(mode) {
-    const dot = c => `<i style="background:var(${c})"></i>`, sq = '<span><i style="background:var(--mute);border-radius:3px"></i>Κώδικας</span>', dash = '<span><i class="dash"></i>Τροποποίηση</span>';
-    if (mode === 'set') return `<span>${dot('--blue')}Νόμος της λίστας· όσο μεγαλύτερος, τόσο περισσότεροι τον αναφέρουν</span><span>${dot('--red')}Οι 5 πιο κεντρικοί</span><span>Αριστερά οι παλαιότεροι · το βέλος δείχνει τον νόμο που αναφέρεται</span>${dash}${sq}`;
-    return `<span>${dot('--red')}Επιλεγμένο</span><span>${dot('--blue')}Τους αναφέρει</span><span>${dot('--grn')}Το αναφέρουν</span><span>${dot('--pur')}Και τα δύο</span>${dash}${sq}<span>Πάχος γραμμής: πόσες φορές</span>`;
+    return T;
   }
   function rowHTML(j, extra) {
-    const doc = DOCS[j];
+    const doc = DOCS[j], about = sumD(j) || sumS(j) || doc.t;
     const acts = [];
     if (canRead(j)) acts.push(`<button type="button" data-read="${j}">Κείμενο</button>`);
     if (doc.u) acts.push(`<a href="${esc(MAN.pdf_base + doc.u)}" target="_blank" rel="noopener">PDF ↗</a>`);
-    return `<li class="nr2"><button class="nn" type="button" data-c="${j}"><b>${esc(netLabel(j))}</b>${extra ? `<em>${extra}</em>` : ''}<span>${esc(doc.t)}</span></button><div class="nx">${acts.join('')}</div></li>`;
-  }
-  function egoLists(f) {
-    const hide = hideBoil(), ok = j => j !== f && !(hide && BOIL.has(j));
-    const hidden = new Set();
-    const keep = j => { if (j !== f && hide && BOIL.has(j)) hidden.add(j); return ok(j); };
-    const union = (cites, ams, flt) => {
-      const m = new Map(cites);
-      for (const j of ams) if (!m.has(j)) m.set(j, 0);
-      return [...m].filter(([j]) => flt(j)).sort((a, b) => b[1] - a[1] || DOCS[b[0]].year - DOCS[a[0]].year)
-        .map(([j, w]) => [j, w ? `${nf(w)} ${w === 1 ? 'αναφορά' : 'αναφορές'}` : 'τροποποίηση']);
-    };
-    const any = j => j !== f;
-    return {
-      out: { label: 'Αναφέρει', items: union(LINKS.out[f], LINKS.am[f], keep) },
-      inc: { label: 'Αναφέρεται από', items: union(LINKS.inc[f], LINKS.amby[f], any) },
-      am: { label: 'Τροποποιεί', items: LINKS.am[f].filter(keep).map(j => [j, fmtDate(DOCS[j].d)]) },
-      amby: { label: 'Τροποποιήθηκε από', items: LINKS.amby[f].filter(any).map(j => [j, fmtDate(DOCS[j].d)]) },
-      hidden
-    };
+    return `<li class="nr2"><button class="nn" type="button" data-c="${j}"><b>${esc(netLabel(j))}</b>${extra ? `<em>${esc(extra)}</em>` : ''}<span title="${esc(doc.t)}">${esc(about)}</span></button><div class="nx">${acts.join('')}</div></li>`;
   }
 
+  function hilite(key) {
+    const svg = $('ndsvg');
+    svg.classList.toggle('dim', !!key);
+    for (const el of svg.querySelectorAll('[data-g]')) el.classList.toggle('on', !!key && el.getAttribute('data-g') === key);
+  }
+  function showTip(g) {
+    const d = +g.dataset.d, key = g.dataset.g || '', doc = DOCS[d], tip = $('ndtip'), cur = NS.cur;
+    let rel;
+    if (cur.mode === 'ego') rel = g.classList.contains('f') ? 'Ο νόμος που διάλεξες' : NV.relText(key, +g.dataset.w);
+    else if (g.classList.contains('hub')) rel = 'Κεντρικός νόμος της λίστας';
+    else { const vb = g.querySelector('.vb'), hub = +key.slice(1); rel = `${vb ? vb.textContent : 'αναφέρει'} το κείμενο ${netLabel(hub)}`; }
+    hilite(key || null);
+    const body = sumD(d) || sumS(d) || doc.t;
+    tip.innerHTML = `<b>${esc(netLabel(d))}</b>${esc(body.length > 260 ? body.slice(0, 259) + '…' : body)}${body !== doc.t ? `<small>Επίσημος τίτλος: ${esc(doc.t.length > 150 ? doc.t.slice(0, 149) + '…' : doc.t)}</small>` : ''}<small>${esc(rel)}${g.classList.contains('f') ? '' : ' · πάτα για το δίκτυό του'}</small>`;
+    tip.hidden = false;
+    const gr = $('ndg').getBoundingClientRect(), nr = g.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = nr.left - gr.left + nr.width / 2 - tw / 2, y = nr.bottom - gr.top + 8;
+    x = Math.max(8, Math.min(gr.width - tw - 8, x));
+    if (y + th > gr.height - 4) y = nr.top - gr.top - th - 8;
+    tip.style.left = x + 'px';
+    tip.style.top = Math.max(4, y) + 'px';
+  }
+  const hideTip = () => { $('ndtip').hidden = true; if (NS.model) hilite(null); };
+
   function drawNet() {
-    const cur = NS.cur;
+    const cur = NS.cur, ctx = nctx();
     hideTip();
     $('ndb').hidden = !NS.hist.length;
-    let lists, desc;
+    $('ndg').hidden = false;
+    const W = Math.max(300, Math.round($('ndg').clientWidth)), cap = W >= 860 ? NV.CAP : 3;
+    let model, lists, desc;
     if (cur.mode === 'ego') {
       const f = cur.d, doc = DOCS[f];
       $('ndk').textContent = 'Δίκτυο νόμων';
@@ -2080,7 +1973,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       if (doc.k !== 'CODE') m.push(`<span>ΦΕΚ ${esc(doc.f)}</span>`, `<span>${esc(fmtDate(doc.d))}</span>`);
       for (const e of doc.ev) m.push(`<span class="bd">${esc(EVL[e].short)}</span>`);
       $('ndm').innerHTML = m.join('');
-      lists = egoLists(f);
+      model = NV.egoModel(f, ctx, { hideBoil: hideBoil(), cap, expand: NS.exp });
+      lists = egoTabs(model);
       const acts = [];
       if (canRead(f)) {
         let a = -1, lab = 'Κείμενο';
@@ -2092,40 +1986,49 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
         acts.push(`<button type="button" data-read="${f}" data-a="${a}">${esc(lab)}</button>`);
       }
       if (doc.u) acts.push(`<a href="${esc(MAN.pdf_base + doc.u)}" target="_blank" rel="noopener">PDF του ΦΕΚ ↗</a>`);
-      const cnt = ['out', 'inc', 'am', 'amby'].filter(k => lists[k].items.length).map(k => `${lists[k].label.toLowerCase()} ${nf(lists[k].items.length)}`);
+      const cnt = TAB_ORDER.filter(k => lists[k].items.length).map(k => `${lists[k].label.toLowerCase()} ${nf(lists[k].items.length)}`);
       acts.push(`<span class="rhs${cnt.length ? ' cnt' : ''}">${cnt.length ? cnt.join(' · ') : 'Δεν βρέθηκαν συνδέσεις με άλλα ΦΕΚ της βάσης.'}</span>`);
       $('nda').innerHTML = acts.join('');
-      NS.graph = egoGraph(f);
-      const G = NS.graph;
-      G.empty = !G.L.length && !G.R.length;
-      desc = `Δίκτυο του ${netLabel(f)}: αναφέρει ${G.nL} ΦΕΚ και αναφέρεται από ${G.nR}.`;
-      $('ndhint').textContent = G.empty ? 'Δεν βρέθηκαν αναφορές από ή προς άλλα ΦΕΚ της βάσης (2000–2026).'
-        : 'Αριστερά όσα αναφέρει, δεξιά όσα το αναφέρουν, με τη σειρά της χρονιάς τους. Πάτα έναν κύκλο ή μια γραμμή της λίστας για να δεις το δικό του δίκτυο.';
+      const c = model.counts;
+      desc = `Δίκτυο του ${netLabel(f)}: τροποποιήθηκε από ${c.amby}, αναφέρεται από ${c.inc}, τροποποιεί ${c.am}, αναφέρει ${c.out}.`;
     } else {
       $('ndk').textContent = 'Δίκτυο λίστας';
       $('ndt').textContent = cur.title;
       $('ndt').title = '';
       $('ndt').classList.remove('c3');
       $('ndm').innerHTML = '';
-      NS.graph = setGraph(cur.list);
-      const G = NS.graph;
-      const shown = Math.min(G.nodes.length, $('ndg').clientWidth < 640 ? 20 : 36);
-      $('nda').innerHTML = `<span class="rhs">${G.connected ? `Στο γράφημα οι ${nf(shown)} πιο συνδεδεμένοι από τους ${nf(G.total)} νόμους της λίστας` : `Οι ${nf(G.total)} νόμοι της λίστας δεν αναφέρουν ο ένας τον άλλον.`}</span>`;
-      G.empty = G.nodes.length < 2;
-      desc = `Δίκτυο της λίστας: ${G.nodes.length} νόμοι με σειρά χρονιάς και τόξα για τις αναφορές μεταξύ τους.`;
-      $('ndhint').textContent = G.empty ? '' : 'Κάθε τόξο ενώνει δύο νόμους της λίστας που συνδέονται. Πάτα έναν κύκλο για να δεις το δικό του δίκτυο.';
-      lists = { top: { label: 'Πιο κεντρικοί στη λίστα', items: G.nodes.slice().sort((a, b) => b.deg - a.deg).map(n => [n.d, n.deg ? `αναφέρεται από ${nf(n.deg)} της λίστας` : '']) }, hidden: new Set() };
+      model = NV.setModel(cur.list, ctx, { cap: Math.min(cap, 4), maxHubs: W >= 860 ? 6 : 5, expand: NS.exp });
+      $('nda').innerHTML = `<span class="rhs">${model.hubs.length ? `Στο διάγραμμα οι ${nf(model.hubs.length)} πιο κεντρικοί νόμοι από τους ${nf(model.total)} της λίστας` : `Οι ${nf(model.total)} νόμοι της λίστας δεν αναφέρουν ο ένας τον άλλον.`}</span>`;
+      desc = `Δίκτυο της λίστας: ${model.hubs.length} κεντρικοί νόμοι και όσοι τους αναφέρουν ή τους τροποποιούν.`;
+      lists = { top: { label: 'Πιο κεντρικοί στη λίστα', items: model.top.map(([d, n]) => [d, `τον αναφέρουν ή τον τροποποιούν ${nf(n)} της λίστας`]) } };
     }
-    $('ndg').hidden = NS.graph.empty;
-    $('ndleg').innerHTML = legendHTML(cur.mode);
-    if (!NS.graph.empty) (cur.mode === 'ego' ? drawEgo : drawSet)(NS.graph, desc);
+    NS.model = model;
+    $('ndg').hidden = model.empty;
+    let narrow = false;
+    if (!model.empty) {
+      const L = NV.layout(model, ctx, W, measure), svg = $('ndsvg');
+      NS.layout = L;
+      narrow = L.narrow;
+      svg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
+      svg.setAttribute('width', L.W);
+      svg.setAttribute('height', L.H);
+      svg.dataset.mode = model.mode;
+      svg.classList.remove('dim');
+      svg.innerHTML = `<title id="ndsvgt">${esc(desc)}</title>` + NV.svg(L, ctx);
+    } else NS.layout = null;
+    $('ndsum').hidden = model.mode === 'ego' && model.empty;
+    $('ndfacts').innerHTML = NV.facts(model, ctx).map(x => `<li>${esc(x)}</li>`).join('');
+    $('ndnotes').hidden = model.empty;
+    $('ndnl').innerHTML = NV.notes(model, ctx).map(x => `<li>${esc(x)}</li>`).join('');
+    $('ndleg').innerHTML = model.empty ? '' : NV.legend(model.mode, narrow).map(x => `<span>${x.cls === 'none' ? '' : `<i class="sw-${x.cls}"></i>`}${esc(x.text)}</span>`).join('');
+    $('ndhint').textContent = NV.hint(model, narrow);
+    const hb = model.mode === 'ego' ? model.hidden : [];
+    $('ndnote').textContent = hb.length ? `Κρυμμένες: ${hb.slice(0, 4).map(netLabel).join(', ')}${hb.length > 4 ? '…' : ''}` : '';
     NS.lists = lists;
-    const keys = Object.keys(lists).filter(k => k !== 'hidden');
+    const keys = Object.keys(lists);
     if (!NS.tab || !lists[NS.tab]) NS.tab = keys.find(k => lists[k].items.length) || keys[0];
     $('ndtabs').innerHTML = keys.map(k => `<button class="ch" type="button" role="tab" data-tab="${k}" aria-selected="${k === NS.tab}" ${lists[k].items.length ? '' : 'disabled'}>${esc(lists[k].label)}<i>${nf(lists[k].items.length)}</i></button>`).join('');
     drawList();
-    const hb = [...lists.hidden];
-    $('ndnote').textContent = hb.length ? `Κρυμμένες: ${hb.slice(0, 4).map(netLabel).join(', ')}${hb.length > 4 ? '…' : ''}` : '';
   }
   function drawList() {
     const L2 = NS.lists[NS.tab];
@@ -2134,10 +2037,24 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('ndmore').hidden = items.length <= NS.shown;
     $('ndmore').textContent = `Περισσότεροι (${nf(items.length - NS.shown)})`;
   }
+  // «+N ακόμη» of a group: shows ten more and keeps the keyboard where it was
+  function moreGroup(key) {
+    const grp = NS.model && NS.model.groups.find(x => x.key === key);
+    if (!grp) return;
+    const before = grp.shown;
+    NS.exp[key] = grp.shown + NV.STEP;
+    drawNet();
+    const svg = $('ndsvg'), btn = svg.querySelector(`.more[data-more="${key}"]`);
+    const cards = [...svg.querySelectorAll(`.n[data-g="${key}"]`)];
+    const target = btn || cards[Math.min(before, cards.length - 1)];
+    if (target) target.focus({ preventScroll: true });
+  }
   async function showND() {
     if (!ND.open) { if (ND.showModal) ND.showModal(); else ND.setAttribute('open', ''); }
     if (LINKS) return true;
     $('ndg').hidden = true;
+    $('ndsum').hidden = true;
+    $('ndnotes').hidden = true;
     $('ndt').textContent = '';
     $('ndm').innerHTML = $('nda').innerHTML = $('ndtabs').innerHTML = $('ndlist').innerHTML = '';
     $('ndhint').textContent = 'Φορτώνω το δίκτυο των νόμων…';
@@ -2148,9 +2065,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     NS.cur = st;
     NS.tab = '';
     NS.shown = 60;
+    NS.exp = {};
     drawNet();
     $('ndscroll').scrollTop = 0;
   }
+  // the summaries arrive a moment later than the links: the open dialog is drawn again when they do
+  const sumThenRedraw = () => { if (!SUM) ensureSum().then(ok => { if (ok && ND.open && NS.cur && LINKS) drawNet(); }); };
   async function openNet(d, opt) {
     if (!ADM.on('net')) return;
     NS.hist = [];
@@ -2158,6 +2078,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     if (!(await showND())) return;
     navNet({ mode: 'ego', d, art: opt && opt.art || '' }, false);
     $('ndt').focus({ preventScroll: true });
+    sumThenRedraw();
   }
   async function openNetSet() {
     if (!ADM.on('net')) return;
@@ -2172,11 +2093,53 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     if (!(await showND())) return;
     navNet({ mode: 'set', list, title: parts.join(' · ') }, false);
     $('ndt').focus({ preventScroll: true });
+    sumThenRedraw();
   }
   function closeNet() { hideTip(); if (ND.close) ND.close(); else ND.removeAttribute('open'); }
   function readFromNet(d, a) {
     closeNet();
     openReader(d, a === undefined ? -1 : a);
+  }
+
+  // saves the diagram as a picture: the colours that the page gives it are written into the copy, because a picture made from
+  // an SVG cannot read the page's styles
+  async function exportNetPNG(btn) {
+    const svg = $('ndsvg'), L = NS.layout;
+    if (!L || !NS.cur) return;
+    if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+    const say = t => { btn.textContent = t; clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 2200); };
+    try {
+      const clone = svg.cloneNode(true), src = svg.querySelectorAll('*'), dst = clone.querySelectorAll('*');
+      const props = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor'];
+      src.forEach((el, i) => { const cs = getComputedStyle(el); dst[i].setAttribute('style', props.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); dst[i].removeAttribute('class'); });
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', L.W);
+      clone.setAttribute('height', L.H);
+      clone.removeAttribute('class');
+      clone.removeAttribute('style');
+      const bgc = getComputedStyle($('ndg')).backgroundColor;
+      const bg = !bgc || /rgba\(.*,\s*0\)$|transparent/.test(bgc) ? '#ffffff' : bgc;
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+      await img.decode();
+      const k = Math.min(2, 8000 / Math.max(L.W, L.H)), cv = document.createElement('canvas');
+      cv.width = Math.round(L.W * k);
+      cv.height = Math.round(L.H * k);
+      const c2 = cv.getContext('2d');
+      c2.fillStyle = bg;
+      c2.fillRect(0, 0, cv.width, cv.height);
+      c2.drawImage(img, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
+      const name = (NS.cur.mode === 'ego' ? netLabel(NS.cur.d) : 'λίστα').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'δίκτυο';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `δίκτυο-${name}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      say('Αποθηκεύτηκε');
+    } catch (e) { say('Δεν έγινε η αποθήκευση'); }
   }
 
   async function copyText(btn, txt, okLabel) {
@@ -4784,9 +4747,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   $('ndx').addEventListener('click', closeNet);
   ND.addEventListener('click', e => { if (e.target === ND) closeNet(); });
   ND.addEventListener('close', () => { hideTip(); NS.hist = []; });
-  $('ndb').addEventListener('click', () => { if (!NS.hist.length) return; NS.cur = NS.hist.pop(); NS.tab = ''; NS.shown = 60; drawNet(); });
+  $('ndb').addEventListener('click', () => { if (!NS.hist.length) return; NS.cur = NS.hist.pop(); NS.tab = ''; NS.shown = 60; NS.exp = {}; drawNet(); $('ndscroll').scrollTop = 0; });
   const nodeEl = e => e.target.closest && e.target.closest('#ndsvg .n');
+  const moreEl = e => e.target.closest && e.target.closest('#ndsvg .more');
   $('ndsvg').addEventListener('click', e => {
+    const m = moreEl(e);
+    if (m) { moreGroup(m.dataset.more); return; }
     const g = nodeEl(e);
     if (!g) return;
     const d = +g.dataset.d;
@@ -4794,14 +4760,20 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     navNet({ mode: 'ego', d, art: '' }, true);
   });
   $('ndsvg').addEventListener('keydown', e => {
-    const g = nodeEl(e);
+    const g = nodeEl(e) || moreEl(e);
     if (!g || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
     g.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
-  $('ndsvg').addEventListener('pointerover', e => { const g = nodeEl(e); if (g) showTip(g); });
+  $('ndpng').addEventListener('click', () => exportNetPNG($('ndpng')));
+  $('ndmmd').addEventListener('click', () => { if (NS.model) copyText($('ndmmd'), NV.mermaid(NS.model, nctx()), 'Αντιγράφηκε'); });
+  // the tooltip is for a mouse and for the keyboard; a finger sees the summaries on the boxes and would only get a note that stays
+  // (after a tap the browser sends a made-up mouse move to the new box under the finger: it is ignored for a moment)
+  let touchAt = 0;
+  $('ndsvg').addEventListener('pointerover', e => { if ((e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') || Date.now() - touchAt < 1200) return; const g = nodeEl(e); if (g) showTip(g); });
   $('ndsvg').addEventListener('pointerout', e => { if (nodeEl(e)) hideTip(); });
-  $('ndsvg').addEventListener('focusin', e => { const g = nodeEl(e); if (g) showTip(g); });
+  $('ndsvg').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { touchAt = Date.now(); hideTip(); } });
+  $('ndsvg').addEventListener('focusin', e => { const g = nodeEl(e); if (g && g.matches(':focus-visible')) showTip(g); });
   $('ndsvg').addEventListener('focusout', hideTip);
   $('ndtabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]');
@@ -4894,6 +4866,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     if ($('q').value.trim()) S.q = $('q').value;
     else if (!fromHash && !saved && EX[p]) { S.example = true; S.q = EX[p][0]; $('q').value = S.q; }
     selectProf(p, { initial: true });
+    ensureSum().then(ok => { if (ok && S.res) render(); if (ok && RD.open && cur && cur.d >= 0) showAbout(cur.d); });
   })();
 }
 </script>

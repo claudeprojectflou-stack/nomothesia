@@ -132,5 +132,14 @@ eblock = "const ESPA_SNAP = %s;\n%s\n%s\n" % (js_data(snap), eparts[0], eparts[1
 assert "</script" not in eblock.lower() and "<!--" not in eblock
 out = out.replace("/*__ESPA__*/", eblock)
 assert "/*__ESPA__*/" not in out
+
+# the law network: the logic, the layout and the drawing of the diagram live in netview.js (tested on its own, without a page)
+assert out.count("/*__NETVIEW__*/") == 1
+with open(os.path.join(here, "netview.js"), encoding="utf-8") as fh:
+    ncode = fh.read()
+assert "</script" not in ncode.lower() and "<!--" not in ncode, "netview.js"
+assert "const NETVIEW = " in ncode
+out = out.replace("/*__NETVIEW__*/", ncode)
+assert "/*__NETVIEW__*/" not in out
 open(sys.argv[1], "w", encoding="utf-8").write(out)
 print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics; rules verified", rules["verified"], "; watch flags", len(status.get("flags", [])), "; espa snapshot", len((snap["programs"] or {}).get("items", [])), "items")

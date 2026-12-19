@@ -19,6 +19,14 @@ PKG=$(dirname "$(find "$WORK/pkg" -name 'INDEX_ALL_*_FEK_A.csv' | head -1)")
 step "4/7 topics"                   python3 -I "$HERE/topic_scan.py" "$CORPUS" "$WORK/out/features.csv" "$WORK/out/topic_counts.csv"
 step "5/7 references and events"    python3 -I "$HERE/net_scan.py" "$CORPUS" "$PKG" "$WORK/out/net_scan.json"
 step "6/7 search data"              python3 -I "$HERE/build_site.py" "$CORPUS" "$PKG" "$WORK/out/features.csv" "$SITE"
+# «Σε τι αναφέρεται»: a short label and, where the text allows, a longer description for every document (summaries.py writes
+# v3/sum-1.json and names it in the manifest). If it fails the page still works: it shows the titles instead.
+echo "::group::summaries: «σε τι αναφέρεται» of every document"
+python3 -I "$HERE/summaries.py" "$CORPUS" "$WORK/out/features.csv" "$SITE/v3" || echo "::warning title=summaries::the summaries were not written: the page shows the titles instead"
+python3 -I "$HERE/summaries_test.py" | tail -n 1 || echo "::warning title=summaries::the tests of the summaries failed"
+# the diagram of the law network (netview.js): its logic and layout tested on its own and on real laws of this build
+if command -v node >/dev/null 2>&1; then NETVIEW_V3="$SITE/v3" node "$HERE/netview.test.js" | tail -n 1 || echo "::warning title=network::the tests of the law network diagram failed"; fi
+echo "::endgroup::"
 # «Δικαιώματα εργαζομένου»: the calculator's own tests, then the check of the new ΦΕΚ against its rules (rules_watch.py).
 # Neither stops the build: a failure goes to the log and to the page, which tells its users that the check did not run.
 echo "::group::rules: tests and check of new legislation"
