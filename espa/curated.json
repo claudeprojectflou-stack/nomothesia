@@ -1,0 +1,370 @@
+{
+ "about": "Επιμελημένες εγγραφές: μόνιμα προγράμματα και επιδόματα με σύνδεσμο στην επίσημη σελίδα. Οι ημερομηνίες και τα ποσά των προσκλήσεων δεν μπαίνουν εδώ· διαβάζονται αυτόματα από τις πηγές (adapters.py).",
+ "verified": "2026-12-19",
+ "items": [
+  {
+   "id": "dypa-taktiki-epidotisi-anergias",
+   "title": "Τακτική επιδότηση ανεργίας (ΔΥΠΑ)",
+   "kind": "benefit",
+   "url": "https://www.dypa.gov.gr/anergia-kai-paroxes-asfalishs-misthwtwn?tab=taktiki-ep",
+   "cats": [
+    "anergoi",
+    "epidomata"
+   ],
+   "provider": "ΔΥΠΑ",
+   "summary": "Οικονομική στήριξη για μισθωτούς που έμειναν χωρίς δουλειά, για ορισμένο διάστημα και με προϋποθέσεις ασφάλισης. Η αίτηση γίνεται ηλεκτρονικά στη ΔΥΠΑ, με κωδικούς Taxisnet.",
+   "who": "Μισθωτοί που έμειναν άνεργοι και έχουν τις απαιτούμενες ημέρες ασφάλισης.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "dypa-epidomata-anergias-alla",
+   "title": "Επίδομα μακροχρονίως ανέργων και βοήθημα ανεργίας αυτοτελώς απασχολουμένων (ΔΥΠΑ)",
+   "kind": "benefit",
+   "url": "https://www.dypa.gov.gr/anergia-kai-paroxes-asfalishs-misthwtwn",
+   "cats": [
+    "anergoi",
+    "epidomata"
+   ],
+   "provider": "ΔΥΠΑ",
+   "summary": "Παροχές της ΔΥΠΑ για μακροχρόνια ανέργους και για αυτοτελώς απασχολούμενους που έχασαν τη δραστηριότητά τους. Στην επίσημη σελίδα φαίνεται ποια αφορά την περίπτωσή σας.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "dypa-programs-apasxolisis",
+   "title": "Προγράμματα απασχόλησης της ΔΥΠΑ (επιδότηση προσλήψεων ανέργων)",
+   "kind": "program",
+   "url": "https://www.dypa.gov.gr/",
+   "cats": [
+    "anergoi",
+    "epix"
+   ],
+   "provider": "ΔΥΠΑ",
+   "summary": "Η ΔΥΠΑ προκηρύσσει όλη τη χρονιά προγράμματα που επιδοτούν επιχειρήσεις για προσλήψεις ανέργων, με έμφαση σε νέους, γυναίκες και ανέργους άνω των 55 ετών. Οι θέσεις και οι προθεσμίες αλλάζουν συχνά· οι ανοιχτές προκηρύξεις είναι στον ιστότοπο της ΔΥΠΑ.",
+   "who": "Επιχειρήσεις που προσλαμβάνουν ανέργους και οι άνεργοι που επιλέγονται.",
+   "law": [
+    {
+     "no": 4921,
+     "y": 2022
+    }
+   ],
+   "hint": "seasonal",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "dypa-neoi-epixeirimatikotita",
+   "title": "Πρόγραμμα νέας επιχειρηματικότητας ΔΥΠΑ για ανέργους 18-29 ετών",
+   "kind": "program",
+   "url": "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%95%CE%BD%CE%AF%CF%83%CF%87%CF%85%CF%83%CE%B7_%CF%84%CE%B7%CF%82_%CE%B5%CF%80%CE%B9%CF%87%CE%B5%CE%B9%CF%81%CE%B7%CE%BC%CE%B1%CF%84%CE%B9%CE%BA%CF%8C%CF%84%CE%B7%CF%84%CE%B1%CF%82_%CE%B3%CE%B9%CE%B1_%CE%B1%CE%BD%CE%AD%CF%81%CE%B3%CE%BF%CF%85%CF%82_%CE%B7%CE%BB%CE%B9%CE%BA%CE%AF%CE%B1%CF%82_18-29_%CE%B5%CF%84%CF%8E%CE%BD",
+   "cats": [
+    "neoi",
+    "anergoi"
+   ],
+   "provider": "ΔΥΠΑ",
+   "summary": "Επιχορήγηση για ανέργους 18-29 ετών που ιδρύουν δική τους επιχείρηση, με έμφαση στις γυναίκες, στην ψηφιακή και στην πράσινη οικονομία. Ο κύκλος του 2026 έκλεισε στις 23/3/2026· δείτε αν προκηρύσσεται νέος κύκλος.",
+   "who": "Άνεργοι 18-29 ετών, εγγεγραμμένοι στο μητρώο της ΔΥΠΑ.",
+   "amount": "έως 17.500 € (κύκλος 2026)",
+   "note": "Ο προϋπολογισμός του κύκλου 2026 αναπροσαρμόστηκε με την απόφαση 32516/2026 (ΦΕΚ Β΄ 7191/03.12.2026).",
+   "hint": "seasonal",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opeka-epidoma-paidiou",
+   "title": "Επίδομα παιδιού (Α21)",
+   "kind": "benefit",
+   "url": "https://opeka.gov.gr/oikogeneia/epidoma-paidiou-a21/",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "ΟΠΕΚΑ",
+   "summary": "Επίδομα για οικογένειες με ανήλικα παιδιά, με εισοδηματικά και περιουσιακά κριτήρια. Πληρώνεται από τον ΟΠΕΚΑ· οι ημερομηνίες πληρωμής ανακοινώνονται κάθε μήνα.",
+   "who": "Οικογένειες με ανήλικα παιδιά.",
+   "docs": [
+    {
+     "t": "Ηλεκτρονικές υπηρεσίες",
+     "u": "https://opeka.gov.gr/oikogeneia/epidoma-paidiou-a21/ilektronikes-ypiresies/"
+    },
+    {
+     "t": "Νομοθεσία του επιδόματος",
+     "u": "https://opeka.gov.gr/oikogeneia/epidoma-paidiou-a21/nomothesia/"
+    }
+   ],
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opeka-epidoma-gennisis",
+   "title": "Επίδομα γέννησης",
+   "kind": "benefit",
+   "url": "https://opeka.gov.gr/",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "ΟΠΕΚΑ",
+   "summary": "Εφάπαξ ενίσχυση για τη γέννηση παιδιού, που πληρώνεται από τον ΟΠΕΚΑ. Οι προϋποθέσεις και η αίτηση είναι στον ιστότοπο του ΟΠΕΚΑ.",
+   "law": [
+    {
+     "no": 4659,
+     "y": 2020
+    }
+   ],
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opeka-epidoma-stegasis",
+   "title": "Επίδομα στέγασης",
+   "kind": "benefit",
+   "url": "https://www.epidomastegasis.gr/",
+   "cats": [
+    "epidomata",
+    "stegasi"
+   ],
+   "provider": "ΟΠΕΚΑ",
+   "summary": "Μηνιαία ενίσχυση για νοικοκυριά με εισοδηματικά και περιουσιακά κριτήρια, με αίτηση στην ηλεκτρονική πλατφόρμα του επιδόματος στέγασης.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opeka-elaxisto-eggyimeno-eisodima",
+   "title": "Ελάχιστο Εγγυημένο Εισόδημα",
+   "kind": "benefit",
+   "url": "https://opeka.gov.gr/",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "ΟΠΕΚΑ",
+   "summary": "Μηνιαία στήριξη για νοικοκυριά με πολύ χαμηλό εισόδημα, που πληρώνεται από τον ΟΠΕΚΑ με προπληρωμένη κάρτα ή σε λογαριασμό.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opeka-anapirika-epidomata",
+   "title": "Αναπηρικά επιδόματα",
+   "kind": "benefit",
+   "url": "https://opeka.gov.gr/atoma-me-anapiria/anapirika-epidomata/",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "ΟΠΕΚΑ",
+   "summary": "Επιδόματα και παροχές για άτομα με αναπηρία, που πληρώνονται από τον ΟΠΕΚΑ. Στην επίσημη σελίδα φαίνεται ποια παροχή αφορά το είδος και τον βαθμό της αναπηρίας.",
+   "docs": [
+    {
+     "t": "Άτομα με αναπηρία (ΟΠΕΚΑ)",
+     "u": "https://opeka.gov.gr/atoma-me-anapiria/"
+    }
+   ],
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opeka-alla-epidomata",
+   "title": "Άλλα επιδόματα ΟΠΕΚΑ: αναδοχή, ομογενείς, ανασφάλιστοι υπερήλικες, έξοδα κηδείας, ορεινές περιοχές",
+   "kind": "benefit",
+   "url": "https://opeka.gov.gr/",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "ΟΠΕΚΑ",
+   "summary": "Ο ΟΠΕΚΑ πληρώνει και τα επιδόματα αναδοχής, ομογενών, ανασφάλιστων υπερηλίκων, εξόδων κηδείας, ορεινών και μειονεκτικών περιοχών και το πρόγραμμα δημογραφικής ανάπτυξης. Οι όροι κάθε παροχής είναι στον ιστότοπο του ΟΠΕΚΑ.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "efka-epidoma-mitrotitas",
+   "title": "Επίδομα μητρότητας (e-ΕΦΚΑ)",
+   "kind": "benefit",
+   "url": "https://www.e-efka.gov.gr/el/elektronikes-yperesies/elektronike-aitese-choregeses-epidomatos-metrotetas",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "e-ΕΦΚΑ",
+   "summary": "Επίδομα για εργαζόμενες μητέρες κατά την άδεια μητρότητας. Η αίτηση γίνεται ηλεκτρονικά στο e-ΕΦΚΑ.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "efka-epidoma-asthenias",
+   "title": "Επίδομα ασθένειας και ατυχήματος (e-ΕΦΚΑ)",
+   "kind": "benefit",
+   "url": "https://www.e-efka.gov.gr/el/elektronikes-yperesies/epidoma",
+   "cats": [
+    "epidomata"
+   ],
+   "provider": "e-ΕΦΚΑ",
+   "summary": "Επίδομα για ασφαλισμένους που αδυνατούν να εργαστούν λόγω ασθένειας ή ατυχήματος. Η αίτηση γίνεται ηλεκτρονικά στο e-ΕΦΚΑ.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "aade-epidoma-thermansis",
+   "title": "Επίδομα θέρμανσης (πλατφόρμα myΘέρμανση)",
+   "kind": "benefit",
+   "url": "https://www.aade.gr/mythermansi",
+   "cats": [
+    "epidomata",
+    "stegasi"
+   ],
+   "provider": "ΑΑΔΕ",
+   "summary": "Ενίσχυση για τη θέρμανση των νοικοκυριών τον χειμώνα 2026-27 (ΚΥΑ Α.1230/2026, ΦΕΚ Β΄ 6569/30.10.2026). Η αίτηση γίνεται στην πλατφόρμα myΘέρμανση της ΑΑΔΕ με κωδικούς TAXISnet· οι προθεσμίες και οι ημερομηνίες πληρωμής είναι στην επίσημη σελίδα.",
+   "docs": [
+    {
+     "t": "Οδηγός υποβολής αίτησης (ΑΑΔΕ)",
+     "u": "https://www.aade.gr/sites/default/files/2026-12/odigies-myThermansi.pdf"
+    }
+   ],
+   "hint": "seasonal",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "agro-eniaia-aitisi-enischysis",
+   "title": "Ενιαία Αίτηση Ενίσχυσης (άμεσες ενισχύσεις αγροτών)",
+   "kind": "program",
+   "url": "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/ameses-enischyseis/",
+   "cats": [
+    "agrotes"
+   ],
+   "provider": "Υπουργείο Αγροτικής Ανάπτυξης",
+   "summary": "Ετήσια αίτηση αγροτών και κτηνοτρόφων για τις άμεσες ενισχύσεις της ΚΑΠ, που υποβάλλεται ηλεκτρονικά. Η προθεσμία κάθε χρονιάς ανακοινώνεται στον ιστότοπο του Υπουργείου.",
+   "hint": "seasonal",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "agro-agrotiki-anaptyxi",
+   "title": "Παρεμβάσεις αγροτικής ανάπτυξης (σχέδια βελτίωσης, νέοι αγρότες, LEADER)",
+   "kind": "program",
+   "url": "https://www.agrotikianaptixi.gr/parembaseis-sskap-pa/agrotiki-anaptyxi/",
+   "cats": [
+    "agrotes",
+    "neoi"
+   ],
+   "provider": "Υπουργείο Αγροτικής Ανάπτυξης",
+   "summary": "Οι παρεμβάσεις αγροτικής ανάπτυξης του Στρατηγικού Σχεδίου ΚΑΠ: ενισχύσεις για επενδύσεις στις εκμεταλλεύσεις, για νέους αγρότες και για τοπική ανάπτυξη. Οι προκηρύξεις ανακοινώνονται στον ιστότοπο του Υπουργείου.",
+   "hint": "seasonal",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "invest-anaptyxiakos-nomos",
+   "title": "Αναπτυξιακός νόμος 4887/2022: προκηρύξεις καθεστώτων",
+   "kind": "program",
+   "url": "https://ependyseis.mindev.gov.gr/el/idiotikes/prokirikseis",
+   "cats": [
+    "epix"
+   ],
+   "provider": "Υπουργείο Ανάπτυξης (Γενική Γραμματεία Ιδιωτικών Επενδύσεων)",
+   "summary": "Κίνητρα για επιχειρηματικές επενδύσεις μέσω καθεστώτων που προκηρύσσονται ανά κατηγορία, π.χ. μεταποίηση, αγροδιατροφή, μεγάλες επενδύσεις. Οι ανοιχτές προκηρύξεις και οι οδηγοί είναι στον ιστότοπο της Γενικής Γραμματείας Ιδιωτικών Επενδύσεων.",
+   "law": [
+    {
+     "no": 4887,
+     "y": 2022
+    },
+    {
+     "no": 5203,
+     "y": 2025
+    }
+   ],
+   "hint": "seasonal",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "invest-strategikes-ependyseis",
+   "title": "Στρατηγικές επενδύσεις (ν. 4864/2021)",
+   "kind": "program",
+   "url": "https://ependyseis.mindev.gov.gr/el/stratigikes",
+   "cats": [
+    "epix"
+   ],
+   "provider": "Υπουργείο Ανάπτυξης (Γενική Γραμματεία Ιδιωτικών Επενδύσεων)",
+   "summary": "Ειδικό πλαίσιο για στρατηγικές επενδύσεις, με επιτάχυνση των διαδικασιών και κίνητρα. Οι κατηγορίες και τα κίνητρα είναι στον ιστότοπο της Γενικής Γραμματείας Ιδιωτικών Επενδύσεων.",
+   "law": [
+    {
+     "no": 4864,
+     "y": 2021
+    }
+   ],
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "antag-programmatismos-proskliseon",
+   "title": "Προγραμματισμός επικείμενων προσκλήσεων του Προγράμματος «Ανταγωνιστικότητα»",
+   "kind": "program",
+   "url": "https://21-27.antagonistikotita.gr/programmatismos-epikeimenon-proskliseon/",
+   "cats": [
+    "epix"
+   ],
+   "provider": "Πρόγραμμα «Ανταγωνιστικότητα»",
+   "summary": "Το Πρόγραμμα «Ανταγωνιστικότητα» ανακοινώνει εδώ ποιες προσκλήσεις έρχονται και πότε, ώστε οι επιχειρήσεις να προετοιμαστούν εγκαίρως.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "espa-oles-oi-proskliseis",
+   "title": "ΕΣΠΑ 2021-2027: όλες οι προσκλήσεις (espa.gr)",
+   "kind": "program",
+   "url": "https://www.espa.gr/el/Pages/Proclamations.aspx",
+   "cats": [
+    "epix",
+    "foreis"
+   ],
+   "provider": "ΕΣΠΑ",
+   "summary": "Ο κεντρικός κατάλογος με όλες τις προσκλήσεις των προγραμμάτων του ΕΣΠΑ, με στοιχεία για το πρόγραμμα, την περιοχή εφαρμογής και την περίοδο υποβολής.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  },
+  {
+   "id": "opske-oles-oi-proskliseis",
+   "title": "ΟΠΣΚΕ: προσκλήσεις κρατικών ενισχύσεων προς επιχειρήσεις",
+   "kind": "program",
+   "url": "https://opske.gr/el/search-calls",
+   "cats": [
+    "epix"
+   ],
+   "provider": "ΟΠΣΚΕ",
+   "summary": "Όλες οι προσκλήσεις ενισχύσεων προς επιχειρήσεις με προθεσμίες και έγγραφα. Η αίτηση υποβάλλεται στο πληροφοριακό σύστημα ΟΠΣΚΕ.",
+   "hint": "ongoing",
+   "source": "curated",
+   "origin": "curated",
+   "verified": "2026-12-19"
+  }
+ ]
+}
