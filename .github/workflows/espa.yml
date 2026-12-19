@@ -1,4 +1,4 @@
-name: ΕΣΠΑ και επιδόματα: ανανέωση στοιχείων
+name: "ΕΣΠΑ και επιδόματα - ανανέωση στοιχείων"
 
 # Διαβάζει τις επίσημες πηγές (espa.gr, ΟΠΣΚΕ, ΔΥΠΑ, ΟΠΕΚΑ κ.ά.), βρίσκει τι άλλαξε και ανεβάζει τα στοιχεία στο κλαδί
 # «espa-data» (ένα μόνο commit, χωρίς ιστορικό). Η εφαρμογή τα διαβάζει από εκεί και ενημερώνεται χωρίς νέα έκδοση.
@@ -7,7 +7,7 @@ name: ΕΣΠΑ και επιδόματα: ανανέωση στοιχείων
 on:
   push:
     branches: [main]
-    paths: ["espa/**"]
+    paths: ["espa/**", ".github/workflows/espa.yml"]
   schedule:
     - cron: "17 5,13 * * *"
   workflow_dispatch:
@@ -31,7 +31,7 @@ env:
 
 jobs:
   espa:
-    name: Στοιχεία ΕΣΠΑ
+    name: "Στοιχεία ΕΣΠΑ"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -41,11 +41,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Δοκιμή των πηγών
+      - name: "Δοκιμή των πηγών"
         if: env.MODE == 'discover'
         run: python3 -I espa/discover.py "$RUNNER_TEMP/out"
 
-      - name: Αποθήκευση των δειγμάτων (κλαδί espa-debug)
+      - name: "Αποθήκευση των δειγμάτων (κλαδί espa-debug)"
         if: env.MODE == 'discover'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
