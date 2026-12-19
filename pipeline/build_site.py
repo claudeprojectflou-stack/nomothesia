@@ -17,6 +17,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I leaves the script's own folder out; srcreg.py is ours
+import srcreg  # noqa: E402  (the registry of source links: pipeline/sources.json)
+
 repo, pkg, feat_csv, out_dir = sys.argv[1:5]
 STATS_ONLY = "--stats-only" in sys.argv
 csv.field_size_limit(10**9)
@@ -31,6 +34,18 @@ def norm(s):
 
 
 LETTER = "α-ωa-z0-9"
+
+PDF_REL = re.compile(r"(?:^|/)(01/\d{4}/\d{9,}\.pdf)$")
+
+
+def pdf_rel(src):
+    """The path of a ΦΕΚ pdf inside the Εθνικό Τυπογραφείο storage (01/<year>/<year>01<number>.pdf), whichever host the
+    converted text was written with: the page adds the host from the source registry (pipeline/sources.json)."""
+    src = (src or "").strip()
+    m = PDF_REL.search(src)
+    if m:
+        return m.group(1)
+    return src.replace(srcreg.DEFAULTS["fek_pdf"], "")
 
 
 def rx_list(stems):
@@ -234,6 +249,11 @@ for _t in EXTRA:
         title=[norm(x) for x in _t["title"]], excl=[norm(x) for x in _t.get("excl", [])],
         excl_full=[norm(x) for x in _t.get("excl_full", [])],  # matched against the whole title (the ministry names are cut out of the title used for excl)
         intl=_t.get("intl", True), intl_multi=_t.get("intl_multi", False), pd=_t.get("pd", True), pd_tier=_t.get("pd_tier", "B"),
+        # title_full: stems matched against the WHOLE title (the ministry names are not cut out), for topics that are named after
+        # a ministry (the military one). title_full_excl drops noise unless a title_full_keep stem is also there; intl_cat is the
+        # subcategory that alone describes a ratified agreement
+        title_full=[norm(x) for x in _t.get("title_full", [])], title_full_excl=[norm(x) for x in _t.get("title_full_excl", [])],
+        title_full_keep=[norm(x) for x in _t.get("title_full_keep", [])], intl_cat=_t.get("intl_cat", ""), default_cat=_t.get("default_cat", ""),
         a_max=_t.get("a_max", 150000), doc_max=_t.get("doc_max", 700000),
         body=[norm(x) for x in _t.get("body", [])], body_min=_t.get("body_min", 40), dens_min=_t.get("dens_min", 4.0))
 
@@ -401,6 +421,8 @@ C_PROF = {p: [(k, rx_list(st)) for k, _, st in cats] for p, cats in PROF_CATS.it
 TOPIC_BILATERAL = re.compile(r"μεταξυ (?:τησ )?κυβερνησ|μεταξυ τησ ελληνικησ δημοκρατιασ και|μεταξυ τησ ελληνικησ δημοκρατιασ κ|μνημονι|διακανονισμ|μεταξυ των κυβερνησεων|μεταξυ του υπουργειου|μεταξυ των υπουργειων|μεταξυ τησ κυβερνησεωσ")
 OMNI_TITLE = re.compile(r"κατεπειγοντων θεματων|κατεπειγουσων θεματων|κατεπειγουσων ρυθμισεων|κατεπειγουσων αναγκων|επειγοντων θεματων")
 TOPIC_INTL = re.compile(r"(?<![α-ω])κυρωσ.{0,80}(συμφωνι|μνημονι|συμβασ|πρωτοκολλ|διακοινωσ)")
+# a title that starts with the ratification of an international text (not of an act of legislative content): for intl_cat
+TOPIC_RATIF = re.compile(r"^\W*(?:νομοθετικη\s+)?κυρωση\b")
 OMNI = {t: {(str(k[0]), k[1]) for k in c["keys"] if len(k) > 4 and k[4]} for t, c in TOPIC_CFG.items()}
 KEY_CATS = {t: {(str(k[0]), k[1]): k[3] for k in c["keys"] if len(k) > 3} for t, c in TOPIC_CFG.items()}
 C_TOPIC = {t: dict(title=rx_list(c["title"]), excl=c["excl"], body=c["body"]) for t, c in TOPIC_CFG.items()}
@@ -719,6 +741,12 @@ for r in idx_all:
             tier = "K"
             if kk in OMNI[t]:
                 omni_doc.add(t)
+        elif cfg.get("title_full") and any(x in nt_full for x in cfg["title_full"]) \
+                and (r["rank"] in ("nomos", "pnp") or (r["rank"] == "proedriko_diatagma" and cfg.get("pd", True))) \
+                and (any(x in nt_full for x in cfg["title_full_keep"]) or not any(x in nt_full for x in cfg["title_full_excl"])):
+            tier = cfg.get("pd_tier", "B") if r["rank"] == "proedriko_diatagma" else "A"
+            if tier == "A" and cfg.get("a_max") and int(f.get("chars") or 0) > cfg["a_max"]:
+                tier = "B"  # as below: a long law keeps just the articles about the topic
         elif not (cfg["intl"] and is_intl and not (cfg.get("intl_multi") and not TOPIC_BILATERAL.search(nt))) \
                 and not any(x in nt for x in ct["excl"]) and not any(x in nt_full for x in cfg.get("excl_full", ())):
             strong = any(rx.search(nt) for rx in ct["title"])
@@ -738,13 +766,17 @@ for r in idx_all:
             cats = cats_for(nt, C_PROF[t])
             if tier == "K":
                 cats = list(dict.fromkeys(cats + KEY_CATS[t].get(kk, [])))
+            if cfg.get("intl_cat") and tier in ("A", "B") and r["rank"] in ("nomos", "pnp") and TOPIC_RATIF.match(nt_full) and "πραξ" not in nt_full[:70]:
+                cats = [cfg["intl_cat"]]  # an agreement ratified by law is listed with the agreements, not with the domestic subjects it mentions
+            if not cats and cfg.get("default_cat"):
+                cats = [cfg["default_cat"]]  # nothing in the title says more: the general subcategory of the topic
             profs[t] = [tier, cats]
             stats["topic_" + t + "_" + tier] += 1
     gcats = cats_for(nt, C_GLOBAL, "diethnis")
     rec = {
         "id": ident, "k": RANK_CODE.get(r["rank"], "X"), "no": r["law_no"] if r["law_no"].isdigit() else "",
         "d": r["publication_date"], "f": r["fek_label"], "t": title,
-        "u": (fm.get("source") or r["source_pdf"]).replace("https://ia37rg02wpsa01.blob.core.windows.net/fek/", ""),
+        "u": pdf_rel(fm.get("source") or r["source_pdf"]),
         "am": int(r["amended_by_count"] or 0), "al": latest_amendment(fm.get("amended_by", "")),
         "ts": "e" if r["text_status"] == "ellipes" else "", "g": gcats, "p": profs, "x": 0,
     }
@@ -1206,7 +1238,7 @@ manifest = {
     "events": [{"key": k, "label": l} for k, l, *_ in EVENTS_CFG],
     "links": links_file,
     "boiler": sorted(boiler),
-    "pdf_base": "https://ia37rg02wpsa01.blob.core.windows.net/fek/",
+    "pdf_base": srcreg.url("fek_pdf"),
 }
 print("links file MB:", round(links_file[1] / 1e6, 2))
 with open(os.path.join(out_dir, DATA, "manifest-3.json"), "w", encoding="utf-8") as fh:

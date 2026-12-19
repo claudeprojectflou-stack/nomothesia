@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "about": "Από πού παίρνει η εφαρμογή τους νόμους. Αν ένα λινκ αλλάξει ή πάψει να δουλεύει, το διορθώνεις εδώ και ισχύει από το επόμενο build: το διαβάζουν η εβδομαδιαία ενημέρωση (λήψη νέων ΦΕΚ και κείμενα νόμων) και η σελίδα (σύνδεσμοι προς PDF, EUR-Lex και ΚΕΠΕΑ). Στην εφαρμογή, Ρυθμίσεις διαχειριστή → Πηγές, αλλάζεις τα λινκ αμέσως στη συσκευή σου και παίρνεις έτοιμο το περιεχόμενο αυτού του αρχείου για επικόλληση.",
+  "repo": "claudeprojectflou-stack/nomothesia",
+  "file": "pipeline/sources.json",
+  "sources": [
+    {
+      "id": "corpus",
+      "title": "Κείμενα νόμων",
+      "desc": "Ανοιχτό αποθετήριο legalize-gr: κάθε ΦΕΚ Α΄ από το 2000 ως κείμενο. Από εδώ φτιάχνεται η βάση κάθε εβδομάδα.",
+      "url": "https://github.com/lighteternal/legalize-gr",
+      "kind": "repo",
+      "scope": "both",
+      "group": "legislation"
+    },
+    {
+      "id": "fek_pdf",
+      "title": "ΦΕΚ σε PDF (Εθνικό Τυπογραφείο)",
+      "desc": "Ο αποθηκευτικός χώρος του Εθνικού Τυπογραφείου με τα επίσημα PDF. Από εδώ ανοίγει το «PDF του ΦΕΚ» και παίρνονται τα νέα ΦΕΚ. Η διαδρομή μέσα του (01/έτος/έτοςΑΡΙΘΜΟΣ.pdf) είναι σταθερή· αλλάζει μόνο ο διακομιστής.",
+      "url": "https://ia37rg02wpsa01.blob.core.windows.net/fek/",
+      "kind": "base",
+      "scope": "both",
+      "sample": "01/2024/20240100050.pdf",
+      "group": "legislation"
+    },
+    {
+      "id": "eurlex",
+      "title": "Ευρωπαϊκή νομοθεσία (EUR-Lex)",
+      "desc": "Βάση των συνδέσμων προς κανονισμούς και οδηγίες της ΕΕ, όπως ο GDPR.",
+      "url": "https://eur-lex.europa.eu/eli/",
+      "kind": "base",
+      "scope": "page",
+      "sample": "reg/2016/679/oj",
+      "group": "legislation"
+    },
+    {
+      "id": "kepea-1",
+      "title": "ΚΕΠΕΑ: Υποχρεώσεις και δικαιώματα εργαζομένων",
+      "desc": "Σελίδα που χρησιμοποιεί ο υπολογιστής «Δικαιώματα εργαζομένου» ως πηγή και παραπομπή.",
+      "url": "https://www.kepea.gr/ypochreoseis-dikaiomata-ergazomenon",
+      "kind": "page",
+      "scope": "page",
+      "group": "rules",
+      "index": 0
+    },
+    {
+      "id": "kepea-2",
+      "title": "ΚΕΠΕΑ: Ετήσια άδεια εργαζομένων",
+      "desc": "Σελίδα που χρησιμοποιεί ο υπολογιστής «Δικαιώματα εργαζομένου» ως πηγή και παραπομπή.",
+      "url": "https://www.kepea.gr/aarticle.php?id=1638",
+      "kind": "page",
+      "scope": "page",
+      "group": "rules",
+      "index": 1
+    },
+    {
+      "id": "kepea-3",
+      "title": "ΚΕΠΕΑ: Αποδοχές κατά την άδεια",
+      "desc": "Σελίδα που χρησιμοποιεί ο υπολογιστής «Δικαιώματα εργαζομένου» ως πηγή και παραπομπή.",
+      "url": "https://www.kepea.gr/apodoches-ergazomenou-kata-tin-adeia",
+      "kind": "page",
+      "scope": "page",
+      "group": "rules",
+      "index": 2
+    },
+    {
+      "id": "kepea-4",
+      "title": "ΚΕΠΕΑ: Δώρο Χριστουγέννων, πώς υπολογίζεται",
+      "desc": "Σελίδα που χρησιμοποιεί ο υπολογιστής «Δικαιώματα εργαζομένου» ως πηγή και παραπομπή.",
+      "url": "https://www.kepea.gr/pos-ypologizetai-to-doro-christougennon",
+      "kind": "page",
+      "scope": "page",
+      "group": "rules",
+      "index": 3
+    },
+    {
+      "id": "kepea-5",
+      "title": "ΚΕΠΕΑ: Δώρο Πάσχα, αναλυτικά",
+      "desc": "Σελίδα που χρησιμοποιεί ο υπολογιστής «Δικαιώματα εργαζομένου» ως πηγή και παραπομπή.",
+      "url": "https://www.kepea.gr/doro-pascha-analytika",
+      "kind": "page",
+      "scope": "page",
+      "group": "rules",
+      "index": 4
+    },
+    {
+      "id": "kepea-6",
+      "title": "ΚΕΠΕΑ: Επίδομα ασθένειας",
+      "desc": "Σελίδα που χρησιμοποιεί ο υπολογιστής «Δικαιώματα εργαζομένου» ως πηγή και παραπομπή.",
+      "url": "https://www.kepea.gr/epidoma-astheneias",
+      "kind": "page",
+      "scope": "page",
+      "group": "rules",
+      "index": 5
+    }
+  ]
+}

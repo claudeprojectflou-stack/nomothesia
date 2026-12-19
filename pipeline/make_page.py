@@ -1,13 +1,17 @@
 """Assemble index.html from page.html + core.js (+ the card definitions of the law-branch topics in topics/*.json)
 + the «Δικαιώματα εργαζομένου» calculator (rules/ergasia.json, rights.js, rights_ui.js, and the weekly check of new
 legislation produced by rules_watch.py).
-Usage: python3 -I make_page.py <out_index.html> [rules_status.json]"""
++ the registry of source links (sources.json, srcreg.py) with the result of its last check (sources_check.py).
+Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json]"""
 import glob
 import json
 import os
 import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)   # -I leaves the script's own folder out; srcreg.py is ours
+import srcreg  # noqa: E402
+
 page = open(os.path.join(here, "page.html"), encoding="utf-8").read()
 core = open(os.path.join(here, "core.js"), encoding="utf-8").read()
 assert page.count("/*__CORE__*/") == 1
@@ -62,6 +66,36 @@ for name in ("rights.js", "rights_ui.js"):
 # the page needs only these from the watch settings; the rest (regexes, fingerprints) stays in the pipeline
 client = dict(rules)
 client["watch"] = {k: rules["watch"][k] for k in ("reviewedThrough", "codeAmendedBy")}
+# the links of the calculator's sources come from the registry of sources (sources.json), which wins over rules/ergasia.json
+registry = srcreg.load()
+rurl = srcreg.rules_urls(registry)
+client["sources"] = [dict(src, url=rurl.get(i, src["url"])) for i, src in enumerate(rules["sources"])]
+for i, src in enumerate(rules["sources"]):
+    if rurl.get(i, src["url"]) != src["url"]:
+        print("source %d of the calculator: sources.json overrides rules/ergasia.json (%s)" % (i + 1, rurl[i]))
+
+# the sources screen of the administrator's settings: the registry and the result of its last check
+sstatus = {"checked": None, "items": {}}
+if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
+    try:
+        with open(sys.argv[3], encoding="utf-8") as fh:
+            sstatus = json.load(fh)
+        assert isinstance(sstatus, dict) and isinstance(sstatus.get("items", {}), dict)
+    except Exception as e:   # a broken status file must not stop the page; the page then says that the check did not run
+        print("sources status unreadable:", e)
+        sstatus = {"checked": None, "items": {}}
+KEEP = ("id", "title", "desc", "url", "kind", "scope", "group", "index", "sample")
+sdata = {   # the same keys, in the same order, as the file: the page can write the file back byte for byte
+    "version": registry.get("version", 0),
+    "about": registry.get("about", ""),
+    "repo": registry.get("repo", ""),
+    "file": registry.get("file", "pipeline/sources.json"),
+    "sources": [{k: v for k, v in src.items() if k in KEEP} for src in registry.get("sources", [])],
+    "checked": sstatus.get("checked"),
+    "items": sstatus.get("items", {}),
+}
+assert out.count("/*__SOURCES__*/") == 1
+out = out.replace("/*__SOURCES__*/", "const SOURCES_DATA = %s;" % js(sdata))
 block = "const RULES = %s;\nconst RULES_STATUS = %s;\n%s\n%s\n" % (js(client), js(status), parts[0], parts[1])
 out = out.replace("/*__RIGHTS__*/", block)
 assert "/*__RIGHTS__*/" not in out

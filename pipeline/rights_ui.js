@@ -110,7 +110,7 @@ ${fld('trienYears', 'Έτη προϋπηρεσίας για τις τριετί�
     const rows = s.rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
     const how = [...(s.explain || []).map(x => `<li>${esc(x)}</li>`), ...(s.notes || []).map(x => `<li class="n">${esc(x)}</li>`)].join('');
     const refs = (s.refs || []).map(k => RULES.refs[k]).filter(Boolean).map(rf => `<button type="button" class="ch rt-ref" data-doc="${esc(rf.doc)}" data-art="${esc(rf.art)}" title="${esc(rf.title)}"><span class="cl">${esc(rf.label)}</span></button>`).join('');
-    const src = (s.src || []).map(u => `<a class="ch" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer"><span class="cl">${esc(u.label)} ↗</span></a>`).join('');
+    const src = (s.src || []).map(u => `<a class="ch" href="${esc(SRC.rules(RULES.sources.indexOf(u), u.url))}" target="_blank" rel="noopener noreferrer"><span class="cl">${esc(u.label)} ↗</span></a>`).join('');
     const warn = (s.warnings || []).map(w => `<p class="rt-w">${esc(w)}</p>`).join('');
     return `<article class="rt-sec${TONE[s.tone] || ''}" id="rt-s-${esc(s.key)}"><h3>${esc(s.title)}</h3><p class="rt-hl">${esc(s.headline)}</p>${warn}<dl class="rt-rows">${rows}</dl>` +
       `<details class="rt-how"><summary>Πώς υπολογίστηκε</summary><ul>${how}</ul></details>` +

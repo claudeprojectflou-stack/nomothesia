@@ -34,7 +34,20 @@ if ! python3 -I "$HERE/rules_watch.py" "$CORPUS" "$HERE/rules/ergasia.json" "$RU
   echo '{"failed": true}' > "$RULES_STATUS"
 fi
 echo "::endgroup::"
-step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS"
+# the registry of source links (sources.json): its tests, then the check that every link still answers.
+# The check needs the internet, so it runs on GitHub Actions (or with SOURCES_ONLINE=1); elsewhere the page says that it did not run.
+# Neither stops the build.
+echo "::group::sources: tests and check of the links"
+python3 -I "$HERE/sources_test.py" || echo "::warning title=sources::the tests of the registry of sources failed"
+if command -v node >/dev/null 2>&1; then node "$HERE/sources_ui.test.js" | tail -n 1 || echo "::warning title=sources::the tests of the sources screen failed"; fi
+SOURCES_STATUS="$WORK/out/sources_status.json"
+if [ -n "${GITHUB_ACTIONS:-}" ] || [ -n "${SOURCES_ONLINE:-}" ]; then
+  python3 -I "$HERE/sources_check.py" "$SOURCES_STATUS" || echo '{"checked": null, "items": {}}' > "$SOURCES_STATUS"
+else
+  python3 -I "$HERE/sources_check.py" "$SOURCES_STATUS" --offline
+fi
+echo "::endgroup::"
+step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
 # document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
 if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then

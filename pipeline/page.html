@@ -478,7 +478,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 </div></section>
 <footer class="ft band"><div class="wrap fw">
 <p class="fb"><span class="tile" aria-hidden="true">§</span>Νομοθεσία ανά επάγγελμα και θέμα</p>
-<p class="src">Πηγή κειμένων: ανοιχτό αποθετήριο <a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">legalize-gr</a> (GitHub), από τα PDF του Εθνικού Τυπογραφείου· τα νεότερα ΦΕΚ έρχονται κάθε εβδομάδα απευθείας από το <a href="https://search.et.gr" target="_blank" rel="noopener">Εθνικό Τυπογραφείο</a>. Ταξινόμηση και ευρετήριο: <span id="built">14.12.2026</span>.</p>
+<p class="src">Πηγή κειμένων: ανοιχτό αποθετήριο <a id="srccorpus" href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">legalize-gr</a> (GitHub), από τα PDF του Εθνικού Τυπογραφείου· τα νεότερα ΦΕΚ έρχονται κάθε εβδομάδα απευθείας από το <a href="https://search.et.gr" target="_blank" rel="noopener">Εθνικό Τυπογραφείο</a>. Ταξινόμηση και ευρετήριο: <span id="built">14.12.2026</span>.</p>
 </div></footer>
 <button class="up" id="up" type="button" aria-label="Νέα αναζήτηση" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg><span>Νέα αναζήτηση</span></button>
 
@@ -761,9 +761,9 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .dload{display:flex;align-items:center;gap:10px;margin:10px 0!important;color:var(--mute);font-size:14px!important}
 .dload i,.dwait::before{flex:none;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite}
 .drel .hit{margin-top:8px}
-.dtxt{margin-top:6px}
-.dtxt summary{padding:8px 0;font-weight:600;cursor:pointer}
-.dtxt textarea{width:100%;min-height:220px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.dtxt,.sxtxt{margin-top:6px}
+.dtxt summary,.sxtxt summary{padding:8px 0;font-weight:600;cursor:pointer}
+.dtxt textarea,.sxtxt textarea{width:100%;min-height:220px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
 body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";position:fixed;inset:12px;z-index:60;display:grid;place-items:center;padding:20px;border:3px dashed #fff;border-radius:24px;background:rgba(0,0,0,.74);color:#fff;font:600 24px/1.3 var(--sans);text-align:center;pointer-events:none}
 .docrow{flex-wrap:wrap;gap:8px}
 .cvbox{position:relative;display:grid;place-items:center;overflow:hidden;max-height:56vh;aspect-ratio:4/3;margin:0 auto;border-radius:16px;background:#0b1626}
@@ -899,7 +899,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 #ausign{font-weight:600}
 .dlg.wide{width:min(780px,calc(100% - 24px))}
 @media (max-width:600px){.dlg.wide{width:100%}}
-.admtabs{display:flex;gap:6px;padding:0 22px 12px;overflow-x:auto;scrollbar-width:none}
+.admtabs{display:flex;flex:none;gap:6px;padding:0 22px 12px;overflow-x:auto;scrollbar-width:none}   /* flex:none: a tall tab (Πηγές) must not squash the tab row */
 .admtabs::-webkit-scrollbar{display:none}
 .admtabs button{flex:none;min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-weight:600;font-size:14px}
 .admtabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
@@ -931,6 +931,22 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 .admfl .admsw{padding:4px 0}
 .admpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
 .admpl label{display:flex;align-items:center;gap:10px;min-height:38px;font-size:15px}
+.sxl{list-style:none;margin:0 0 6px;padding:0}
+.sxl li{padding:14px 0;border-bottom:1px solid var(--line)}
+.sxh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.sxh b{font-size:16px;overflow-wrap:anywhere}
+.sxl small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
+.sxu{display:block;margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.sxa,.sxb{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
+.sxa button,.sxb button,.sxb a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
+.sxa button:hover:not(:disabled),.sxb button:hover:not(:disabled),.sxb a:hover{border-color:var(--line2)}
+.sxa button:disabled,.sxb button:disabled{opacity:.45}
+.sxa .pri{border-color:var(--blue);background:var(--blue);color:var(--onblue)}
+.sxe{margin-top:8px}
+.sxe input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:14px ui-monospace,SFMono-Regular,Consolas,monospace}
+.sxe .err{margin:4px 0 0;font-size:13px;color:var(--red)}
+.sxe .err:empty{display:none}
+.bd.g{border-color:#0f7a55;color:light-dark(#0b5d41,#6fd3a2)}
 .sws{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
 .sws button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:3px solid var(--bg);border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--line)}
 .sws button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
@@ -986,7 +1002,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 </div></dialog>
 <dialog id="admd" class="dlg wide" aria-labelledby="admt"><div class="in3">
 <header><h2 id="admt">Ρυθμίσεις διαχειριστή</h2><button class="ib" id="admx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-<div class="admtabs" role="tablist" aria-label="Ενότητες"><button type="button" role="tab" data-tab="users" aria-selected="true">Χρήστες</button><button type="button" role="tab" data-tab="look" aria-selected="false">Εμφάνιση</button><button type="button" role="tab" data-tab="feat" aria-selected="false">Λειτουργίες</button><button type="button" role="tab" data-tab="upd" aria-selected="false">Ενημέρωση</button></div>
+<div class="admtabs" role="tablist" aria-label="Ενότητες"><button type="button" role="tab" data-tab="users" aria-selected="true">Χρήστες</button><button type="button" role="tab" data-tab="look" aria-selected="false">Εμφάνιση</button><button type="button" role="tab" data-tab="feat" aria-selected="false">Λειτουργίες</button><button type="button" role="tab" data-tab="upd" aria-selected="false">Ενημέρωση</button><button type="button" role="tab" data-tab="src" aria-selected="false">Πηγές</button></div>
 <div class="sb">
 <section id="adm-users" class="admp" role="tabpanel">
 <p class="fine" id="admcount"></p>
@@ -1029,6 +1045,17 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <div id="admfinfo" hidden><p id="admftxt"></p><p><button type="button" class="pri" id="admfgo">Εγκατάσταση και επανεκκίνηση</button></p></div>
 </div>
 <p class="fine" id="admpwa" hidden>Στο κινητό η εφαρμογή ενημερώνεται από το internet· δεν χρειάζεται αρχείο.</p>
+</section>
+<section id="adm-src" class="admp" role="tabpanel" hidden>
+<p class="fine" id="srcnote"></p>
+<h3>Νομοθεσία</h3>
+<ul id="srcl1" class="sxl"></ul>
+<h3>Υπολογιστής «Δικαιώματα εργαζομένου»</h3>
+<ul id="srcl2" class="sxl"></ul>
+<h3>Για όλους τους χρήστες</h3>
+<p class="fine">Μια αλλαγή εδώ ισχύει μόνο σε αυτή τη συσκευή. Η εβδομαδιαία ενημέρωση (λήψη νέων ΦΕΚ και κειμένων) διαβάζει το αρχείο πηγών στο GitHub. Για να αλλάξει εκεί: πάτα «Αντιγραφή του αρχείου πηγών», άνοιξε το αρχείο στο GitHub, επικόλλησε το περιεχόμενο στη θέση του παλιού και πάτα «Commit changes». Η σελίδα και η επόμενη ενημέρωση θα χρησιμοποιούν τα νέα λινκ.</p>
+<div class="sxb"><button type="button" id="srccopy">Αντιγραφή του αρχείου πηγών</button><a id="srcgh" target="_blank" rel="noopener" href="https://github.com/">Άνοιγμα στο GitHub ↗</a><button type="button" id="srcreset">Επαναφορά όλων στα αρχικά</button></div>
+<details class="sxtxt"><summary>Δες το αρχείο πηγών</summary><textarea id="srcjson" rows="10" spellcheck="false" readonly aria-label="Το αρχείο πηγών"></textarea></details>
 </section>
 <p id="admst" class="fine" aria-live="polite"></p>
 </div>
@@ -2324,6 +2351,94 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     };
   })();
 
+  // ---------- the sources of the legislation: where the links of the page point (pipeline/sources.json, put in at build time).
+  // The administrator can change a link for this device only (screen «Πηγές»); the file in GitHub decides for everyone and
+  // for the weekly update.
+  /*__SOURCES__*/
+  const SRC = (() => {
+    const KEY = 'nomothesia-sources';
+    const list = SOURCES_DATA.sources;
+    const byId = {};
+    for (const s of list) byId[s.id] = s;
+    // the same rules as srcreg.clean_url in the pipeline: only https, no name or password inside, a base ends with «/»
+    function check(raw, s) {
+      let u = String(raw == null ? '' : raw).trim();
+      if (!u) return { error: 'Γράψε το λινκ.' };
+      if (u.length > 300) return { error: 'Το λινκ είναι υπερβολικά μεγάλο.' };
+      if (/\s|[\u0000-\u001f\u007f<>"'`\\]/.test(u)) return { error: 'Το λινκ έχει κενά ή περίεργους χαρακτήρες.' };
+      let p;
+      try { p = new URL(u); } catch (e) { return { error: 'Το λινκ δεν είναι σωστό. Πρέπει να αρχίζει με https://' }; }
+      if (p.protocol !== 'https:') return { error: 'Το λινκ πρέπει να αρχίζει με https://' };
+      if (p.username || p.password) return { error: 'Το λινκ δεν πρέπει να έχει όνομα χρήστη ή κωδικό μέσα.' };
+      if (/^https:\/\/[^/?#]*[^\u0000-\u007f]/i.test(u) || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(p.hostname)) return { error: 'Το όνομα του διακομιστή δεν είναι σωστό (μόνο λατινικά γράμματα, αριθμοί και τελείες).' };
+      if (s && s.kind === 'base') {
+        if (p.search) return { error: 'Μια βάση δεν μπορεί να έχει παραμέτρους (με «?»): χρειάζεται διαδρομή που τελειώνει σε «/».' };
+        u = u.split('#')[0];
+        if (!u.endsWith('/')) u += '/';
+      }
+      return { url: u };
+    }
+    function read() {
+      const out = {};
+      if (EMBEDDED) return out;
+      let j = null;
+      try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { j = null; }
+      if (j && j.v === 1 && j.o && typeof j.o === 'object') {
+        for (const id of Object.keys(j.o)) { const s = byId[id], c = s && check(j.o[id], s); if (c && c.url && c.url !== s.url) out[id] = c.url; }   // a saved link that is no longer valid is ignored
+      }
+      return out;
+    }
+    let ov = read();
+    const save = () => {
+      try { if (Object.keys(ov).length) localStorage.setItem(KEY, JSON.stringify({ v: 1, o: ov })); else localStorage.removeItem(KEY); } catch (e) { /* storage off: the change lasts until the page closes */ }
+    };
+    const get = id => ov[id] || (byId[id] ? byId[id].url : '');
+    return {
+      list: group => list.filter(s => (s.group || 'legislation') === group),
+      byId: id => byId[id],
+      get,
+      isOv: id => !!ov[id],
+      any: () => Object.keys(ov).length > 0,
+      check,
+      set(id, raw) {
+        const s = byId[id];
+        if (!s) return { error: 'Άγνωστη πηγή.' };
+        const c = check(raw, s);
+        if (c.error) return c;
+        if (c.url === s.url) delete ov[id]; else ov[id] = c.url;
+        save();
+        return { url: c.url };
+      },
+      reset(id) { delete ov[id]; save(); },
+      resetAll() { ov = {}; save(); },
+      pdfBase: () => get('fek_pdf'),
+      eli: key => `${get('eurlex')}${key}/oj`,
+      // the links of the calculator's sources (RULES.sources[i]) follow the sources of the group «rules»
+      rules(i, fallback) { const s = list.find(x => x.group === 'rules' && x.index === i); return s ? get(s.id) : fallback; },
+      // the registry file as it must be written in GitHub so that the changes of this device count for everyone
+      file() {
+        return JSON.stringify({ version: SOURCES_DATA.version, about: SOURCES_DATA.about, repo: SOURCES_DATA.repo, file: SOURCES_DATA.file, sources: list.map(s => Object.assign({}, s, { url: get(s.id) })) }, null, 2) + '\n';
+      },
+      editUrl: () => `https://github.com/${SOURCES_DATA.repo}/edit/main/${SOURCES_DATA.file}`
+    };
+  })();
+  // the links that are written into the page once (the others read SRC when they are drawn). When a base changes, the
+  // links already on the screen move to the new one at once.
+  let srcApplied = null;
+  function applySources() {
+    const now = { fek_pdf: SRC.get('fek_pdf'), eurlex: SRC.get('eurlex') };
+    if (MAN) MAN.pdf_base = now.fek_pdf;
+    if (srcApplied) {
+      for (const k of Object.keys(now)) {
+        if (srcApplied[k] === now[k]) continue;
+        for (const a of document.querySelectorAll('a[href]')) { const h = a.getAttribute('href'); if (h.startsWith(srcApplied[k])) a.setAttribute('href', now[k] + h.slice(srcApplied[k].length)); }
+      }
+    }
+    srcApplied = now;
+    const a = $('srccorpus');
+    if (a) { a.href = SRC.get('corpus'); a.textContent = SRC.get('corpus').replace(/\/+$/, '').split('/').pop() || 'legalize-gr'; }
+  }
+
   const AIM = [
     { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5: προσεκτικές απαντήσεις (προτείνεται)', short: 'Sonnet 5.5', inp: 2, out: 10 },
     { id: 'claude-haiku-5-5', label: 'Haiku 5.5: γρήγορο και πολύ φθηνό', short: 'Haiku 5.5', inp: 0.1, out: 0.5 },
@@ -2853,7 +2968,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       if (year < 1950 || year > 2100) continue;
       const key = `${typ}/${year}/${no}`;
       const lab = `${typ === 'reg' ? 'Κανονισμός' : typ === 'dir' ? 'Οδηγία' : 'Απόφαση'} (${mark === 'EU' ? 'ΕΕ' : mark === 'EC' ? 'ΕΚ' : mark === 'EEC' ? 'ΕΟΚ' : mark}) ${m[3]}/${m[4]}`;
-      add('eu:' + key, { kind: 'EU', d: -1, label: lab, eli: `https://eur-lex.europa.eu/eli/${key}/oj` }, m.index, docArts(text, m.index, m.index + m[0].length));
+      add('eu:' + key, { kind: 'EU', d: -1, label: lab, eli: SRC.eli(key) }, m.index, docArts(text, m.index, m.index + m[0].length));
       if (EU_KIN[key]) { const d = target(EU_KIN[key]); if (d >= 0) add('d' + d, { kind: 'CODE', d, label: DOCS[d].t.replace(/ — ενοποιημένο κείμενο$/, ''), via: lab }, m.index, []); }
     }
     for (const m of text.matchAll(D_FEK)) {
@@ -4265,12 +4380,64 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('admpwa').hidden = !!DESK;
     $('admfinfo').hidden = true;
   }
+  // ---- sources
+  function admSrc() {
+    const st = SOURCES_DATA.items || {}, checked = SOURCES_DATA.checked;
+    const badge = s => {
+      const r = checked && st[s.id];
+      return !r ? '' : r.ok === true ? '<span class="bd g">απαντάει</span>' : r.ok === false ? '<span class="bd k">δεν απαντάει</span>' : '<span class="bd w">αρνείται τον αυτόματο έλεγχο</span>';
+    };
+    const one = s => {
+      const ov = SRC.isOv(s.id), r = checked && st[s.id];
+      return `<li data-id="${esc(s.id)}"><div class="sxh"><b>${esc(s.title)}</b>${ov ? '<span class="bd c">αλλαγμένο εδώ</span>' : ''}${badge(s)}</div>` +
+        (s.desc ? `<small>${esc(s.desc)}</small>` : '') +
+        `<code class="sxu">${esc(SRC.get(s.id))}</code>` +
+        (ov ? `<small>Αρχικό λινκ: ${esc(s.url)}</small>` : '') +
+        (r && r.ok !== true ? `<small>${esc(r.note || '')}</small>` : '') +
+        `<div class="sxa"><button type="button" data-sa="open">${s.sample ? 'Άνοιγμα δείγματος' : 'Άνοιγμα'}</button><button type="button" data-sa="edit">Αλλαγή</button><button type="button" data-sa="reset"${ov ? '' : ' disabled'}>Επαναφορά</button></div>` +
+        `<div class="sxe" hidden><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Νέο λινκ: ${esc(s.title)}"><p class="err" role="alert"></p><div class="sxa"><button type="button" class="pri" data-sa="save">Αποθήκευση</button><button type="button" data-sa="cancel">Ακύρωση</button></div></div></li>`;
+    };
+    $('srcl1').innerHTML = SRC.list('legislation').map(one).join('');
+    $('srcl2').innerHTML = SRC.list('rules').map(one).join('');
+    $('srcnote').textContent = (checked ? `Τελευταίος αυτόματος έλεγχος των λινκ: ${fmtDate(checked)} ${checked.slice(11)} (ώρα UTC), κατά το χτίσιμο της σελίδας.` : 'Τα λινκ δεν ελέγχθηκαν αυτόματα σε αυτό το χτίσιμο της σελίδας.') +
+      ' Η αλλαγή ενός λινκ εδώ ισχύει αμέσως, για όλους τους χρήστες αυτής της συσκευής.';
+    $('srcjson').value = SRC.file();
+    $('srcreset').disabled = !SRC.any();
+    $('srcgh').href = SRC.editUrl();
+  }
+  function srcSave(li) {
+    const id = li.dataset.id, inp = li.querySelector('.sxe input'), err = li.querySelector('.sxe .err');
+    const r = SRC.set(id, inp.value);
+    if (r.error) { err.textContent = r.error; inp.focus(); return; }
+    applySources();
+    admSrc();
+    admSay('Αποθηκεύτηκε. Ισχύει αμέσως σε αυτή τη συσκευή.', 'ok');
+  }
+  $('adm-src').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sa]');
+    if (!b) return;
+    const li = b.closest('li'), id = li.dataset.id, s = SRC.byId(id);
+    const box = li.querySelector('.sxe'), inp = box.querySelector('input');
+    if (b.dataset.sa === 'open') window.open(SRC.get(id) + (s.sample || ''), '_blank', 'noopener');
+    else if (b.dataset.sa === 'edit') { box.hidden = false; box.querySelector('.err').textContent = ''; inp.value = SRC.get(id); inp.focus(); inp.select(); }
+    else if (b.dataset.sa === 'cancel') box.hidden = true;
+    else if (b.dataset.sa === 'save') srcSave(li);
+    else if (b.dataset.sa === 'reset') { SRC.reset(id); applySources(); admSrc(); admSay('Επανήλθε το αρχικό λινκ.', 'ok'); }
+  });
+  $('adm-src').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('.sxe input')) { e.preventDefault(); srcSave(e.target.closest('li')); }
+    else if (e.key === 'Escape' && e.target.matches('.sxe input')) { e.preventDefault(); e.stopPropagation(); e.target.closest('.sxe').hidden = true; }   // closes only the box, not the whole dialog
+  });
+  $('srccopy').addEventListener('click', e => copyText(e.currentTarget, SRC.file(), 'Αντιγράφηκε'));
+  $('srcreset').addEventListener('click', () => { SRC.resetAll(); applySources(); admSrc(); admSay('Όλα τα λινκ επανήλθαν στα αρχικά.', 'ok'); });
+
   function openAdm(tab) {
     if (!AUTH.on || !AUTH.isAdmin()) { openAcc('Τις ρυθμίσεις διαχειριστή τις ανοίγει μόνο ο διαχειριστής.'); return; }
     admUsers();
     admLook();
     admFeat();
     admUpd();
+    admSrc();
     admTab(tab || 'users');
     if (!ADMD.open) { if (ADMD.showModal) ADMD.showModal(); else ADMD.setAttribute('open', ''); }
   }
@@ -4607,6 +4774,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       $('ylast').textContent = newest.d.slice(0, 4);
     }
     if (MAN.built) $('built').textContent = fmtDate(MAN.built);
+    applySources();   // links of the sources that the administrator may have changed on this device
     // AI: the search by meaning needs its data in the build; the answers need the open internet (not inside another
     // page); the administrator may have switched either off
     $('semon').checked = S.sem;

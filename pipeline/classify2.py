@@ -137,6 +137,24 @@ for name in files:
     head = body[:9000]
     low = norm(head)
     aligned = len(low) == len(head)
+    offs = None
+    if not aligned:
+        # a stray «İ» (dotted capital I) lowercases to two characters, so `low` is longer than `head`: map every position of
+        # `low` back to the character of `head` that produced it, to cut the title from the original text (with its accents
+        # and capitals) and not from the normalised one
+        offs = []
+        for j, ch in enumerate(head):
+            offs.extend([j] * len(ch.lower()))
+        if len(offs) != len(low):
+            offs = None
+
+    def cut(a, b):
+        if aligned:
+            return head[a:b]
+        if offs is None:
+            return low[a:b]
+        return head[offs[a] if a < len(offs) else len(head):offs[b] if b < len(offs) else len(head)]
+
     law_no, title = "", ""
     for rx in HEAD_RES:
         m = rx.search(low)
@@ -145,14 +163,12 @@ for name in files:
             start = m.end()
             e = END_RE.search(low, start)
             end = e.start() if e else min(start + 700, len(low))
-            seg = head[start:end] if aligned else low[start:end]
-            title = clean(seg)[:500]
+            title = clean(cut(start, end))[:500]
             break
     if not title:
         mi = ISSUE_RE.search(low)
         start = mi.end() if mi else 0
-        seg = head[start:start + 500] if aligned else low[start:start + 500]
-        title = clean(seg)[:300]
+        title = clean(cut(start, start + 500))[:300]
     nt = norm(title)
     nb = norm(body)
     chars = len(body)
