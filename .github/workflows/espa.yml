@@ -1,0 +1,52 @@
+name: ΕΣΠΑ και επιδόματα: ανανέωση στοιχείων
+
+# Διαβάζει τις επίσημες πηγές (espa.gr, ΟΠΣΚΕ, ΔΥΠΑ, ΟΠΕΚΑ κ.ά.), βρίσκει τι άλλαξε και ανεβάζει τα στοιχεία στο κλαδί
+# «espa-data» (ένα μόνο commit, χωρίς ιστορικό). Η εφαρμογή τα διαβάζει από εκεί και ενημερώνεται χωρίς νέα έκδοση.
+# Με push στο espa/ κάνει δοκιμή των πηγών και αποθηκεύει δείγματα στο κλαδί «espa-debug», για να γράφονται οι αναγνώστες
+# πάνω σε πραγματικές σελίδες.
+on:
+  push:
+    branches: [main]
+    paths: ["espa/**"]
+  schedule:
+    - cron: "17 5,13 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "update = κανονική ανανέωση, discover = δοκιμή των πηγών"
+        type: choice
+        options: [update, discover]
+        default: update
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: espa-update
+  cancel-in-progress: false
+
+env:
+  MODE: ${{ github.event_name == 'push' && 'discover' || inputs.mode || 'update' }}
+
+jobs:
+  espa:
+    name: Στοιχεία ΕΣΠΑ
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Δοκιμή των πηγών
+        if: env.MODE == 'discover'
+        run: python3 -I espa/discover.py "$RUNNER_TEMP/out"
+
+      - name: Αποθήκευση των δειγμάτων (κλαδί espa-debug)
+        if: env.MODE == 'discover'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ingest/gh_commit.py --orphan --root "$RUNNER_TEMP/out" espa-debug "Δείγματα πηγών ($(date +%F))"
