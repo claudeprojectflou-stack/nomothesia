@@ -71,6 +71,90 @@ window.nomoTheme = function (t) {
   st.setProperty('--glow', 'hsl(' + Math.round(h) + ' ' + s + '% 55% / .3)');
 };
 try { if (window.top === window) window.nomoTheme(JSON.parse(localStorage.getItem('nomothesia-admin') || 'null')); } catch (e) { /* defaults */ }
+// Εμφάνιση για όλους (όχι μόνο για τον διαχειριστή): ένταση γραμμάτων και ζουμ. Αποθηκεύονται σε αυτή τη συσκευή και ισχύουν πριν
+// ζωγραφιστεί η σελίδα. Ένταση 0 = όπως πριν, 1 = πιο έντονα γράμματα (προεπιλογή), 2 = πολύ έντονα. Το ζουμ είναι CSS zoom: τα media
+// queries μετράνε το πλάτος ΜΕΤΑ το ζουμ (ώστε η σελίδα να διατάσσεται σαν σε στενότερη οθόνη) και οι μονάδες vw/vh διορθώνονται με το --z.
+window.nomoView = (function () {
+  var KEY = 'nomothesia-look', STEPS = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  var de = document.documentElement, st = { ink: 1, zoom: 1 }, cur = 1, orig = new WeakMap(), subs = [], can = false;
+  // zoom is offered only where it works as the standard says: rectangles in screen pixels, offsetWidth in the pixels of the zoomed page
+  try {
+    if (window.CSS && CSS.supports && CSS.supports('zoom', '1.1')) {
+      var pr = document.createElement('div');
+      pr.style.cssText = 'position:absolute;left:0;top:0;width:100px;height:10px;visibility:hidden;zoom:2';
+      de.appendChild(pr);
+      can = pr.offsetWidth === 100 && Math.abs(pr.getBoundingClientRect().width - 200) < 1;
+      de.removeChild(pr);
+    }
+  } catch (e) { can = false; }
+  try {
+    var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (v && (v.ink === 0 || v.ink === 1 || v.ink === 2)) st.ink = v.ink;
+    if (v && STEPS.indexOf(v.zoom) >= 0) st.zoom = v.zoom;
+  } catch (e) { /* defaults */ }
+  var width = function () { return window.innerWidth || de.clientWidth || 1024; };
+  // the biggest zoom that still leaves a usable page: after the zoom the page is still 300px wide on a phone and 760px on a bigger screen
+  var cap = function () { var w = width(); return Math.min(2, Math.max(1, w / (w < 700 ? 300 : 760))); };
+  // a media query as it must read when the page is zoomed by z: «max-width:640px» means 640px AFTER the zoom
+  var scaled = function (s, z) {
+    return z === 1 ? s : s.replace(/(min|max)-(width|height)\s*:\s*(\d*\.?\d+)px/g, function (m, a, d, n) {
+      var x = a === 'min' ? (n - 1) * z + 1 : n * z;
+      return a + '-' + d + ': ' + Math.round(x * 100) / 100 + 'px';
+    });
+  };
+  function walk(rules, z) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.media && r.cssRules) {
+        var o = orig.get(r);
+        if (o === undefined) { o = r.media.mediaText; orig.set(r, o); }
+        var s = scaled(o, z);
+        if (r.media.mediaText !== s) r.media.mediaText = s;
+      }
+      if (r.cssRules) walk(r.cssRules, z);
+    }
+  }
+  function mq() {
+    var ss = document.styleSheets;
+    for (var i = 0; i < ss.length; i++) { var rs; try { rs = ss[i].cssRules; } catch (e) { continue; } if (rs) walk(rs, cur); }
+  }
+  function apply(force) {
+    var z = !can ? 1 : st.zoom <= 1 ? st.zoom : Math.min(st.zoom, cap());
+    de.setAttribute('data-ink', String(st.ink));
+    if (z === cur && !force) return;
+    cur = z;
+    de.style.zoom = z === 1 ? '' : String(z);
+    de.style.setProperty('--z', String(z));
+    window.nomoZoom = z;
+    mq();
+    for (var i = 0; i < subs.length; i++) { try { subs[i](); } catch (e) { /* a listener must not stop the others */ } }
+  }
+  var raf = 0;
+  window.addEventListener('resize', function () { if (st.zoom > 1 && !raf) raf = requestAnimationFrame(function () { raf = 0; apply(); }); });
+  document.addEventListener('DOMContentLoaded', mq);
+  window.addEventListener('load', mq);
+  // the style sheets arrive while the page is still being read: fix their media queries as soon as each one is there
+  try {
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) for (var j = 0; j < list[i].addedNodes.length; j++) { var n = list[i].addedNodes[j]; if (n.nodeName === 'STYLE' || n.nodeName === 'LINK') { if (cur !== 1) mq(); return; } }
+    });
+    mo.observe(de, { childList: true, subtree: true });
+    window.addEventListener('load', function () { mo.disconnect(); });
+  } catch (e) { /* DOMContentLoaded does it */ }
+  apply(true);
+  return {
+    steps: STEPS, can: can,
+    get: function () { return { ink: st.ink, zoom: st.zoom, applied: cur, cap: cap(), can: can, steps: STEPS }; },
+    set: function (p) {
+      if (p && (p.ink === 0 || p.ink === 1 || p.ink === 2)) st.ink = p.ink;
+      if (p && STEPS.indexOf(p.zoom) >= 0) st.zoom = p.zoom;
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* kept for this visit only */ }
+      apply();
+    },
+    q: function (s) { return scaled(s, cur); },
+    on: function (f) { subs.push(f); }
+  };
+})();
 </script>
 <title>Νομοθεσία ανά επάγγελμα</title>
 <meta name="claude:search" content="Μηχανή αναζήτησης στην ελληνική νομοθεσία (ΦΕΚ Α΄ 2000–2026) ανά επάγγελμα (λογιστής, δικηγόρος, μηχανικός, πολεοδομία, αρχαιολόγος), ανά θέμα (κτηματολόγιο, φόροι, παραβάσεις, επιδόματα, web, apps και κρυπτοστοιχεία) και ανά συμβάν της ζωής ή της επιχείρησης (κληρονομιά, αγορά ακινήτου, διαζύγιο, απόλυση, τροχαίο, σύνταξη, χρέη, ίδρυση εταιρείας κ.ά.). Δείχνει και το δίκτυο των νόμων: ποιους νόμους αναφέρει κάθε νόμος, ποιοι τον αναφέρουν και ποιοι τον τροποποίησαν, σε γράφημα και λίστες, με συνδέσμους μέσα στο κείμενο των άρθρων. Μπλε μπάντα με κάρτες με εικονίδια, μεγάλο λευκό πεδίο αναζήτησης και μαίανδρο, αποτελέσματα σε λευκό από κάτω· μοιάζει με νομική βάση δεδομένων.">
@@ -88,11 +172,18 @@ html,body{background:var(--bg,light-dark(#ffffff,#000000))}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:dark;--grn:light-dark(#0f7a55,#3fbf8f);--pur:light-dark(#7a3fb3,#b48be6);--amb:light-dark(#a86200,#f2b54a);--bg:light-dark(#ffffff,#000000);--bg2:light-dark(#ffffff,#0a0a0a);--card:light-dark(#ffffff,#070707);--card2:light-dark(#f7f7f7,#0e0e0e);--ink:light-dark(#151515,#f2f2f2);--title:light-dark(#000000,#ffffff);--mute:light-dark(#5c5c5c,#9a9a9a);--faint:light-dark(#808080,#7c7c7c);--faint2:light-dark(#a6a6a6,#5c5c5c);--line:light-dark(rgba(0,0,0,.11),rgba(255,255,255,.13));--line2:light-dark(rgba(0,0,0,.26),rgba(255,255,255,.32));--soft:light-dark(#f6f6f6,#060606);--tint:light-dark(#f1f1f1,#121212);--glass:light-dark(rgba(0,0,0,.025),rgba(255,255,255,.05));--blue:light-dark(#111111,#f2f2f2);--onblue:light-dark(#ffffff,#0a0a0a);--pri1:light-dark(#2e2e2e,#ffffff);--pri2:light-dark(#1b1b1b,#e7e7e7);--pri3:light-dark(#080808,#cfcfcf);--onpri:light-dark(#ffffff,#111111);--prihi:light-dark(rgba(255,255,255,.16),rgba(255,255,255,.95));--ghost:light-dark(rgba(0,0,0,.22),rgba(198,198,198,.55));--gh1:light-dark(rgba(0,0,0,.02),rgba(255,255,255,.12));--gh2:light-dark(rgba(0,0,0,.01),rgba(150,170,200,.1));--glow:light-dark(rgba(110,125,150,.18),rgba(170,185,210,.22));--glow2:light-dark(rgba(110,125,150,.07),rgba(255,255,255,.06));--wmk:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.028));--ring:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));--shadow:light-dark(rgba(0,0,0,.08),rgba(0,0,0,.55));--b1:light-dark(#2a2a2a,#161616);--b2:light-dark(#161616,#0c0c0c);--b3:light-dark(#0c0c0c,#050505);--red:#d4331f;--mark:light-dark(#ffe17a,rgba(255,255,255,.24));--markink:light-dark(#141414,#ffffff);--gut:max(5vw,16px);--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:var(--sans);--ital:"Noto Serif Display",Georgia,"Times New Roman",serif}
+:root{color-scheme:dark;--grn:light-dark(#0f7a55,#3fbf8f);--pur:light-dark(#7a3fb3,#b48be6);--amb:light-dark(#a86200,#f2b54a);--bg:light-dark(#ffffff,#000000);--bg2:light-dark(#ffffff,#0a0a0a);--card:light-dark(#ffffff,#070707);--card2:light-dark(#f7f7f7,#0e0e0e);--ink:light-dark(#151515,#f2f2f2);--title:light-dark(#000000,#ffffff);--mute:light-dark(#5c5c5c,#9a9a9a);--faint:light-dark(#808080,#7c7c7c);--faint2:light-dark(#a6a6a6,#5c5c5c);--line:light-dark(rgba(0,0,0,.11),rgba(255,255,255,.13));--line2:light-dark(rgba(0,0,0,.26),rgba(255,255,255,.32));--soft:light-dark(#f6f6f6,#060606);--tint:light-dark(#f1f1f1,#121212);--glass:light-dark(rgba(0,0,0,.025),rgba(255,255,255,.05));--blue:light-dark(#111111,#f2f2f2);--onblue:light-dark(#ffffff,#0a0a0a);--pri1:light-dark(#2e2e2e,#ffffff);--pri2:light-dark(#1b1b1b,#e7e7e7);--pri3:light-dark(#080808,#cfcfcf);--onpri:light-dark(#ffffff,#111111);--prihi:light-dark(rgba(255,255,255,.16),rgba(255,255,255,.95));--ghost:light-dark(rgba(0,0,0,.22),rgba(198,198,198,.55));--gh1:light-dark(rgba(0,0,0,.02),rgba(255,255,255,.12));--gh2:light-dark(rgba(0,0,0,.01),rgba(150,170,200,.1));--glow:light-dark(rgba(110,125,150,.18),rgba(170,185,210,.22));--glow2:light-dark(rgba(110,125,150,.07),rgba(255,255,255,.06));--wmk:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.028));--ring:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));--shadow:light-dark(rgba(0,0,0,.08),rgba(0,0,0,.55));--b1:light-dark(#2a2a2a,#161616);--b2:light-dark(#161616,#0c0c0c);--b3:light-dark(#0c0c0c,#050505);--red:#d4331f;--mark:light-dark(#ffe17a,rgba(255,255,255,.24));--markink:light-dark(#141414,#ffffff);--gut:max(calc(5 * var(--vw)),16px);--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:var(--sans);--ital:"Noto Serif Display",Georgia,"Times New Roman",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ένταση γραμμάτων (Εμφάνιση): 1 = προεπιλογή, πιο σκούρα δευτερεύοντα κείμενα και πιο γεμάτη γραφή· 0 = όπως ήταν· 2 = μέγιστη αντίθεση */
+:root,:root[data-ink="1"]{--ink:light-dark(#0b0b0b,#fafafa);--mute:light-dark(#2e2e2e,#d0d0d0);--faint:light-dark(#4a4a4a,#b3b3b3);--faint2:light-dark(#666666,#8f8f8f);--bw:500;--bw5:600}
+:root[data-ink="0"]{--ink:light-dark(#151515,#f2f2f2);--mute:light-dark(#5c5c5c,#9a9a9a);--faint:light-dark(#808080,#7c7c7c);--faint2:light-dark(#a6a6a6,#5c5c5c);--bw:400;--bw5:500}
+:root[data-ink="2"]{--ink:light-dark(#000000,#ffffff);--mute:light-dark(#1a1a1a,#ededed);--faint:light-dark(#333333,#d6d6d6);--faint2:light-dark(#4d4d4d,#b3b3b3);--bw:600;--bw5:600}
+:root:not([data-ink="0"]) body{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+/* ζουμ: το --z το βάζει το nomoView· το vw/vh μέσα στη σελίδα με ζουμ μετράει το μέγεθος της οθόνης, όχι της σελίδας */
+:root{--z:1;--vw:calc(1vw / var(--z));--vh:calc(1vh / var(--z))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--sans);font-weight:var(--bw);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 h1,h2,h3{margin:0;font-weight:600}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -101,7 +192,7 @@ svg{display:block}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(32px,calc(4.5 * var(--vw)),64px);padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -111,31 +202,31 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 
 <style>
 /* ---- the top: black, a soft light in the corner, the search in the middle (the look of flou-ad-sorter) */
-.hero{position:relative;isolation:isolate;overflow:clip;color:var(--ink);background:radial-gradient(60% 62% at 4% -10%,var(--glow),transparent 66%),radial-gradient(40% 46% at 100% -8%,var(--glow2),transparent 70%),var(--bg);padding:0 max(var(--gut),env(safe-area-inset-right,0px)) clamp(40px,5vw,64px) max(var(--gut),env(safe-area-inset-left,0px))}
-.hero::before{content:"";position:absolute;z-index:-1;left:-14%;right:-14%;top:clamp(120px,15vw,210px);height:clamp(240px,30vw,440px);border:1px solid var(--line);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;-webkit-mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000);mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000);pointer-events:none}
-.wmk{position:absolute;z-index:-1;right:-2vw;top:-6vw;font:italic 400 clamp(300px,36vw,600px)/1 var(--ital);color:var(--wmk);pointer-events:none;user-select:none}
+.hero{position:relative;isolation:isolate;overflow:clip;color:var(--ink);background:radial-gradient(60% 62% at 4% -10%,var(--glow),transparent 66%),radial-gradient(40% 46% at 100% -8%,var(--glow2),transparent 70%),var(--bg);padding:0 max(var(--gut),env(safe-area-inset-right,0px)) clamp(40px,calc(5 * var(--vw)),64px) max(var(--gut),env(safe-area-inset-left,0px))}
+.hero::before{content:"";position:absolute;z-index:-1;left:-14%;right:-14%;top:clamp(120px,calc(15 * var(--vw)),210px);height:clamp(240px,calc(30 * var(--vw)),440px);border:1px solid var(--line);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;-webkit-mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000);mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000);pointer-events:none}
+.wmk{position:absolute;z-index:-1;right:calc(-2 * var(--vw));top:calc(-6 * var(--vw));font:italic 400 clamp(300px,calc(36 * var(--vw)),600px)/1 var(--ital);color:var(--wmk);pointer-events:none;user-select:none}
 .in{display:flex;flex-direction:column;max-width:1240px;margin:0 auto}
 .nav{order:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;animation:up .6s both}
 .brand{display:flex;align-items:center;gap:11px;padding:4px 0;color:var(--ink);text-decoration:none}
 .tile{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--title);color:var(--bg);font:italic 400 24px/1 var(--ital)}
 .bt b{display:block;font:600 15px/1.1 var(--sans);letter-spacing:-.01em;color:var(--title)}
 .bt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.1;color:var(--faint)}
-.nr{display:flex;align-items:center;gap:clamp(14px,2vw,26px);font:500 13.5px/1 var(--sans)}
+.nr{display:flex;align-items:center;gap:clamp(14px,calc(2 * var(--vw)),26px);font:var(--bw5) 13.5px/1 var(--sans)}
 .nr a{padding:14px 0;color:var(--mute);text-decoration:none;transition:color .2s}
 .nr a:hover{color:var(--ink)}
-.hbadge{order:1;align-self:center;display:inline-flex;align-items:center;gap:8px;margin:clamp(30px,4.6vw,60px) 0 0;padding:7px 15px 7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font-size:13px;line-height:1.2;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:up .7s .04s both}
+.hbadge{order:1;align-self:center;display:inline-flex;align-items:center;gap:8px;margin:clamp(30px,calc(4.6 * var(--vw)),60px) 0 0;padding:7px 15px 7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font-size:13px;line-height:1.2;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:up .7s .04s both}
 .hbadge svg{flex:none;width:14px;height:14px;fill:currentColor}
-.hero h1{order:1;align-self:center;max-width:17em;margin:18px 0 0;text-align:center;font:500 clamp(34px,4.6vw,60px)/1.07 var(--sans);letter-spacing:-.045em;color:var(--title);text-wrap:balance;animation:up .7s .08s both}
+.hero h1{order:1;align-self:center;max-width:17em;margin:18px 0 0;text-align:center;font:var(--bw5) clamp(34px,calc(4.6 * var(--vw)),60px)/1.07 var(--sans);letter-spacing:-.045em;color:var(--title);text-wrap:balance;animation:up .7s .08s both}
 .hero h1 em{font:italic 400 1.04em/1 var(--ital);letter-spacing:-.015em;color:var(--mute)}
-.lede{order:1;align-self:center;max-width:38em;margin:16px 0 0;text-align:center;font-size:clamp(15px,1.15vw,17px);line-height:1.55;letter-spacing:-.01em;color:var(--mute);text-wrap:balance;animation:up .7s .14s both}
+.lede{order:1;align-self:center;max-width:38em;margin:16px 0 0;text-align:center;font-size:clamp(15px,calc(1.15 * var(--vw)),17px);line-height:1.55;letter-spacing:-.01em;color:var(--mute);text-wrap:balance;animation:up .7s .14s both}
 #sf,#micst,#load,#aim,.docrow,#ex,.tip{order:2}
-#sf{align-self:center;width:min(100%,880px);display:flex;align-items:center;gap:8px;margin-top:clamp(26px,3vw,36px);padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px var(--shadow);animation:up .7s .2s both;transition:border-color .2s,box-shadow .2s}
+#sf{align-self:center;width:min(100%,880px);display:flex;align-items:center;gap:8px;margin-top:clamp(26px,calc(3 * var(--vw)),36px);padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px var(--shadow);animation:up .7s .2s both;transition:border-color .2s,box-shadow .2s}
 #sf:focus-within{border-color:var(--line2);box-shadow:0 0 0 4px var(--ring),0 24px 60px var(--shadow)}
 .si{flex:none;width:20px;height:20px;color:var(--faint);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.scope{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:500 13.5px/1.2 var(--sans)}
+.scope{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:var(--bw5) 13.5px/1.2 var(--sans)}
 #q{flex:1;height:50px;padding:0 4px;border:0;background:none;outline:none;color:var(--ink);font-size:17px;letter-spacing:-.01em}
 #q::placeholder{color:var(--faint)}
-#go{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:1px solid var(--pri1);border-radius:10px;background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);font:500 15px/1 var(--sans);letter-spacing:-.01em;box-shadow:inset 0 1px 0 var(--prihi);transition:filter .2s,transform .15s}
+#go{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:1px solid var(--pri1);border-radius:10px;background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);font:var(--bw5) 15px/1 var(--sans);letter-spacing:-.01em;box-shadow:inset 0 1px 0 var(--prihi);transition:filter .2s,transform .15s}
 #go:hover{filter:brightness(1.07)}
 #go:active{transform:scale(.97)}
 #go svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -148,19 +239,19 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 #ex button{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font-size:13.5px;transition:background-color .2s,border-color .2s}
 #ex button:hover{border-color:var(--line2);background:var(--card2)}
 .tip{align-self:center;max-width:72ch;margin:14px 0 0;text-align:center;font-size:13.5px;line-height:1.5;color:var(--faint);animation:up .7s .34s both}
-.stats{order:3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px;margin:clamp(36px,4.4vw,56px) 0 0;padding:20px 0 0;border-top:1px solid var(--line);list-style:none;font-size:13.5px;line-height:1.3;color:var(--mute);animation:up .7s .38s both}
+.stats{order:3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px;margin:clamp(36px,calc(4.4 * var(--vw)),56px) 0 0;padding:20px 0 0;border-top:1px solid var(--line);list-style:none;font-size:13.5px;line-height:1.3;color:var(--mute);animation:up .7s .38s both}
 .stats li{display:flex;align-items:center;gap:8px}
 .stats li svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .stats b{flex:none;font:600 14px/1 var(--sans);color:var(--title);font-variant-numeric:tabular-nums}
-#profs{order:4;display:grid;gap:22px;margin-top:clamp(30px,3.6vw,44px)}
-.pgl{margin:0 0 12px;font:400 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+#profs{order:4;display:grid;gap:22px;margin-top:clamp(30px,calc(3.6 * var(--vw)),44px)}
+.pgl{margin:0 0 12px;font:var(--bw) 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .pgg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .pr{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:11px;align-items:center;padding:15px 15px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;animation:up .6s both;animation-delay:calc(.4s + var(--i)*30ms);transition:background-color .2s,border-color .2s,transform .2s cubic-bezier(.4,0,.2,1)}
 .pr:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-2px)}
 .pr:active{transform:scale(.98)}
 .pi{grid-row:1;grid-column:1;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--glass);color:var(--ink);transition:background-color .2s,color .2s,border-color .2s}
 .pi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pr b{grid-row:1;grid-column:2;font:500 clamp(15px,1.3vw,16.5px)/1.2 var(--sans);letter-spacing:-.01em;color:var(--title);overflow-wrap:anywhere;hyphens:auto}
+.pr b{grid-row:1;grid-column:2;font:var(--bw5) clamp(15px,calc(1.3 * var(--vw)),16.5px)/1.2 var(--sans);letter-spacing:-.01em;color:var(--title);overflow-wrap:anywhere;hyphens:auto}
 .pd{grid-row:2;grid-column:1/-1;align-self:start;margin-top:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.45;color:var(--mute)}
 .pr small{grid-row:3;grid-column:1/-1;margin-top:9px;font-size:12.5px;line-height:1.35;color:var(--faint);font-variant-numeric:tabular-nums}
 .ck{position:absolute;top:6px;left:38px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--onblue);color:var(--blue);box-shadow:0 0 0 2px var(--blue);opacity:0;transform:scale(.5);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
@@ -176,14 +267,14 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 .pr[aria-pressed=true] .pd{color:color-mix(in srgb,var(--onblue) 72%,transparent)}
 .pr[aria-pressed=true] small{color:color-mix(in srgb,var(--onblue) 58%,transparent)}
 .pr[aria-pressed=true] .ck{opacity:1;transform:none}
-#peek{order:5;align-self:center;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:18px;padding:0;border:0;background:none;color:var(--ink);font:500 14.5px/1.3 var(--sans);text-align:left}
+#peek{order:5;align-self:center;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:18px;padding:0;border:0;background:none;color:var(--ink);font:var(--bw5) 14.5px/1.3 var(--sans);text-align:left}
 #peek i{flex:none;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--glass);transition:transform .25s}
 #peek:hover i{transform:translateY(2px)}
 #peek svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:1079px){
 .pgg{gap:10px}
 .pr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-items:start;padding:12px 12px 11px}
-.pr b{grid-row:2;grid-column:1;margin-top:10px;font-size:clamp(14px,1.75vw,15px)}
+.pr b{grid-row:2;grid-column:1;margin-top:10px;font-size:clamp(14px,calc(1.75 * var(--vw)),15px)}
 .pd,.pr small{display:none}
 .ck{top:10px;left:auto;right:10px}
 .pr-all{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto;align-items:center;padding:9px 40px 9px 12px}
@@ -200,7 +291,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 .nr a[href="#notes"],.nr a[href="#how"]{display:none}
 .bt small{display:none}
 .hbadge{margin-top:24px;font-size:12.5px}
-.hero h1{margin-top:14px;font-size:clamp(31px,9vw,40px)}
+.hero h1{margin-top:14px;font-size:clamp(31px,calc(9 * var(--vw)),40px)}
 .lede{font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:28px;padding-top:16px;font-size:12.5px}
 .stats li{align-items:flex-start}
@@ -235,7 +326,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <div class="in">
 <nav class="nav" aria-label="Κύρια">
 <a class="brand" href="#top"><span class="tile" aria-hidden="true">§</span><span class="bt"><b>Νομοθεσία</b><small>ΦΕΚ Α΄ 2000–<span id="ylast">2026</span></small></span></a>
-<div class="nr"><button type="button" class="nrb" id="espab" aria-label="Ειδοποιήσεις ΕΣΠΑ" title="Ειδοποιήσεις για προγράμματα και επιδοτήσεις"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5zM10 19.5a2 2 0 0 0 4 0"/></svg><span>Ειδοποιήσεις</span><i class="es-nb" id="espabadge" hidden aria-hidden="true"></i></button><button type="button" class="nrb" id="updb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg><span>Ενημερώσεις</span></button><button type="button" class="nrb" id="aisb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI</span></button><button type="button" class="nrb" id="usrb" hidden title="Λογαριασμός"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="usrn">Λογαριασμός</span></button><a href="#how">Πώς δουλεύει</a><a href="#notes">Πριν στηριχτείς</a><a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">Πηγή ↗</a></div>
+<div class="nr"><button type="button" class="nrb" id="apb" aria-haspopup="dialog" title="Ένταση γραμμάτων και ζουμ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 19 8 5.5 13.2 19M4.7 14.5h6.6M15.2 19l3.1-7.3 3.1 7.3M16.4 16.6h3.8"/></svg><span>Γράμματα</span></button><button type="button" class="nrb" id="espab" aria-label="Ειδοποιήσεις ΕΣΠΑ" title="Ειδοποιήσεις για προγράμματα και επιδοτήσεις"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5zM10 19.5a2 2 0 0 0 4 0"/></svg><span>Ειδοποιήσεις</span><i class="es-nb" id="espabadge" hidden aria-hidden="true"></i></button><button type="button" class="nrb" id="updb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg><span>Ενημερώσεις</span></button><button type="button" class="nrb" id="aisb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI</span></button><button type="button" class="nrb" id="usrb" hidden title="Λογαριασμός"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span id="usrn">Λογαριασμός</span></button><a href="#how">Πώς δουλεύει</a><a href="#notes">Πριν στηριχτείς</a><a href="https://github.com/lighteternal/legalize-gr" target="_blank" rel="noopener">Πηγή ↗</a></div>
 </nav>
 <p class="hbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 6.7 6.8.3-5.4 4.2 1.9 6.8-5.5-3.9-5.5 3.9 1.9-6.8-5.4-4.2 6.8-.3z"/></svg>Ελληνική νομοθεσία, ταξινομημένη</p>
 <h1>Νομοθεσία ανά επάγγελμα <em>και θέμα</em></h1>
@@ -272,18 +363,18 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .pr-tool{border-color:var(--line2);width:100%}
 .pr-tool .pi{border-color:transparent;background:var(--blue);color:var(--onblue)}
 #tool{color:var(--ink)}
-.rt-head{max-width:72ch;margin:0 0 clamp(20px,3vw,32px)}
-.rt-head h2{margin:0 0 12px;font:500 clamp(28px,3.4vw,40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title)}
+.rt-head{max-width:72ch;margin:0 0 clamp(20px,calc(3 * var(--vw)),32px)}
+.rt-head h2{margin:0 0 12px;font:var(--bw5) clamp(28px,calc(3.4 * var(--vw)),40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title)}
 .rt-head h2 em{font:italic 400 1.04em/1 var(--ital);letter-spacing:-.015em;color:var(--mute)}
 .rt-lede{margin:0;font-size:16.5px;line-height:1.55;color:var(--mute)}
 #rt-watch{display:grid;gap:10px;margin-top:16px}
-.rt-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
-.rt-card,.rt-sec{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(16px,2vw,24px)}
+.rt-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:clamp(16px,calc(2.4 * var(--vw)),28px);align-items:start}
+.rt-card,.rt-sec{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(16px,calc(2 * var(--vw)),24px)}
 .rt-form{display:grid;gap:22px}
 .rt-form fieldset{display:grid;gap:14px;margin:0;padding:0;border:0}
-.rt-form legend{padding:0;margin:0 0 12px;font:400 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.rt-form legend{padding:0;margin:0 0 12px;font:var(--bw) 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .rt-f{display:grid;gap:6px}
-.rt-f label,.rt-f .lb{font-size:14px;font-weight:500;line-height:1.35;color:var(--ink)}
+.rt-f label,.rt-f .lb{font-size:14px;font-weight:var(--bw5);line-height:1.35;color:var(--ink)}
 .rt-f input[type=text],.rt-f input[type=date]{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
 .rt-f input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
 .rt-f small{font-size:12.5px;line-height:1.4;color:var(--faint)}
@@ -315,7 +406,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .rt-sec{border-left-width:4px;scroll-margin-top:16px}
 .rt-sec.rt-due{border-left-color:var(--red)}
 .rt-sec.rt-okc{border-left-color:var(--grn)}
-.rt-sec h3{font:500 18px/1.3 var(--sans);letter-spacing:-.015em;color:var(--title)}
+.rt-sec h3{font:var(--bw5) 18px/1.3 var(--sans);letter-spacing:-.015em;color:var(--title)}
 .rt-hl{margin:6px 0 14px;font-size:16px;line-height:1.5;color:var(--ink)}
 .rt-w{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--glass);font-size:14px;line-height:1.5;color:var(--ink)}
 .rt-rows{display:grid;margin:0}
@@ -326,7 +417,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .rt-how ul{display:grid;gap:8px;margin:2px 0 4px;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--mute)}
 .rt-how li.n{color:var(--faint)}
 .rt-basis{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.rt-bl{margin-right:2px;font:400 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.rt-bl{margin-right:2px;font:var(--bw) 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .rt-basis a.ch{color:var(--ink);text-decoration:none}
 .rt-basis .ch:hover,.rt-note .ch:hover{border-color:var(--line2)}
 .rt-note{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--amb);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.55;color:var(--ink)}
@@ -335,7 +426,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .rt-empty{color:var(--mute)}
 .rt-empty b{display:block;margin-bottom:6px;color:var(--ink)}
 .rt-empty ul{margin:6px 0 0;padding-left:20px}
-@media (min-width:901px){.rt-form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+@media (min-width:901px){.rt-form{position:sticky;top:12px;max-height:calc(100 * var(--vh) - 24px);overflow:auto;overscroll-behavior:contain}}
 @media (max-width:900px){.rt-grid{grid-template-columns:minmax(0,1fr)}.rt-jump{display:block;width:100%}}
 @media (max-width:560px){.rt-two{grid-template-columns:minmax(0,1fr)}.rt-rows dd{max-width:62%}}
 </style>
@@ -348,7 +439,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .es-link{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .es-link:hover{text-decoration-thickness:2px}
 .es-bar{display:grid;gap:12px;margin:0 0 12px}
-.es-lb{margin:6px 0 -4px;font:400 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.es-lb{margin:6px 0 -4px;font:var(--bw) 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .es-sr{display:flex;gap:10px;align-items:stretch}
 #es-q{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
 #es-q:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
@@ -359,7 +450,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .es-msg:empty{display:none}
 .es-count{margin:6px 0 14px;font-size:14px;color:var(--mute)}
 .es-list{display:grid;gap:14px;margin:0;padding:0;list-style:none}
-.es-card{display:grid;gap:10px;padding:clamp(16px,2vw,22px);border:1px solid var(--line);border-left-width:4px;border-radius:16px;background:var(--card)}
+.es-card{display:grid;gap:10px;padding:clamp(16px,calc(2 * var(--vw)),22px);border:1px solid var(--line);border-left-width:4px;border-radius:16px;background:var(--card)}
 .es-card[data-st=open]{border-left-color:var(--grn)}
 .es-card[data-st=soon]{border-left-color:var(--amb)}
 .es-card[data-u]{border-left-color:var(--red)}
@@ -378,7 +469,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .es-star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .es-star[aria-pressed=true]{color:var(--amb)}
 .es-star[aria-pressed=true] svg{fill:currentColor}
-.es-card h3{margin:0;font:500 clamp(17px,1.9vw,20px)/1.3 var(--sans);letter-spacing:-.015em;color:var(--title);overflow-wrap:anywhere}
+.es-card h3{margin:0;font:var(--bw5) clamp(17px,calc(1.9 * var(--vw)),20px)/1.3 var(--sans);letter-spacing:-.015em;color:var(--title);overflow-wrap:anywhere}
 .es-meta{margin:0;font-size:13.5px;color:var(--faint)}
 .es-sum{margin:0;font-size:15px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
 .es-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 18px;margin:0}
@@ -439,7 +530,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 <style>
 #res{color:var(--ink)}
 .rhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 18px}
-#rh{font:500 clamp(28px,3.4vw,40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title)}
+#rh{font:var(--bw5) clamp(28px,calc(3.4 * var(--vw)),40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title)}
 .rhs{margin:0;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
 #cats,#evs{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:start}
 #evs{margin-top:10px}
@@ -470,7 +561,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 #sort{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%237c8899' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 11px center}
 #sort:hover,#cp:hover{border-color:var(--line2)}
 .card{padding:22px 0 24px;border-bottom:1px solid var(--line)}
-.card h3{max-width:50em;font:500 clamp(18px,1.5vw,20px)/1.35 var(--sans);letter-spacing:-.015em;color:var(--title)}
+.card h3{max-width:50em;font:var(--bw5) clamp(18px,calc(1.5 * var(--vw)),20px)/1.35 var(--sans);letter-spacing:-.015em;color:var(--title)}
 .card h3,.cats,.hit,.links,#status,#peek span,#rdt,#rdh,#rdb,#ndt,.nn b,.nn span,#ndtip{overflow-wrap:anywhere}
 .tl{all:unset;cursor:pointer;text-decoration:underline 1.5px transparent;text-underline-offset:4px;transition:text-decoration-color .2s}
 .tl:hover{text-decoration-color:currentColor}
@@ -498,10 +589,10 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .nb b{font-weight:600}
 .nb:hover span{text-decoration:underline;text-underline-offset:3px}
 .alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px}
-#pgmore{display:block;min-height:46px;margin:26px auto 0;padding:0 24px;border:1px solid var(--pri1);border-radius:10px;background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);font-weight:500;box-shadow:inset 0 1px 0 var(--prihi)}
+#pgmore{display:block;min-height:46px;margin:26px auto 0;padding:0 24px;border:1px solid var(--pri1);border-radius:10px;background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);font-weight:var(--bw5);box-shadow:inset 0 1px 0 var(--prihi)}
 .empty{max-width:70ch;padding:30px 0;color:var(--mute)}
 .err{margin:18px 0;padding:18px 20px;border:1px solid var(--red);border-radius:12px}
-@media (max-width:640px){#cats,#evs{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;margin-inline:calc(-1*var(--gut));padding:2px var(--gut);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--gut)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - var(--gut)),transparent)}#cats::-webkit-scrollbar,#evs::-webkit-scrollbar{display:none}.chs{display:contents}#cats .ch,#evs .ch{flex:none;max-width:min(76vw,300px)}.fl{flex:none;width:auto;padding-top:0}.tools{flex-wrap:wrap}}
+@media (max-width:640px){#cats,#evs{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;margin-inline:calc(-1*var(--gut));padding:2px var(--gut);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--gut)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - var(--gut)),transparent)}#cats::-webkit-scrollbar,#evs::-webkit-scrollbar{display:none}.chs{display:contents}#cats .ch,#evs .ch{flex:none;max-width:min(calc(76 * var(--vw)),300px)}.fl{flex:none;width:auto;padding-top:0}.tools{flex-wrap:wrap}}
 </style>
 <main id="res" class="band"><div class="wrap">
 <div class="rhd"><h2 id="rh">Αποτελέσματα</h2><p class="rhs" id="rhs"></p></div>
@@ -523,16 +614,16 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 
 <style>
 #notes{border-top:1px solid var(--line);background:var(--soft);color:var(--ink)}
-#notes h2{margin:0 0 26px;font:500 clamp(26px,3vw,36px)/1.12 var(--sans);letter-spacing:-.04em;color:var(--title)}
+#notes h2{margin:0 0 26px;font:var(--bw5) clamp(26px,calc(3 * var(--vw)),36px)/1.12 var(--sans);letter-spacing:-.04em;color:var(--title)}
 /* ---- how it works: three steps, the numbers in the italic serif */
 #how{border-top:1px solid var(--line);color:var(--ink)}
-.eyebrow{margin:0 0 14px;font:400 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-#how h2{max-width:24em;margin:0 0 clamp(26px,3vw,40px);font:500 clamp(28px,3.4vw,40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title);text-wrap:balance}
+.eyebrow{margin:0 0 14px;font:var(--bw) 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+#how h2{max-width:24em;margin:0 0 clamp(26px,calc(3 * var(--vw)),40px);font:var(--bw5) clamp(28px,calc(3.4 * var(--vw)),40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title);text-wrap:balance}
 #how h2 em,#notes h2 em{font:italic 400 1.04em/1 var(--ital);letter-spacing:-.015em;color:var(--mute)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line)}
 .steps li{padding:30px 28px 34px;background:var(--card)}
 .stn{display:block;font:italic 400 34px/1 var(--ital);color:var(--faint2)}
-.steps h3{margin:18px 0 10px;font:500 16.5px/1.3 var(--sans);letter-spacing:-.01em;color:var(--title)}
+.steps h3{margin:18px 0 10px;font:var(--bw5) 16.5px/1.3 var(--sans);letter-spacing:-.01em;color:var(--title)}
 .steps p{margin:0;font-size:14.5px;line-height:1.6;color:var(--mute)}
 @supports (animation-timeline:view()){.steps li{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 55%}}
 @media (max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.steps li{padding:24px 22px 26px}}
@@ -580,12 +671,12 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 <button class="up" id="up" type="button" aria-label="Νέα αναζήτηση" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg><span>Νέα αναζήτηση</span></button>
 
 <style>
-#rd{width:min(940px,calc(100% - 24px));max-width:none;height:min(92vh,1100px);max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 28px 80px rgba(0,0,0,.45)}
+#rd{width:min(940px,calc(100% - 24px));max-width:none;height:min(calc(92 * var(--vh)),1100px);max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 28px 80px rgba(0,0,0,.45)}
 #rd::backdrop{background:rgba(0,0,0,.72)}
 #rd .in2{display:flex;flex-direction:column;height:100%}
 #rd header{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
 .rh{display:flex;align-items:flex-start;gap:14px}
-#rdt{flex:1;font:600 clamp(19px,2.2vw,24px)/1.3 var(--serif);color:var(--title)}
+#rdt{flex:1;font:600 clamp(19px,calc(2.2 * var(--vw)),24px)/1.3 var(--serif);color:var(--title)}
 .ib{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s}
 .ib:hover{border-color:var(--line2)}
 .ib:disabled{opacity:.38;cursor:default}
@@ -615,12 +706,12 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 </div></dialog>
 
 <style>
-#nd{width:min(1060px,calc(100% - 24px));max-width:none;height:min(94vh,1180px);max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 28px 80px rgba(0,0,0,.45)}
+#nd{width:min(1060px,calc(100% - 24px));max-width:none;height:min(calc(94 * var(--vh)),1180px);max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 28px 80px rgba(0,0,0,.45)}
 #nd::backdrop{background:rgba(0,0,0,.72)}
 #nd .in2{display:flex;flex-direction:column;height:100%}
 #nd header{padding:16px 22px 14px;border-bottom:1px solid var(--line)}
 .ndk{margin:0 0 4px;font:600 13px/1.2 var(--sans);letter-spacing:.02em;color:var(--mute)}
-#ndt{font:600 clamp(18px,2vw,22px)/1.3 var(--serif);color:var(--title)}
+#ndt{font:600 clamp(18px,calc(2 * var(--vw)),22px)/1.3 var(--serif);color:var(--title)}
 .ndh{flex:1}
 .nda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px;font-size:14px}
 .nda a{color:var(--blue);text-underline-offset:3px}
@@ -652,7 +743,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 #ndsvg .n:focus-visible .nb{stroke-dasharray:5 3}
 #ndsvg .nh{font:600 12.5px var(--sans);fill:var(--title)}
 #ndsvg .nh.big{font:700 14.5px var(--sans)}
-#ndsvg .ns{font:400 12px var(--sans);fill:var(--ink)}
+#ndsvg .ns{font:var(--bw) 12px var(--sans);fill:var(--ink)}
 #ndsvg .ny{font:600 10.5px var(--sans);fill:var(--mute)}
 #ndsvg .n.am .ny.vb{fill:var(--amb)}
 #ndsvg .tag{font:italic 400 10.5px var(--sans);fill:var(--mute)}
@@ -731,11 +822,11 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 </div></dialog>
 
 <style>
-.nrb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:500 13.5px/1 var(--sans);transition:background-color .2s,border-color .2s}
+.nrb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);font:var(--bw5) 13.5px/1 var(--sans);transition:background-color .2s,border-color .2s}
 .nrb:hover{background:var(--card2);border-color:var(--line2)}
 .nrb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nrb .dot{width:8px;height:8px;border-radius:50%;background:#ffd23f}
-#ask{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border:1px solid var(--ghost);border-radius:10px;background:linear-gradient(135deg,var(--gh1),transparent 46%,var(--gh2));color:var(--ink);font:500 15px/1 var(--sans);letter-spacing:-.01em;box-shadow:inset 0 1px 0 var(--gh1);transition:border-color .2s,transform .15s}
+#ask{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border:1px solid var(--ghost);border-radius:10px;background:linear-gradient(135deg,var(--gh1),transparent 46%,var(--gh2));color:var(--ink);font:var(--bw5) 15px/1 var(--sans);letter-spacing:-.01em;box-shadow:inset 0 1px 0 var(--gh1);transition:border-color .2s,transform .15s}
 #ask:hover{border-color:var(--ink)}
 #ask:active{transform:scale(.97)}
 #ask svg{width:19px;height:19px;fill:currentColor}
@@ -794,9 +885,9 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .anote{margin:12px 0 0;font-size:13px;color:var(--mute)}
 .dlg{width:min(640px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 28px 80px rgba(0,0,0,.45)}
 .dlg::backdrop{background:rgba(0,0,0,.72)}
-.dlg .in3{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.dlg .in3{display:flex;flex-direction:column;max-height:calc(100 * var(--vh) - 24px)}
 .dlg header{display:flex;align-items:center;gap:14px;padding:18px 22px 10px}
-.dlg h2{flex:1;font:500 22px/1.2 var(--sans);letter-spacing:-.03em;color:var(--title)}
+.dlg h2{flex:1;font:var(--bw5) 22px/1.2 var(--sans);letter-spacing:-.03em;color:var(--title)}
 .dlg .sb{flex:1;overflow:auto;padding:0 22px 8px}
 .dlg section{padding:14px 0;border-top:1px solid var(--line)}
 .dlg h3{margin:0 0 6px;font-size:17px;color:var(--title)}
@@ -826,7 +917,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .docb{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:7px 18px 7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;transition:background-color .2s,border-color .2s}
 .docb:hover{background:var(--card2);border-color:var(--line2)}
 .docb svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.docb b{display:block;font:500 14.5px/1.25 var(--sans)}
+.docb b{display:block;font:var(--bw5) 14.5px/1.25 var(--sans)}
 .docb small{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
 .dz{display:grid;justify-items:center;gap:8px;margin:6px 0 12px;padding:26px 18px;border:2px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer;transition:border-color .2s,background-color .2s}
 .dz:hover,body.ddrop .dz{border-color:var(--line2);background:var(--tint)}
@@ -886,7 +977,7 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .dtxt textarea,.sxtxt textarea{width:100%;min-height:220px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
 body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";position:fixed;inset:12px;z-index:60;display:grid;place-items:center;padding:20px;border:3px dashed #fff;border-radius:24px;background:rgba(0,0,0,.74);color:#fff;font:600 24px/1.3 var(--sans);text-align:center;pointer-events:none}
 .docrow{flex-wrap:wrap;gap:8px}
-.cvbox{position:relative;display:grid;place-items:center;overflow:hidden;max-height:56vh;aspect-ratio:4/3;margin:0 auto;border-radius:16px;background:#0b1626}
+.cvbox{position:relative;display:grid;place-items:center;overflow:hidden;max-height:calc(56 * var(--vh));aspect-ratio:4/3;margin:0 auto;border-radius:16px;background:#0b1626}
 .cvbox video{width:100%;height:100%;object-fit:contain}
 .cvframe{position:absolute;inset:7% 9%;border:2px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.16);pointer-events:none}
 .cvst{position:absolute;left:12px;right:12px;bottom:10px;margin:0!important;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font-size:14px!important;text-align:center}
@@ -905,10 +996,18 @@ body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";p
 .dqr code{display:block;margin:6px 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink)}
 .dqr .dact{margin:8px 0 0}
 .lnkb{padding:0;border:0;background:none;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:600px){.docb small{display:none}.dz{padding:20px 14px}.dbar{max-width:90px}.cvbox{aspect-ratio:3/4;max-height:52vh}}
+@media (max-width:600px){.docb small{display:none}.dz{padding:20px 14px}.dbar{max-width:90px}.cvbox{aspect-ratio:3/4;max-height:calc(52 * var(--vh))}}
 .dlg .pb i{background:var(--blue)}
 @media (max-width:640px){.nrb span{display:none}.nrb{padding:0 11px}.nr{gap:10px}.nr a{white-space:nowrap}#ans{margin-inline:calc(-1*var(--gut)/2);padding:16px 14px 18px}}
-@media (max-width:600px){.dlg{width:100%;height:100%;max-height:none;margin:0;border-radius:0}.dlg .in3{max-height:100vh;height:100%}}
+@media (max-width:600px){.dlg{width:100%;height:100%;max-height:none;margin:0;border-radius:0}.dlg .in3{max-height:calc(100 * var(--vh));height:100%}}
+.apz{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.apz output{min-width:4.6ch;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--title)}
+.apz .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.apprev{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.apprev p{margin:0;font-size:15px}
+.apprev p+p{margin-top:6px}
+.apprev .m{color:var(--mute);font-size:14px}
+.apprev .f{color:var(--faint);font-size:12.5px}
 </style>
 <dialog id="setd" class="dlg" aria-labelledby="sett"><div class="in3">
 <header><h2 id="sett">AI στη Νομοθεσία</h2><button class="ib" id="setx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -932,6 +1031,28 @@ body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";p
 </div>
 <footer><button type="button" class="pri" id="aisave">Αποθήκευση</button><button type="button" id="aitest">Δοκιμή κλειδιού</button><button type="button" id="aidel">Διαγραφή κλειδιού</button></footer>
 </div></dialog>
+<dialog id="apd" class="dlg" aria-labelledby="apt"><div class="in3">
+<header><h2 id="apt">Γράμματα και ζουμ</h2><button class="ib" id="apx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="sb">
+<section>
+<h3>Ένταση γραμμάτων</h3>
+<div class="seg" id="apink" role="group" aria-label="Ένταση γραμμάτων"><button type="button" data-i="0">Κανονική</button><button type="button" data-i="1">Έντονη</button><button type="button" data-i="2">Πολύ έντονη</button></div>
+<p class="fine" id="apinkn"></p>
+</section>
+<section>
+<h3>Ζουμ</h3>
+<div class="apz" role="group" aria-label="Ζουμ">
+<button type="button" class="ib" id="apzm" aria-label="Σμίκρυνση" title="Σμίκρυνση"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<output id="apzv" aria-live="polite">100%</output>
+<button type="button" class="ib" id="apzp" aria-label="Μεγέθυνση" title="Μεγέθυνση"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+<button type="button" id="apzr">100%</button>
+</div>
+<p class="fine" id="apzn"></p>
+</section>
+<div class="apprev" aria-hidden="true"><p>Κύριο κείμενο: ο εργοδότης πληρώνει τα δώρα και το επίδομα αδείας.</p><p class="m">Δευτερεύον κείμενο: ΦΕΚ Α΄ 38/1997 και σχετικοί νόμοι.</p><p class="f">Μικρά γράμματα: αναφορές, σημειώσεις και ημερομηνίες.</p></div>
+</div>
+<footer><button type="button" class="pri" id="apok">Έτοιμο</button><button type="button" id="aprs">Επαναφορά</button></footer>
+</div></dialog>
 <dialog id="updd" class="dlg" aria-labelledby="updt"><div class="in3">
 <header><h2 id="updt">Ενημερώσεις</h2><button class="ib" id="updx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
 <div class="sb">
@@ -948,6 +1069,7 @@ body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";p
 <style>
 /* ---- login */
 html.lock body>*:not(#auth){visibility:hidden}
+html.lock body>#apd.dlg{visibility:visible}
 #auth{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:auto;padding:24px 14px;background:radial-gradient(70% 60% at 8% -6%,var(--glow),transparent 64%),radial-gradient(40% 50% at 100% 0%,var(--glow2),transparent 70%),var(--bg);color:var(--ink)}
 #auth[hidden]{display:none}
 .auc{width:min(420px,100%);padding:26px 24px 20px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 28px 80px var(--shadow)}
@@ -971,7 +1093,7 @@ html.lock body>*:not(#auth){visibility:hidden}
 #aumsg{min-height:1.4em;margin:12px 0 0;font-size:14.5px;line-height:1.45}
 #aumsg.bad{color:var(--red)}
 #aumsg.ok{color:var(--grn)}
-#augo{width:100%;min-height:50px;margin-top:12px;border:1px solid var(--pri1);border-radius:12px;background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);font:500 16px/1 var(--sans);box-shadow:inset 0 1px 0 var(--prihi);transition:filter .2s}
+#augo{width:100%;min-height:50px;margin-top:12px;border:1px solid var(--pri1);border-radius:12px;background:linear-gradient(var(--pri1),var(--pri2) 48%,var(--pri3));color:var(--onpri);font:var(--bw5) 16px/1 var(--sans);box-shadow:inset 0 1px 0 var(--prihi);transition:filter .2s}
 #augo:hover{filter:brightness(1.08)}
 #augo:disabled{opacity:.6}
 #augo.dng{background:var(--red);color:#fff}
@@ -1101,7 +1223,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <label class="aurm" id="aurmw"><input type="checkbox" id="aurm"><span>Να μείνω συνδεδεμένος σε αυτή τη συσκευή</span></label>
 <p id="aumsg" role="alert"></p>
 <button id="augo" type="submit">Σύνδεση</button>
-<div class="aul"><button type="button" id="aufgt">Ξέχασα τον κωδικό</button><button type="button" id="ausign" hidden>Νέος λογαριασμός</button><button type="button" id="aucancel" hidden>Άκυρο</button></div>
+<div class="aul"><button type="button" id="aufgt">Ξέχασα τον κωδικό</button><button type="button" id="ausign" hidden>Νέος λογαριασμός</button><button type="button" id="aucancel" hidden>Άκυρο</button><button type="button" id="aulook">Γράμματα και ζουμ</button></div>
 <p class="aufine" id="aufine"></p>
 </form>
 </div>
@@ -1649,7 +1771,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       list.map(e => chip('data-e', e.key, e.short, counts.get(e.key) || 0, S.ev === e.key, e.label, 'ev')).join('') +
       '<button class="ch lnk" type="button" data-emore="1" hidden></button></div>');
   }
-  const NARROW = matchMedia('(max-width:640px)');
+  const NARROW = { get matches() { return matchMedia(window.nomoView ? window.nomoView.q('(max-width:640px)') : '(max-width:640px)').matches; } };   // the width AFTER the zoom
   function fitRow(box, open, one, many, less) {
     const wrap = box.querySelector('.chs');
     if (!wrap || box.hidden) return;
@@ -1947,12 +2069,14 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const body = sumD(d) || sumS(d) || doc.t;
     tip.innerHTML = `<b>${esc(netLabel(d))}</b>${esc(body.length > 260 ? body.slice(0, 259) + '…' : body)}${body !== doc.t ? `<small>Επίσημος τίτλος: ${esc(doc.t.length > 150 ? doc.t.slice(0, 149) + '…' : doc.t)}</small>` : ''}<small>${esc(rel)}${g.classList.contains('f') ? '' : ' · πάτα για το δίκτυό του'}</small>`;
     tip.hidden = false;
-    const gr = $('ndg').getBoundingClientRect(), nr = g.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
-    let x = nr.left - gr.left + nr.width / 2 - tw / 2, y = nr.bottom - gr.top + 8;
-    x = Math.max(8, Math.min(gr.width - tw - 8, x));
-    if (y + th > gr.height - 4) y = nr.top - gr.top - th - 8;
-    tip.style.left = x + 'px';
-    tip.style.top = Math.max(4, y) + 'px';
+    // the rectangles are in screen pixels and left/top in the pixels of the (zoomed) page: k converts one to the other
+    const gr = $('ndg').getBoundingClientRect(), nr = g.getBoundingClientRect(), tr = tip.getBoundingClientRect(), tw = tr.width, th = tr.height;
+    const k = tip.offsetWidth ? tr.width / tip.offsetWidth : 1;
+    let x = nr.left - gr.left + nr.width / 2 - tw / 2, y = nr.bottom - gr.top + 8 * k;
+    x = Math.max(8 * k, Math.min(gr.width - tw - 8 * k, x));
+    if (y + th > gr.height - 4 * k) y = nr.top - gr.top - th - 8 * k;
+    tip.style.left = x / k + 'px';
+    tip.style.top = Math.max(4, y / k) + 'px';
   }
   const hideTip = () => { $('ndtip').hidden = true; if (NS.model) hilite(null); };
 
@@ -3802,6 +3926,46 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\/|pdf/.test(f.type));
     if (files.length) { e.preventDefault(); docFiles(files); }
   });
+
+  // ---- γράμματα και ζουμ (για όλους)
+  const APD = $('apd'), NVW = window.nomoView;
+  const apInk = ['Όπως ήταν πριν.', 'Πιο έντονα γράμματα και μεγαλύτερη αντίθεση με το φόντο. Είναι η προεπιλογή.', 'Μέγιστη αντίθεση: καθαρό μαύρο ή λευκό και πιο παχιά γράμματα.'];
+  function apRefresh() {
+    const v = NVW.get();
+    document.querySelectorAll('#apink button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === v.ink)));
+    $('apinkn').textContent = apInk[v.ink];
+    $('apzv').textContent = Math.round(v.applied * 100) + '%';
+    const up = v.steps.find(s => s > v.applied + 1e-6 && s <= v.cap + 1e-6), down = [...v.steps].reverse().find(s => s < v.applied - 1e-6);
+    $('apzm').disabled = !v.can || down === undefined;
+    $('apzp').disabled = !v.can || up === undefined;
+    $('apzr').disabled = !v.can || Math.abs(v.applied - 1) < 1e-6;
+    $('apzn').textContent = !v.can ? 'Αυτός ο περιηγητής δεν αλλάζει το ζουμ της σελίδας. Χρησιμοποίησε το ζουμ του (Ctrl και +).'
+      : v.zoom > v.applied + 1e-6 ? `Στο πλάτος αυτής της οθόνης το ζουμ φτάνει μέχρι ${Math.round(v.applied * 100)}%.`
+      : up === undefined && v.cap < 2 - 1e-6 ? `Στο πλάτος αυτής της οθόνης δεν χωράει μεγαλύτερο ζουμ· σε πλατύτερη οθόνη φτάνει μέχρι 200%.`
+      : 'Από 80% έως 200%. Ισχύει σε όλη την εφαρμογή και θυμάται την επιλογή σου σε αυτή τη συσκευή.';
+  }
+  function apStep(dir) {
+    const v = NVW.get();
+    const t = dir > 0 ? v.steps.find(s => s > v.applied + 1e-6 && s <= v.cap + 1e-6) : [...v.steps].reverse().find(s => s < v.applied - 1e-6);
+    if (t !== undefined) NVW.set({ zoom: t });
+    apRefresh();
+  }
+  function openAp() {
+    apRefresh();
+    if (!APD.open) { if (APD.showModal) APD.showModal(); else APD.setAttribute('open', ''); }
+  }
+  const closeAp = () => { if (APD.close) APD.close(); else APD.removeAttribute('open'); };
+  $('apb').addEventListener('click', openAp);
+  if ($('aulook')) $('aulook').addEventListener('click', openAp);
+  $('apx').addEventListener('click', closeAp);
+  $('apok').addEventListener('click', closeAp);
+  APD.addEventListener('click', e => { if (e.target === APD) closeAp(); });
+  document.querySelectorAll('#apink button').forEach(b => b.addEventListener('click', () => { NVW.set({ ink: +b.dataset.i }); apRefresh(); }));
+  $('apzm').addEventListener('click', () => apStep(-1));
+  $('apzp').addEventListener('click', () => apStep(1));
+  $('apzr').addEventListener('click', () => { NVW.set({ zoom: 1 }); apRefresh(); });
+  $('aprs').addEventListener('click', () => { NVW.set({ ink: 1, zoom: 1 }); apRefresh(); });
+  NVW.on(() => { if (APD.open) apRefresh(); });
 
   // ---- settings
   const SETD = $('setd');
