@@ -1,0 +1,26 @@
+total 56648
+drwxr-xr-x  3 runner runner     4096 Dec 20 13:08 .
+drwxrwxrwt 14 root   root       4096 Dec 20 13:07 ..
+-rw-r--r--  1 runner runner    11131 Dec 20 13:07 FEK-A-100-2026.md
+-rw-r--r--  1 runner runner  5574811 Dec 20 13:07 FEK-A-100-2026.pdf
+-rw-r--r--  1 runner runner    11631 Dec 20 13:07 FEK-A-100-2026.txt
+-rw-r--r--  1 runner runner    14220 Dec 20 13:07 FEK-A-150-2026.md
+-rw-r--r--  1 runner runner   728717 Dec 20 13:07 FEK-A-150-2026.pdf
+-rw-r--r--  1 runner runner    19897 Dec 20 13:07 FEK-A-150-2026.txt
+-rw-r--r--  1 runner runner    23538 Dec 20 13:07 FEK-A-200-2026.md
+-rw-r--r--  1 runner runner   603611 Dec 20 13:07 FEK-A-200-2026.pdf
+-rw-r--r--  1 runner runner    23418 Dec 20 13:07 FEK-A-200-2026.txt
+-rw-r--r--  1 runner runner    12899 Dec 20 13:07 FEK-A-230-2025.md
+-rw-r--r--  1 runner runner   620323 Dec 20 13:07 FEK-A-230-2025.pdf
+-rw-r--r--  1 runner runner    12593 Dec 20 13:07 FEK-A-230-2025.txt
+-rw-r--r--  1 runner runner   357104 Dec 20 13:06 FEK-A-58-2026.md
+-rw-r--r--  1 runner runner  2764576 Dec 20 13:06 FEK-A-58-2026.pdf
+-rw-r--r--  1 runner runner   360042 Dec 20 13:06 FEK-A-58-2026.txt
+-rw-r--r--  1 runner runner   116512 Dec 20 13:07 FEK-A-59-2026.md
+-rw-r--r--  1 runner runner 45987167 Dec 20 13:07 FEK-A-59-2026.pdf
+-rw-r--r--  1 runner runner   119377 Dec 20 13:07 FEK-A-59-2026.txt
+-rw-r--r--  1 runner runner     3997 Dec 20 13:07 FEK-A-60-2026.md
+-rw-r--r--  1 runner runner   589302 Dec 20 13:07 FEK-A-60-2026.pdf
+-rw-r--r--  1 runner runner     4035 Dec 20 13:07 FEK-A-60-2026.txt
+-rw-r--r--  1 runner runner        0 Dec 20 13:08 sizes.txt
+drwxr-xr-x  2 runner runner     4096 Dec 20 13:08 wanted

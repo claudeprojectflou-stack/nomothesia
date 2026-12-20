@@ -1,0 +1,35 @@
+https://ia37rg02wpsa01.blob.core.windows.net/fek/01/1996/19960100212.pdf
+bytes: 1254835
+Title:           ΕΦΗΜΕΡΙΔΑ ΤΗΣ ΚΥΒΕΡΝΗΣΕΩΣ
+Subject:         ΤΕΥΧΟΣ ΠΡΩΤΟ
+Author:          ΕΘΝΙΚΟ ΤΥΠΟΓΡΑΦΕΙΟ
+Creator:         c42pdf 0.08 args: 
+Producer:        PDFlib V0.6 (C) Thomas Merz 1997-98
+CreationDate:    Mon Feb 14 16:46:16 2000 UTC
+ModDate:         Wed May 10 09:57:33 2006 UTC
+Custom Metadata: no
+Metadata Stream: yes
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           16
+Encrypted:       no
+Page size:       595 x 842 pts (A4)
+Page rot:        0
+File size:       1254835 bytes
+Optimized:       yes
+PDF version:     1.3
+--- pdfimages -list (πρώτες γραμμές)
+page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+--------------------------------------------------------------------------------------------
+   1     0 image    2480  3507  gray    1   1  ccitt  no       154  0   300   300 60.9K 5.7%
+   2     1 image    2480  3507  gray    1   1  ccitt  no         9  0   300   300 81.0K 7.6%
+   3     2 image    2480  3507  gray    1   1  ccitt  no        18  0   300   300 74.5K 7.0%
+   4     3 image    2480  3507  gray    1   1  ccitt  no        27  0   300   300 84.1K 7.9%
+   5     4 image    2480  3507  gray    1   1  ccitt  no        36  0   300   300 77.2K 7.3%
+   6     5 image    2480  3507  gray    1   1  ccitt  no        45  0   300   300 72.0K 6.8%
+--- χαρακτήρες κειμένου: 21
+*01002122908960016*
+

@@ -1,0 +1,35 @@
+https://ia37rg02wpsa01.blob.core.windows.net/fek/01/1995/19950100030.pdf
+bytes: 1644389
+Title:           ΕΦΗΜΕΡΙΔΑ ΤΗΣ ΚΥΒΕΡΝΗΣΕΩΣ
+Subject:         ΤΕΥΧΟΣ ΠΡΩΤΟ
+Author:          ΕΘΝΙΚΟ ΤΥΠΟΓΡΑΦΕΙΟ
+Creator:         c42pdf 0.08 args: 
+Producer:        PDFlib V0.6 (C) Thomas Merz 1997-98
+CreationDate:    Thu Jan 24 08:24:18 2002 UTC
+ModDate:         Tue Jul 11 11:49:35 2006 UTC
+Custom Metadata: no
+Metadata Stream: yes
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           16
+Encrypted:       no
+Page size:       595 x 842 pts (A4)
+Page rot:        0
+File size:       1644389 bytes
+Optimized:       no
+PDF version:     1.6
+--- pdfimages -list (πρώτες γραμμές)
+page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+--------------------------------------------------------------------------------------------
+   1     0 image    2480  3507  gray    1   1  ccitt  no       154  0   300   300 64.1K 6.0%
+   2     1 image    2971  4268  gray    1   1  ccitt  no       161  0   366   366  115K 7.5%
+   3     2 image    2919  4235  gray    1   1  ccitt  no       166  0   363   363  116K 7.7%
+   4     3 image    2904  4225  gray    1   1  ccitt  no       171  0   362   362  109K 7.3%
+   5     4 image    2956  4268  gray    1   1  ccitt  no       176  0   366   366  110K 7.1%
+   6     5 image    2829  4171  gray    1   1  ccitt  no       181  0   357   357  103K 7.1%
+--- χαρακτήρες κειμένου: 21
+*01000301002950016*
+
