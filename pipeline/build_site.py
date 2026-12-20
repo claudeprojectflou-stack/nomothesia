@@ -196,6 +196,7 @@ TOPIC_CFG = {
               (62, 2025, "κωδικασ εργατικου δικαιου", ["misthos", "dora", "adeies", "chronos", "simvasi", "apolysi", "syllogikes", "isotita", "ygeia"]),
               (5053, 2023, "ενισχυση τησ εργασιασ", ["simvasi", "chronos", "apolysi", "adeies", "epitheorisi"]),
               (5239, 2025, "δικαιη εργασια", ["misthos", "dora", "adeies", "chronos", "simvasi", "apolysi", "syllogikes", "epitheorisi", "asfalisi"]),
+              (5364, 2026, "προστασια εργαζομενων στισ πλατφορμεσ", ["simvasi"]),
               (4808, 2021, "προστασια τησ εργασιασ", ["adeies", "chronos", "isotita", "ygeia", "epitheorisi", "syllogikes", "simvasi"]),
               (5278, 2026, "συλλογικων συμβασεων εργασιασ", ["syllogikes", "misthos"]),
               (5163, 2024, "κατωτατουσ μισθουσ", ["misthos"]),

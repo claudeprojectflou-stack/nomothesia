@@ -42,6 +42,20 @@ if ! python3 -I "$HERE/rules_watch.py" "$CORPUS" "$HERE/rules/ergasia.json" "$RU
   echo '{"failed": true}' > "$RULES_STATUS"
 fi
 echo "::endgroup::"
+# «Έλεγχος σύμβασης εργασίας»: the engine's own tests (the rules on many wordings), then the same check of new ΦΕΚ against ITS rules
+# (rules/symvaseis.json). As above, neither stops the build: a failure goes to the log and to the page.
+echo "::group::contract checker: tests and check of new legislation"
+CONTRACT_TESTS=""
+if command -v node >/dev/null 2>&1; then
+  if node "$HERE/contract.test.js" > "$WORK/out/contract_test.log" 2>&1; then CONTRACT_TESTS=1; else CONTRACT_TESTS=0; tail -n 25 "$WORK/out/contract_test.log"; fi
+  tail -n 1 "$WORK/out/contract_test.log"
+fi
+CONTRACT_STATUS="$WORK/out/contract_status.json"
+if ! python3 -I "$HERE/rules_watch.py" "$CORPUS" "$HERE/rules/symvaseis.json" "$CONTRACT_STATUS" ${CONTRACT_TESTS:+--tests "$CONTRACT_TESTS"}; then
+  echo "::warning title=Έλεγχος νομοθεσίας::ο έλεγχος νέων νόμων για τον έλεγχο συμβάσεων εργασίας δεν ολοκληρώθηκε"
+  echo '{"failed": true}' > "$CONTRACT_STATUS"
+fi
+echo "::endgroup::"
 # the registry of source links (sources.json): its tests, then the check that every link still answers.
 # The check needs the internet, so it runs on GitHub Actions (or with SOURCES_ONLINE=1); elsewhere the page says that it did not run.
 # Neither stops the build.
@@ -74,7 +88,7 @@ if [ -n "${GITHUB_ACTIONS:-}" ] || [ -n "${ESPA_ONLINE:-}" ]; then
 fi
 ls -l "$ESPA_DIR" | tail -n +2 || true
 echo "::endgroup::"
-step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS" "$ESPA_DIR"
+step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS" "$ESPA_DIR" "$CONTRACT_STATUS"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
 # document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
 if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then

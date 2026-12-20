@@ -1,10 +1,12 @@
 """Assemble index.html from page.html + core.js (+ the card definitions of the law-branch topics in topics/*.json)
 + the «Δικαιώματα εργαζομένου» calculator (rules/ergasia.json, rights.js, rights_ui.js, and the weekly check of new
 legislation produced by rules_watch.py).
++ the «Έλεγχος σύμβασης εργασίας» screen: the rules (rules/symvaseis.json), the engine (contract.js), the screen (contract_ui.js) and the
+  status of its weekly check (rules_watch.py run on the same rules file).
 + the registry of source links (sources.json, srcreg.py) with the result of its last check (sources_check.py).
 + the «ΕΣΠΑ και επιδοτήσεις» screen: its logic and screen (espa.js, espa_ui.js) and the snapshot of the programmes that the
   build found (programs.json, changes.json, from the branch espa-data); the page loads the live data at run time.
-Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json] [espa_dir]"""
+Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json] [espa_dir] [contract_status.json]"""
 import glob
 import json
 import os
@@ -108,6 +110,33 @@ block = "const RULES = %s;\nconst RULES_STATUS = %s;\n%s\n%s\n" % (js(client), j
 out = out.replace("/*__RIGHTS__*/", block)
 assert "/*__RIGHTS__*/" not in out
 
+# the contract checker: the rules (data), the status of its weekly check, the engine and the screen
+assert out.count("/*__CONTRACT__*/") == 1
+with open(os.path.join(here, "rules", "symvaseis.json"), encoding="utf-8") as fh:
+    crules = json.load(fh)
+cstatus = {}
+if len(sys.argv) > 5 and os.path.exists(sys.argv[5]):
+    try:
+        with open(sys.argv[5], encoding="utf-8") as fh:
+            cstatus = json.load(fh)
+        assert isinstance(cstatus, dict)
+    except Exception as e:   # a broken status file must not stop the page; the page then says that the check did not run
+        print("contract status unreadable:", e)
+        cstatus = {"failed": True}
+cparts = []
+for name in ("contract.js", "contract_ui.js"):
+    with open(os.path.join(here, name), encoding="utf-8") as fh:
+        code = fh.read()
+    assert "</script" not in code.lower() and "<!--" not in code, name
+    cparts.append(code)
+# the page needs only these from the watch settings; the regexes and the fingerprints stay in the pipeline
+cclient = dict(crules)
+cclient["watch"] = {k: crules["watch"][k] for k in ("reviewedThrough", "reviewedFek", "codeAmendedBy") if k in crules["watch"]}
+cblock = "const CRULES = %s;\nconst CRULES_STATUS = %s;\n%s\n%s\n" % (js_data(cclient), js_data(cstatus), cparts[0], cparts[1])
+assert "</script" not in cblock.lower() and "<!--" not in cblock
+out = out.replace("/*__CONTRACT__*/", cblock)
+assert "/*__CONTRACT__*/" not in out
+
 # the programmes and subsidies screen: the data of the build is only a starting point (and what the app shows offline)
 assert out.count("/*__ESPA__*/") == 1
 snap = {"programs": None, "changes": None}
@@ -142,4 +171,4 @@ assert "const NETVIEW = " in ncode
 out = out.replace("/*__NETVIEW__*/", ncode)
 assert "/*__NETVIEW__*/" not in out
 open(sys.argv[1], "w", encoding="utf-8").write(out)
-print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics; rules verified", rules["verified"], "; watch flags", len(status.get("flags", [])), "; espa snapshot", len((snap["programs"] or {}).get("items", [])), "items")
+print("wrote", sys.argv[1], len(out.encode()), "bytes;", len(topics), "branch topics; rules verified", rules["verified"], "; contract rules verified", crules["verified"], "; watch flags", len(status.get("flags", [])), "; espa snapshot", len((snap["programs"] or {}).get("items", [])), "items")

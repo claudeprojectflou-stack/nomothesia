@@ -45,11 +45,18 @@ def front(path):
     return out
 
 
-def bodies(text):
+HEAD_PLAIN = re.compile(r"^#{5} Άρθρο (\d+(?: [Α-Ω]+)?)\s*$")
+# the amending laws added later write the title in the heading («##### Άρθρο 6 Καθορισμός …»): a ref that says
+# "titled": true is read with this pattern, every other ref keeps the strict one (so the old fingerprints stay valid)
+HEAD_TITLED = re.compile(r"^#{5} Άρθρο (\d+(?: [Α-Ω]+(?![Α-Ωα-ωά-ώ]))?)(?:\s+\S.*)?$")
+
+
+def bodies(text, titled=False):
     """article label -> list of texts (a ΦΕΚ lists the headings first, then the bodies)."""
     res, cur, buf = {}, None, []
+    head = HEAD_TITLED if titled else HEAD_PLAIN
     for line in text.split("\n"):
-        m = re.match(r"^#{5} Άρθρο (\d+(?: [Α-Ω]+)?)\s*$", line)
+        m = head.match(line)
         if m:
             if cur is not None:
                 res.setdefault(cur, []).append("\n".join(buf))
@@ -70,12 +77,12 @@ def fingerprint(text):
     return hashlib.sha256(re.sub(r"\s+", " ", text).strip().encode("utf-8")).hexdigest()
 
 
-def article_text(corpus, doc, art):
+def article_text(corpus, doc, art, titled=False):
     path = os.path.join(corpus, "gr", doc + ".md")
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as fh:
-        parts = [p for p in bodies(fh.read()).get(art, []) if len(p.strip()) > 20]
+        parts = [p for p in bodies(fh.read(), titled).get(art, []) if len(p.strip()) > 20]
     return parts[0] if parts else None
 
 
@@ -191,6 +198,16 @@ def stamp(path, prints):
     print("stamped %d fingerprints into %s" % (len(prints), path))
 
 
+DEFAULT_MSG = {
+    "file": "pipeline/rules/ergasia.json",
+    "warn": "Νέα νομοθεσία για τον υπολογιστή δικαιωμάτων",
+    "testsTitle": "Δοκιμές υπολογιστή δικαιωμάτων",
+    "testsText": "Οι αυτόματοι έλεγχοι του υπολογιστή απέτυχαν· η σελίδα θα προειδοποιεί τους χρήστες.",
+    "testsLine": "οι έλεγχοι του υπολογιστή ΑΠΟΤΥΧΑΝ",
+    "heading": "Έλεγχος νομοθεσίας για τον υπολογιστή «Δικαιώματα εργαζομένου»",
+}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("corpus")
@@ -246,7 +263,7 @@ def main():
     # the text of every article the calculator cites, against the fingerprints recorded at the last review
     current, changed = {}, []
     for key, ref in rules["refs"].items():
-        t = article_text(a.corpus, ref["doc"], ref["art"])
+        t = article_text(a.corpus, ref["doc"], ref["art"], bool(ref.get("titled")))
         current[key] = fingerprint(t) if t else None
         known = watch.get("fingerprints", {}).get(key)
         if known and current[key] != known:
@@ -269,24 +286,25 @@ def main():
         json.dump(status, fh, ensure_ascii=False, indent=1)
 
     # log for the build (and the summary of the GitHub run)
+    msg = dict(DEFAULT_MSG, **watch.get("messages", {}))  # another rules file (e.g. the contract check) brings its own wording
     lines = ["rules check: %d new ΦΕΚ since %s; %d to review, %d other mentions of the Code or terms, %d changed articles; newest %s" % (
         len(new), since, len(flags), len(others), len(changed), (status["newest"] or {}).get("fek", "-"))]
     for f in flags:
         lines.append("  [high] %s  %s  %s" % (f["fek"], f["date"], f["why"]))
-        print("::warning title=Νέα νομοθεσία για τον υπολογιστή δικαιωμάτων::ΦΕΚ %s: %s. Έλεγξε και ενημέρωσε το pipeline/rules/ergasia.json (και μετά το watch.reviewedThrough)." % (f["fek"], f["why"]))
+        print("::warning title=%s::ΦΕΚ %s: %s. Έλεγξε και ενημέρωσε το %s (και μετά το watch.reviewedThrough)." % (msg["warn"], f["fek"], f["why"], msg["file"]))
     for f in others:
         lines.append("  [%s] %s  %s  %s" % (f["level"], f["fek"], f["date"], f["why"]))
     for c in changed:
         lines.append("  [changed] %s (%s): %s" % (c["art"], c["doc"], c["why"]))
         print("::warning title=Άλλαξε το κείμενο άρθρου στη βάση::%s (%s)" % (c["art"], c["doc"]))
     if a.tests == "0":
-        lines.append("  [tests] οι έλεγχοι του υπολογιστή ΑΠΟΤΥΧΑΝ")
-        print("::error title=Δοκιμές υπολογιστή δικαιωμάτων::Οι αυτόματοι έλεγχοι του υπολογιστή απέτυχαν· η σελίδα θα προειδοποιεί τους χρήστες.")
+        lines.append("  [tests] " + msg["testsLine"])
+        print("::error title=%s::%s" % (msg["testsTitle"], msg["testsText"]))
     print("\n".join(lines))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:
-            fh.write("### Έλεγχος νομοθεσίας για τον υπολογιστή «Δικαιώματα εργαζομένου»\n\n```\n" + "\n".join(lines) + "\n```\n")
+            fh.write("### " + msg["heading"] + "\n\n```\n" + "\n".join(lines) + "\n```\n")
 
     if a.stamp:
         stamp(a.rules, {k: v for k, v in current.items() if v})
