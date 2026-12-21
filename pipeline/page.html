@@ -359,6 +359,7 @@ mark{background:var(--mark);color:var(--markink);border-radius:3px;padding:0 2px
 <section id="tool" class="band" hidden aria-label="Υπολογιστής: Δικαιώματα εργαζομένου"><div class="wrap" id="toolw"></div></section>
 <section id="espav" class="band" hidden aria-label="ΕΣΠΑ και επιδοτήσεις"><div class="wrap" id="espaw"></div></section>
 <section id="symv" class="band" hidden aria-label="Έλεγχος σύμβασης εργασίας"><div class="wrap" id="symvw"></div></section>
+<section id="odigv" class="band" hidden aria-label="Οδηγοί διαδικασιών"><div class="wrap" id="odigw"></div></section>
 <style id="rtcss">
 body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body.is-tool #ex,body.is-tool .tip,body.is-tool #peek,body.is-tool #res,body.is-tool #how{display:none!important}
 .pr-tool{border-color:var(--line2);width:100%}
@@ -522,6 +523,61 @@ body.is-tool #sf,body.is-tool #micst,body.is-tool .aim,body.is-tool .docrow,body
 .ct-d-full::before{background:currentColor}
 .ct-d-partial::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 .pr-tool+.pr-tool{margin-top:10px}
+</style>
+<style id="gdcss">
+#odigv{color:var(--ink)}
+.gd{max-width:900px;margin:0 auto}
+.gd-title{margin:0 0 12px;font:var(--bw5) clamp(28px,calc(3.4 * var(--vw)),40px)/1.1 var(--sans);letter-spacing:-.04em;color:var(--title)}
+.gd #gd-h:focus{outline:none}
+.gd .rt-head .rt-lede+.rt-lede{margin-top:10px}
+.gd-intro{margin:0 0 20px}
+.gd-sf{margin:0 0 14px}
+.gd-sf input{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.gd-sf input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.gd-gs{margin:0 0 clamp(20px,calc(3 * var(--vw)),30px)}
+.gd-grp+.gd-grp{margin-top:clamp(22px,calc(3 * var(--vw)),34px)}
+.gd-grp h3,.gd-sec h3{margin:0 0 6px;font:var(--bw5) 20px/1.3 var(--sans);letter-spacing:-.02em;color:var(--title)}
+.gd-grp>.rt-fine{margin:0 0 12px}
+.gd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.gd-card{display:grid;align-content:start;gap:8px;padding:clamp(16px,calc(2 * var(--vw)),22px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:inherit;text-decoration:none;transition:border-color .2s,background-color .2s}
+.gd-card:hover{border-color:var(--line2);background:var(--card2)}
+.gd-card b{font:var(--bw5) 17px/1.3 var(--sans);letter-spacing:-.01em;color:var(--title)}
+.gd-card span{font-size:14.5px;line-height:1.5;color:var(--mute)}
+.gd-card small{font-size:12.5px;line-height:1.4;color:var(--faint)}
+.gd-bad{font-style:normal;font-size:12.5px;font-weight:600;color:var(--amb)}
+.gd-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px -4px;padding:0 4px;font-size:14.5px;font-weight:600;color:var(--mute);text-decoration:none}
+.gd-back:hover{color:var(--ink)}
+.gd-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:16px 0;font-size:13.5px;color:var(--faint)}
+.gd-acts{display:flex;flex-wrap:wrap;gap:8px}
+.gd-ban{margin:0 0 12px;border-left-color:var(--red)}
+.gd-toc{margin:0 0 clamp(20px,calc(3 * var(--vw)),30px)}
+.gd-sec{margin:0 0 clamp(24px,calc(3.4 * var(--vw)),38px);scroll-margin-top:16px}
+.gd-sub{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:var(--mute)}
+.gd-sec .rt-card{margin:0 0 12px}
+.gd-item h4{margin:0 0 8px;font:var(--bw5) 16.5px/1.35 var(--sans);letter-spacing:-.01em;color:var(--title)}
+.gd-item p,.gd-steps p,.gd-sec .rt-note p{margin:0 0 8px;font-size:15px;line-height:1.6;color:var(--ink)}
+.gd-sec .rt-note p:last-child{margin-bottom:0}
+.gd-steps{counter-reset:gds;display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.gd-steps>li{counter-increment:gds;position:relative;padding:clamp(16px,calc(2 * var(--vw)),22px) clamp(16px,calc(2 * var(--vw)),22px) clamp(16px,calc(2 * var(--vw)),22px) clamp(58px,calc(7 * var(--vw)),68px);border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.gd-steps>li::before{content:counter(gds);position:absolute;left:clamp(14px,calc(2 * var(--vw)),20px);top:clamp(14px,calc(2 * var(--vw)),20px);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:var(--onblue);font:var(--bw) 14px/1 var(--sans);font-variant-numeric:tabular-nums}
+.gd-steps h4{margin:2px 0 8px;font:var(--bw5) 17px/1.35 var(--sans);letter-spacing:-.01em;color:var(--title)}
+.gd-ul{display:grid;gap:9px;margin:0;padding-left:22px;font-size:15px;line-height:1.6;color:var(--ink)}
+.gd-links a{color:var(--ink);text-decoration-color:var(--line2);text-underline-offset:4px}
+.gd-links a:hover{text-decoration-color:currentColor}
+.gd-sec .ch,.gd-cl .ch{height:auto;padding-top:8px;padding-bottom:8px;border-radius:14px;line-height:1.35;text-align:left}
+.gd-sec .ch .cl,.gd-cl .ch .cl{overflow:visible;text-overflow:clip;white-space:normal}
+.gd-ref.gd-warn{border-color:var(--amb)}
+.gd-ref:disabled{opacity:.6;cursor:progress}
+.gd-tip{flex:1 0 100%;margin:4px 0 0}
+.gd-cl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gd-cl>span{font:var(--bw) 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+@media (max-width:560px){.gd-steps>li{padding:62px 16px 16px}.gd-steps>li::before{top:16px;left:16px}.gd-links a{display:inline-block;padding:7px 0}}
+@media print{
+body.gd-printing>*:not(#odigv){display:none!important}
+body.gd-printing #odigv{display:block!important;color-scheme:light}
+body.gd-printing .gd-np{display:none!important}
+body.gd-printing .gd-steps>li,body.gd-printing .gd-item{break-inside:avoid}
+}
 </style>
 <style id="escss">
 #espav{color:var(--ink)}
@@ -1471,12 +1527,16 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     { key: 'symvasi', hash: 'elegxos-symvasis', label: 'Έλεγχος σύμβασης εργασίας', short: 'Έλεγχος σύμβασης', desc: 'Ανέβασε τη σύμβαση και δες αν κάποιος όρος συγκρούεται με τον νόμο', group: 'tool', tool: true,
       g: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13.5l2 2 4-4.2"/>' },
     { key: 'espa', hash: 'espa', label: 'ΕΣΠΑ και επιδοτήσεις', short: 'ΕΣΠΑ', desc: 'Προγράμματα, επιδοτήσεις και επιδόματα, με ειδοποιήσεις', group: 'funds', tool: true,
-      g: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.9a4.2 4.2 0 1 0 0 6.2M7.8 10.9h5.6M7.8 13.1h5.6"/>' }
+      g: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.9a4.2 4.2 0 1 0 0 6.2M7.8 10.9h5.6M7.8 13.1h5.6"/>' },
+    { key: 'odigoi', hash: 'odigoi', label: 'Οδηγοί διαδικασιών', short: 'Οδηγοί', desc: 'Αγωγή, διαταγή πληρωμής, μήνυση, ενδικοφανής: βήματα, προθεσμίες, κόστη', group: 'howto', tool: true,
+      g: '<path d="M4 5.5h5.2A2.8 2.8 0 0 1 12 8.3v11.2a2.2 2.2 0 0 0-2.2-2.2H4z"/><path d="M20 5.5h-5.2A2.8 2.8 0 0 0 12 8.3v11.2a2.2 2.2 0 0 1 2.2-2.2H20z"/>' }
   ];
   const PROF = Object.fromEntries(PROFS.map(p => [p.key, p]));
   const ETOOL = 'espa';   // δεύτερο εργαλείο: λίστα προγραμμάτων και επιδομάτων με ειδοποιήσεις (δεν είναι νομοθεσία, δεν έχει δικό της ευρετήριο)
   const CTOOL = 'symvasi';   // τρίτο εργαλείο: έλεγχος σύμβασης εργασίας· όπως ο υπολογιστής, είναι προβολή πάνω από τα «Εργασιακά»
   const RTOOL = 'dikaiomata';   // κάρτα-υπολογιστής: δεν είναι νομοθεσία αλλά εργαλείο, δεν έχει δικό της ευρετήριο (ανοίγει πάνω από τα «Εργασιακά»)
+  const GTOOL = 'odigoi';   // τέταρτο εργαλείο: οδηγοί διαδικασιών, βήμα βήμα, με παραπομπές στα άρθρα· δεν έχει δικό του ευρετήριο, ανοίγει τους νόμους μέσα από το επάγγελμα που τους έχει
+  const hkey = h => String(h || '').split('/')[0];   // «#odigoi/agogi» -> «#odigoi»: ο οδηγός μέσα στην οθόνη είναι υπο-διαδρομή του εργαλείου
   const EX = {
     logistika: ['ΦΠΑ νέες οικοδομές', 'τεκμήρια διαβίωσης', 'ηλεκτρονικά τιμολόγια', 'φόρος γονικής παροχής', 'ν. 4308/2014 άρθρο 16'],
     dikigoroi: ['αμοιβή δικηγόρου', 'αναγνώριση πατρότητας', 'διαταγή πληρωμής', 'ΑΚ 281', 'πλειστηριασμός πρώτης κατοικίας'],
@@ -1686,7 +1746,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
 
   function cardCount(k) {
-    if (PROF[k].tool) return k === ETOOL ? EP.cardNote() : k === CTOOL ? CT.cardNote() : RT.cardNote();
+    if (PROF[k].tool) return k === ETOOL ? EP.cardNote() : k === CTOOL ? CT.cardNote() : k === GTOOL ? GD.cardNote() : RT.cardNote();
     if (k === 'ola') return pl(DOCS.filter(d => d.k !== 'CODE').length, 'τίτλος', 'τίτλοι');
     let laws = 0;
     for (const d of DOCS) if (d.p[k] && d.k !== 'CODE') laws++;
@@ -1703,9 +1763,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // the administrator may hide professions and topics; a group with nothing left loses its heading too
     const vis = PROFS.filter(p => ADM.shown(p.key));
     const prof = vis.filter(p => !p.group), topic = vis.filter(p => p.group === 'topic'), branch = vis.filter(p => p.group === 'branch');
-    const service = vis.filter(p => p.group === 'service'), tool = vis.filter(p => p.group === 'tool'), funds = vis.filter(p => p.group === 'funds');
+    const service = vis.filter(p => p.group === 'service'), tool = vis.filter(p => p.group === 'tool'), funds = vis.filter(p => p.group === 'funds'), howto = vis.filter(p => p.group === 'howto');
     const wide = (list, label, id) => (list.length ? `<div><p class="pgl" id="${id}">${label}</p>${list.map(card).join('').replace(/class="pr"/g, 'class="pr pr-all pr-tool"')}</div>` : '');
-    $('profs').innerHTML = wide(tool, 'Για τον εργαζόμενο', 'g-tool') + wide(funds, 'Προγράμματα και επιδοτήσεις', 'g-funds') +
+    $('profs').innerHTML = wide(tool, 'Για τον εργαζόμενο', 'g-tool') + wide(funds, 'Προγράμματα και επιδοτήσεις', 'g-funds') + wide(howto, 'Πώς γίνεται μια διαδικασία', 'g-howto') +
       (prof.length ? grp(prof, 'Ανά επάγγελμα', 'g-prof') : '') + (topic.length ? grp(topic, 'Ανά θέμα', 'g-topic') : '') +
       (branch.length ? grp(branch, 'Ανά κλάδο δικαίου', 'g-branch') : '') +
       (service.length ? grp(service, 'Ανά υπηρεσία', 'g-service') : '') +
@@ -1715,7 +1775,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const cur = S.tool || S.prof;   // με τον υπολογιστή ανοιχτό, ο πραγματικός κλάδος από κάτω είναι τα «Εργασιακά»
     for (const b of $('profs').querySelectorAll('.pr')) b.setAttribute('aria-pressed', String(b.dataset.p === cur));
     if (DOCS && MAN) for (const p of PROFS) { const n = $('n-' + p.key); if (n) n.textContent = cardCount(p.key); }
-    else for (const k of [RTOOL, CTOOL, ETOOL]) { const n = $('n-' + k); if (n) n.textContent = cardCount(k); }
+    else for (const k of [RTOOL, CTOOL, ETOOL, GTOOL]) { const n = $('n-' + k); if (n) n.textContent = cardCount(k); }
     const P = PROF[cur];
     if (P) {
       $('scope').textContent = P.short || P.label;
@@ -1736,6 +1796,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('tool').hidden = on !== RTOOL;
     $('espav').hidden = on !== ETOOL;
     $('symv').hidden = on !== CTOOL;
+    $('odigv').hidden = on !== GTOOL;
     const up = $('up');   // το κουμπί «Νέα αναζήτηση» γίνεται «Επάνω» και φαίνεται μόνο αφού κατέβεις
     up.setAttribute('aria-label', on ? 'Επάνω' : 'Νέα αναζήτηση');
     up.querySelector('span').textContent = on ? 'Επάνω' : 'Νέα αναζήτηση';
@@ -1760,9 +1821,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     markProfs();
     renderEx();
     const h = '#' + PROF[key].hash;
-    if (location.hash !== h) { skipHash = true; location.hash = h; }
-    if (key === RTOOL) RT.show(); else if (key === CTOOL) CT.show(); else EP.show(opts);
-    if (!opts.initial) $(key === RTOOL ? 'tool' : key === CTOOL ? 'symv' : 'espav').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+    if (hkey(location.hash) !== h) { skipHash = true; location.hash = h; }   // μια υπο-διαδρομή (#odigoi/agogi) μένει όπως είναι· το εργαλείο αποφασίζει τι θα δείξει
+    if (key === RTOOL) RT.show(); else if (key === CTOOL) CT.show(); else if (key === GTOOL) GD.show(opts); else EP.show(opts);
+    if (!opts.initial) $(key === RTOOL ? 'tool' : key === CTOOL ? 'symv' : key === GTOOL ? 'odigv' : 'espav').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
     return Promise.resolve(true);
   }
 
@@ -1971,7 +2032,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     const sid = 'card:' + it.d, on = TTS.src() === sid;
     const spk = `<button class="spk" type="button" data-spk="${it.d}" data-a="${a0}" aria-pressed="${on}" aria-label="${on ? 'Σταμάτημα ανάγνωσης' : (a0 >= 0 ? 'Άκουσε το άρθρο' : 'Άκουσε τον τίτλο')}" title="${a0 >= 0 ? 'Άκουσε το άρθρο' : 'Άκουσε τον τίτλο'}">${SPK_ICON}</button>`;
     const ab = aboutOf(it.d), about = ab ? `<p class="abt" title="Αυτόματη περίληψη του νόμου"><b>Σε τι αναφέρεται:</b> ${esc(ab)}</p>` : '';
-    return `<article class="card"><div class="cth"><h3>${title}</h3>${spk}</div>${about}<div class="meta">${meta.join('')}</div>${cats ? `<div class="cats">${esc(cats)}</div>` : ''}${evs}${hits}${alt}${links.length ? `<div class="links">${links.join(' · ')}</div>` : ''}${net}</article>`;
+    const how = ADM.shown(GTOOL) ? GD.cardLine(doc) : '';   // «Οδηγός διαδικασίας», όταν υπάρχει οδηγός που στηρίζεται σε αυτόν τον νόμο
+    return `<article class="card"><div class="cth"><h3>${title}</h3>${spk}</div>${about}<div class="meta">${meta.join('')}</div>${cats ? `<div class="cats">${esc(cats)}</div>` : ''}${evs}${hits}${alt}${links.length ? `<div class="links">${links.join(' · ')}</div>` : ''}${net}${how}</article>`;
   }
 
   function render() {
@@ -5072,17 +5134,19 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   });
   window.addEventListener('hashchange', () => {
     if (skipHash) { skipHash = false; return; }
-    const p = PROFS.find(x => '#' + x.hash === location.hash);
-    if (p && DOCS && ADM.shown(p.key) && (p.tool ? S.tool !== p.key : (S.tool || p.key !== S.prof))) selectProf(p.key);
+    const p = PROFS.find(x => '#' + x.hash === hkey(location.hash));
+    if (p && p.key === GTOOL && S.tool === GTOOL && ADM.shown(p.key)) { GD.route(); return; }   // μέσα στους οδηγούς: από τη λίστα σε οδηγό και πίσω
+    if (p && DOCS && ADM.shown(p.key) && (p.tool ? S.tool !== p.key : (S.tool || p.key !== S.prof))) selectProf(p.key, p.key === GTOOL ? { route: true } : undefined);
   });
 
   /*__RIGHTS__*/
   /*__CONTRACT__*/
   /*__ESPA__*/
+  /*__GUIDES__*/
 
   // ---------- boot
   (async () => {
-    const fromHash = PROFS.find(x => '#' + x.hash === location.hash);
+    const fromHash = PROFS.find(x => '#' + x.hash === hkey(location.hash));
     const saved = store.get();
     const wantTool = fromHash && fromHash.tool && ADM.shown(fromHash.key) ? fromHash.key : '';
     const onErg = wantTool === RTOOL || wantTool === CTOOL;   // και τα δύο εργαλεία ανοίγουν πάνω από τα «Εργασιακά»
@@ -5130,6 +5194,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     else if (!fromHash && !saved && EX[p]) { S.example = true; S.q = EX[p][0]; $('q').value = S.q; }
     selectProf(p, { initial: true });
     ensureSum().then(ok => { if (ok && S.res) render(); if (ok && RD.open && cur && cur.d >= 0) showAbout(cur.d); });
+    GD.warm().then(ok => { if (ok && S.res && !S.tool) render(); });   // οι οδηγοί (190 KB) φορτώνουν στο παρασκήνιο, για τη γραμμή «Οδηγός διαδικασίας» στις κάρτες
   })();
 }
 </script>

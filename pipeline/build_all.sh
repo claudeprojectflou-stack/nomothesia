@@ -27,6 +27,24 @@ python3 -I "$HERE/summaries_test.py" | tail -n 1 || echo "::warning title=summar
 # the diagram of the law network (netview.js): its logic and layout tested on its own and on real laws of this build
 if command -v node >/dev/null 2>&1; then NETVIEW_V3="$SITE/v3" node "$HERE/netview.test.js" | tail -n 1 || echo "::warning title=network::the tests of the law network diagram failed"; fi
 echo "::endgroup::"
+# «Οδηγοί διαδικασιών» (pipeline/guides/*.json): the tests of the checkers on made-up texts and of the screen's logic, then the check of every
+# reference of the guides against the law texts of THIS build (the phrases a guide relies on must be in the article; newer amending laws are
+# searched for). Nothing here stops the build: a reference that fails is marked on the page («χρειάζεται επανέλεγχο») and the log names it.
+echo "::group::guides: tests and check against the law texts"
+python3 -I "$HERE/guides_test.py" | tail -n 1 || echo "::warning title=guides::the tests of the guides checker failed"
+python3 -I "$HERE/guides_stale_test.py" | tail -n 1 || echo "::warning title=guides::the tests of the check for amended articles failed"
+GUIDES_LOG="$WORK/out/guides.log"
+if python3 -I "$HERE/guides.py" "$CORPUS" "$HERE/guides" "$SITE/v3" > "$GUIDES_LOG" 2>&1; then
+  cat "$GUIDES_LOG"
+  if grep -q "^  ΠΡΟΣΟΧΗ\|^  ΠΑΛΙΟ ΚΕΙΜΕΝΟ\|^ΣΦΑΛΜΑ οδηγών" "$GUIDES_LOG"; then
+    echo "::warning title=Οδηγοί διαδικασιών::κάποιες παραπομπές των οδηγών χρειάζονται επανέλεγχο (δείτε το log): η σελίδα τις σημειώνει στον χρήστη"
+  fi
+else
+  cat "$GUIDES_LOG"
+  echo "::warning title=Οδηγοί διαδικασιών::οι οδηγοί δεν γράφτηκαν: η σελίδα θα δείχνει ότι δεν φόρτωσαν"
+fi
+if command -v node >/dev/null 2>&1; then node "$HERE/guides.test.js" "$SITE/v3/odigoi-1.json" | tail -n 1 || echo "::warning title=guides::the tests of the guides screen logic failed"; fi
+echo "::endgroup::"
 # «Δικαιώματα εργαζομένου»: the calculator's own tests, then the check of the new ΦΕΚ against its rules (rules_watch.py).
 # Neither stops the build: a failure goes to the log and to the page, which tells its users that the check did not run.
 echo "::group::rules: tests and check of new legislation"

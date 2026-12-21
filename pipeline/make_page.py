@@ -6,6 +6,8 @@ legislation produced by rules_watch.py).
 + the registry of source links (sources.json, srcreg.py) with the result of its last check (sources_check.py).
 + the «ΕΣΠΑ και επιδοτήσεις» screen: its logic and screen (espa.js, espa_ui.js) and the snapshot of the programmes that the
   build found (programs.json, changes.json, from the branch espa-data); the page loads the live data at run time.
++ the «Οδηγοί διαδικασιών» screen: its logic and screen (guides.js, guides_ui.js); the guides themselves (v3/odigoi-1.json) are data
+  files written by guides.py and loaded by the page when they are needed.
 Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json] [espa_dir] [contract_status.json]"""
 import glob
 import json
@@ -161,6 +163,19 @@ eblock = "const ESPA_SNAP = %s;\n%s\n%s\n" % (js_data(snap), eparts[0], eparts[1
 assert "</script" not in eblock.lower() and "<!--" not in eblock
 out = out.replace("/*__ESPA__*/", eblock)
 assert "/*__ESPA__*/" not in out
+
+# the guides to procedures: the logic (guides.js, tested on its own) and the screen (guides_ui.js). The data (v3/odigoi-1.json) is
+# written by guides.py and loaded by the page when it is needed
+assert out.count("/*__GUIDES__*/") == 1
+gparts = []
+for name in ("guides.js", "guides_ui.js"):
+    with open(os.path.join(here, name), encoding="utf-8") as fh:
+        code = fh.read()
+    assert "</script" not in code.lower() and "<!--" not in code, name
+    gparts.append(code)
+assert "const GUIDES = " in gparts[0] and "const GD = " in gparts[1]
+out = out.replace("/*__GUIDES__*/", "%s\n%s\n" % (gparts[0], gparts[1]))
+assert "/*__GUIDES__*/" not in out
 
 # the law network: the logic, the layout and the drawing of the diagram live in netview.js (tested on its own, without a page)
 assert out.count("/*__NETVIEW__*/") == 1
