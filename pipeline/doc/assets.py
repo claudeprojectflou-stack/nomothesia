@@ -40,6 +40,9 @@ FILES = [
     ("@tesseract.js-data/ell/4.0.0_best_int/ell.traineddata.gz", "ocr/lang/ell.traineddata.gz"),
     ("@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz", "ocr/lang/eng.traineddata.gz"),
     ("jsqr/dist/jsQR.js", "qr/jsQR.js"),
+    # the font of the «PDF από το κείμενο» (pdfw.mjs): Liberation Sans, as pdf.js ships it
+    ("pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf", "pdf/fonts/LiberationSans-Regular.ttf"),
+    ("pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf", "pdf/fonts/LiberationSans-Bold.ttf"),
 ]
 LICENSES = [
     ("pdfjs-dist/LICENSE", "pdf.js.txt"),
@@ -49,6 +52,7 @@ LICENSES = [
     ("tesseract.js/LICENSE.md", "tesseract.js.txt"),
     ("tesseract.js-core/LICENSE", "tesseract.js-core.txt"),
     ("jsqr/LICENSE", "jsQR.txt"),
+    ("pdfjs-dist/standard_fonts/LICENSE_LIBERATION", "liberation-fonts.txt"),
 ]
 
 
@@ -77,6 +81,8 @@ with open(os.path.join(lic, "tessdata.txt"), "w", encoding="utf-8") as f:
     f.write("Language data ell, eng: tessdata_best (integer), https://github.com/tesseract-ocr/tessdata_best, "
             "Apache License 2.0; packaged as @tesseract.js-data (MIT).\n")
 shutil.copy(os.path.join(HERE, "read.mjs"), os.path.join(out, "read.mjs"))
+shutil.copy(os.path.join(HERE, "pdfw.mjs"), os.path.join(out, "pdfw.mjs"))
+assets.append(["doc/pdfw.mjs", os.path.getsize(os.path.join(out, "pdfw.mjs"))])
 
 man_path = os.path.join(site, "v3", "manifest-3.json")
 man = json.load(open(man_path, encoding="utf-8"))

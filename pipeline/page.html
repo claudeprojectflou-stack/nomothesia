@@ -838,7 +838,9 @@ body.gd-printing .gd-steps>li,body.gd-printing .gd-item{break-inside:avoid}
 #rdb p{margin:0 0 .85em}
 #rd footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 22px;border-top:1px solid var(--line);font-size:15px}
 #rdc{min-height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--blue);color:var(--onblue);font-weight:600}
-#rdpdf{color:var(--blue);text-underline-offset:3px}
+#rdpdf{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--blue);font-weight:600}
+#pdfd h3{margin:16px 0 4px;font-size:1em}
+#pdfd progress{width:100%;height:8px}
 #rdnote{flex:1 1 220px;font-size:14px;color:var(--mute)}
 @media (max-width:600px){#rd{width:100%;height:100%;max-height:none;margin:0;border-radius:0}#rd header,#rdscroll,#rd footer{padding-inline:16px}}
 @media (max-width:600px),(max-height:720px){#rdt.c3,#ndt.c3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}#rd header,#nd header{padding-top:12px;padding-bottom:10px}.rnav{margin-top:8px}#rdscroll{padding-top:14px}#rdnote,#ndm .bd,#nda .cnt{display:none}#rd footer{padding-block:10px}}
@@ -851,7 +853,7 @@ body.gd-printing .gd-steps>li,body.gd-printing .gd-item{break-inside:avoid}
 <div class="rnav"><button class="ib" id="rdp" type="button" aria-label="Προηγούμενο άρθρο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><label for="rds" class="sr">Άρθρο</label><select id="rds"></select><button class="ib" id="rdn" type="button" aria-label="Επόμενο άρθρο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
 </header>
 <div id="rdscroll"><p class="about" id="rdabout" hidden></p><h3 id="rdh"></h3><div id="rdb"></div></div>
-<footer><button id="rdspk" type="button" class="spkb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Άκουσε</span></button><button id="rdc" type="button">Αντιγραφή<span class="xs"> άρθρου</span></button><button id="rdnet" class="nb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.2M7.8 13.1l8.4 4.2M18.5 8v8"/></svg><span>Δίκτυο<span class="xs"> νόμου</span></span></button><a id="rdpdf" href="#" target="_blank" rel="noopener">PDF<span class="xs"> του ΦΕΚ</span> ↗</a><span id="rdnote"></span></footer>
+<footer><button id="rdspk" type="button" class="spkb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Άκουσε</span></button><button id="rdc" type="button">Αντιγραφή<span class="xs"> άρθρου</span></button><button id="rdnet" class="nb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.8 10.9l8.4-4.2M7.8 13.1l8.4 4.2M18.5 8v8"/></svg><span>Δίκτυο<span class="xs"> νόμου</span></span></button><button id="rdpdf" type="button">PDF</button><span id="rdnote"></span></footer>
 </div></dialog>
 
 <style>
@@ -1395,6 +1397,30 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <p id="accst" aria-live="polite"></p>
 </div>
 <footer><button type="button" class="pri" id="accout">Αποσύνδεση</button><button type="button" id="accpw">Αλλαγή κωδικού</button><button type="button" id="accl">Θέμα και χρώματα</button><button type="button" id="accadm" hidden>Ρυθμίσεις διαχειριστή</button></footer>
+</div></dialog>
+<dialog id="pdfd" class="dlg" aria-labelledby="pdft"><div class="in3">
+<header><h2 id="pdft">PDF του νόμου</h2><button class="ib" id="pdfx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="sb"><section class="admp">
+<p class="fine" id="pdfwho"></p>
+<div id="pdfoff">
+<h3>Επίσημο PDF του ΦΕΚ</h3>
+<p class="fine" id="pdfone"></p>
+<p><button type="button" class="pri" id="pdfopen">Άνοιγμα</button> <button type="button" id="pdfsave">Λήψη στη συσκευή</button> <button type="button" id="pdfdel" hidden>Σβήσιμο από την εφαρμογή</button></p>
+</div>
+<div id="pdftxw">
+<h3>PDF από το κείμενο</h3>
+<p class="fine">Το φτιάχνει η εφαρμογή από το κείμενο που έχει ήδη, χωρίς ίντερνετ. Δεν είναι το επίσημο φύλλο του ΦΕΚ.</p>
+<p><button type="button" id="pdftxt">Λήψη PDF από το κείμενο</button></p>
+</div>
+<h3>Όλα τα επίσημα PDF χωρίς ίντερνετ</h3>
+<p class="fine" id="pdfallst"></p>
+<progress id="pdfallpr" max="1" value="0" hidden></progress>
+<p><button type="button" id="pdfall">Λήψη όλων</button> <button type="button" id="pdfalldel" hidden>Σβήσιμο όλων</button></p>
+<p class="fine">Κατεβαίνουν μία φορά από το Εθνικό Τυπογραφείο και μένουν σε αυτή τη συσκευή. Θέλει ίντερνετ, αρκετή ώρα και αρκετό χώρο· μπορείς να το σταματήσεις και να το συνεχίσεις.</p>
+</section>
+<p class="fine" id="pdfmsg" aria-live="polite"></p>
+</div>
+<footer><button type="button" class="pri" id="pdfok">Έτοιμο</button></footer>
 </div></dialog>
 <dialog id="lookd" class="dlg" aria-labelledby="lookt"><div class="in3">
 <header><h2 id="lookt">Θέμα και χρώματα</h2><button class="ib" id="lookx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -2116,8 +2142,6 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('rdm').innerHTML = m.join('');
     showAbout(d);
     $('rds').innerHTML = list.map((x, k) => `<option value="${k}">${esc(E.ix.label[x])}${E.ix.head[x] ? ' — ' + esc(E.ix.head[x].slice(0, 80)) : ''}</option>`).join('');
-    $('rdpdf').hidden = !doc.u;
-    if (doc.u) $('rdpdf').href = MAN.pdf_base + doc.u;
     $('rdnote').textContent = doc.k === 'CODE' ? `Ενοποιημένο κείμενο${doc.src ? ` από ${doc.src}` : ''}${doc.upd ? `, ενημέρωση ${fmtYM(doc.upd)}` : ''}.` : 'Κείμενο όπως δημοσιεύθηκε· μπορεί να έχει αλλάξει από τότε.';
     showArt();
     if (!RD.open) { if (RD.showModal) RD.showModal(); else RD.setAttribute('open', ''); }
@@ -2143,6 +2167,178 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     TTS.ui();
   }
   function closeReader() { if (RD.close) RD.close(); else RD.removeAttribute('open'); }
+
+  // ---------- the PDFs of the laws without a connection. The official PDF of a ΦΕΚ comes once from the National
+  // Printing Office and is kept on this device (IndexedDB); a PDF can also be made from the text the app already has
+  // (doc/pdfw.mjs); and all the official ones can be fetched in one go.
+  const PDFS = (() => {
+    const have = new Map();                                   // u -> bytes, of what is kept on this device
+    let dbP = null, ready = null;
+    const db = () => dbP || (dbP = new Promise((res, rej) => {
+      const o = indexedDB.open('nomothesia-pdf', 1);
+      o.onupgradeneeded = () => { o.result.createObjectStore('f'); o.result.createObjectStore('s'); };
+      o.onsuccess = () => res(o.result);
+      o.onerror = () => rej(o.error);
+    }));
+    const tx = async (mode, fn) => {
+      const d = await db();
+      return new Promise((res, rej) => { const t = d.transaction(['f', 's'], mode); let out; t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error); fn(t, v => { out = v; }); });
+    };
+    const init = () => ready || (ready = (async () => {
+      if (!window.indexedDB) return;
+      try {
+        await tx('readonly', (t, set) => {
+          const k = t.objectStore('s').getAllKeys(), v = t.objectStore('s').getAll();
+          v.onsuccess = () => { k.result.forEach((u, i) => have.set(u, v.result[i])); set(1); };
+        });
+      } catch (e) { /* no storage: everything opens from the web, as before */ }
+    })());
+    const read = u => tx('readonly', (t, set) => { const r = t.objectStore('f').get(u); r.onsuccess = () => set(r.result || null); });
+    async function fetchOne(u, signal) {
+      const r = await fetch(MAN.pdf_base + u, { signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const raw = await r.blob();
+      if (new TextDecoder().decode(await raw.slice(0, 5).arrayBuffer()) !== '%PDF-') throw new Error('not a PDF');
+      const b = new Blob([raw], { type: 'application/pdf' });
+      await tx('readwrite', t => { t.objectStore('f').put(b, u); t.objectStore('s').put(b.size, u); });
+      have.set(u, b.size);
+      return b;
+    }
+    const get = async u => (have.has(u) && await read(u)) || fetchOne(u);
+    async function drop(u) {
+      await tx('readwrite', t => { if (u) { t.objectStore('f').delete(u); t.objectStore('s').delete(u); } else { t.objectStore('f').clear(); t.objectStore('s').clear(); } });
+      if (u) have.delete(u); else have.clear();
+    }
+    const name = t => String(t).replace(/[\\/:*?"<>|\s]+/g, ' ').trim().slice(0, 80) + '.pdf';
+    function saveBlob(blob, file) {
+      const a = document.createElement('a'), url = URL.createObjectURL(blob);
+      a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    // a kept PDF opens from the device; one that is not kept opens from the web, as it always did
+    function open(u) {
+      if (!have.has(u)) { window.open(MAN.pdf_base + u, '_blank', 'noopener'); return Promise.resolve(false); }
+      const w = DESK ? null : window.open('', '_blank');      // in the browser the tab opens now, while the click still counts
+      return read(u).then(b => {
+        if (!b) throw new Error('missing');
+        const url = URL.createObjectURL(b);
+        if (w) w.location = url; else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 600000);
+        return true;
+      }).catch(e => { if (w) w.close(); have.delete(u); throw e; });
+    }
+    // ---- all of them
+    const all = () => [...new Set((DOCS || []).map(d => d.u).filter(Boolean))];
+    const job = { on: false, done: 0, fail: 0, total: 0, ctrl: null, cb: null };
+    async function runAll() {
+      if (job.on) return;
+      const todo = all().filter(u => !have.has(u));
+      Object.assign(job, { on: true, done: 0, fail: 0, total: todo.length, ctrl: new AbortController(), full: false });
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* optional */ }
+      let i = 0;
+      const worker = async () => {
+        while (job.on && i < todo.length) {
+          const u = todo[i++];
+          try { await fetchOne(u, job.ctrl.signal); job.done++; }
+          catch (e) {
+            if (!job.on) return;
+            if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message)))) { job.full = true; stop(); return; }
+            job.fail++;
+            if (navigator.onLine === false) { stop(); return; }
+          }
+          if (job.cb) job.cb();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      job.on = false;
+      if (job.cb) job.cb();
+    }
+    function stop() { job.on = false; if (job.ctrl) job.ctrl.abort(); if (job.cb) job.cb(); }
+    return { init, have, get, drop, open, saveBlob, name, all, job, runAll, stop, size: () => [...have.values()].reduce((a, b) => a + b, 0) };
+  })();
+
+  const PDFD = $('pdfd'), PV = { d: -1 };
+  const pdfSay = (t, cls) => { $('pdfmsg').textContent = t || ''; $('pdfmsg').className = 'fine' + (cls ? ' ' + cls : ''); };
+  const pdfErr = e => pdfSay(navigator.onLine === false ? 'Χωρίς ίντερνετ το PDF δεν κατεβαίνει. Δοκίμασε ξανά όταν συνδεθείς.' : e && e.name === 'QuotaExceededError' ? 'Δεν υπάρχει άλλος χώρος στη συσκευή.' : 'Το PDF δεν κατέβηκε. Δοκίμασε ξανά σε λίγο.', 'err');
+  function pdfUi() {
+    const doc = DOCS[PV.d], u = doc && doc.u, kept = u && PDFS.have.has(u), j = PDFS.job;
+    $('pdfwho').textContent = doc ? `${lawLabel(doc)}${doc.f && doc.k !== 'CODE' ? ' · ΦΕΚ ' + doc.f : ''}` : '';
+    $('pdfoff').hidden = !u;
+    $('pdfone').textContent = kept ? `Είναι αποθηκευμένο στη συσκευή (${mb(PDFS.have.get(u))} MB)· ανοίγει και χωρίς ίντερνετ.` : 'Δεν έχει κατέβει ακόμα· ανοίγει από το Εθνικό Τυπογραφείο και θέλει ίντερνετ.';
+    $('pdfdel').hidden = !kept;
+    $('pdftxw').hidden = !(MAN.doc && (MAN.doc.assets || []).some(a => a[0] === 'doc/pdfw.mjs'));
+    const tot = PDFS.all().length, n = PDFS.have.size;
+    $('pdfallst').textContent = j.on ? `Κατεβαίνουν: ${nf(j.done)} από ${nf(j.total)}${j.fail ? ` · ${nf(j.fail)} δεν κατέβηκαν` : ''} · ${mb(PDFS.size())} MB στη συσκευή`
+      : `Στη συσκευή: ${nf(n)} από ${nf(tot)} PDF (${mb(PDFS.size())} MB).${j.full ? ' Σταμάτησε γιατί γέμισε ο χώρος.' : j.fail ? ` ${nf(j.fail)} δεν κατέβηκαν· πάτα ξανά για να συνεχίσει.` : ''}`;
+    $('pdfallpr').hidden = !j.on;
+    if (j.on) $('pdfallpr').value = j.total ? (j.done + j.fail) / j.total : 0;
+    $('pdfall').textContent = j.on ? 'Διακοπή' : n && n < tot ? 'Συνέχεια λήψης' : 'Λήψη όλων';
+    $('pdfall').hidden = !j.on && n >= tot;
+    $('pdfalldel').hidden = j.on || !n;
+  }
+  PDFS.job.cb = () => { if (PDFD.open) pdfUi(); };
+  async function openPdf(d) {
+    PV.d = d;
+    pdfSay('');
+    await PDFS.init();
+    pdfUi();
+    if (!PDFD.open) { if (PDFD.showModal) PDFD.showModal(); else PDFD.setAttribute('open', ''); }
+  }
+  const closePdf = () => { if (PDFD.close) PDFD.close(); else PDFD.removeAttribute('open'); };
+  $('pdfx').addEventListener('click', closePdf);
+  $('pdfok').addEventListener('click', closePdf);
+  PDFD.addEventListener('click', e => { if (e.target === PDFD) closePdf(); });
+  $('rdpdf').addEventListener('click', () => { if (cur) openPdf(cur.d); });
+  $('pdfopen').addEventListener('click', () => { const u = DOCS[PV.d].u; PDFS.open(u).catch(() => { pdfUi(); pdfSay('Το αποθηκευμένο PDF δεν βρέθηκε. Κατέβασέ το ξανά.', 'err'); }); });
+  $('pdfsave').addEventListener('click', async e => {
+    const b = e.currentTarget, doc = DOCS[PV.d];
+    b.disabled = true; pdfSay('Μισό λεπτό…');
+    try { PDFS.saveBlob(await PDFS.get(doc.u), PDFS.name(`${lawLabel(doc)} ΦΕΚ ${doc.f || ''}`)); pdfSay('Αποθηκεύτηκε στην εφαρμογή και κατέβηκε στη συσκευή.', 'ok'); }
+    catch (err) { pdfErr(err); } finally { b.disabled = false; pdfUi(); }
+  });
+  $('pdfdel').addEventListener('click', async () => { await PDFS.drop(DOCS[PV.d].u); pdfUi(); pdfSay('Σβήστηκε από την εφαρμογή.', 'ok'); });
+  $('pdftxt').addEventListener('click', async e => {
+    const b = e.currentTarget, d = PV.d, doc = DOCS[d], E = IX[S.prof], list = E && E.ix.byDoc.get(d);
+    if (!list || !list.length) { pdfSay('Το κείμενο αυτού του νόμου δεν είναι φορτωμένο.', 'err'); return; }
+    b.disabled = true; pdfSay('Φτιάχνω το PDF…');
+    try {
+      const at = p => new URL(p, location.href).href, font = async f => { const r = await fetch(at('doc/pdf/fonts/' + f)); if (!r.ok) throw new Error('font'); return r.arrayBuffer(); };
+      const [W, regular, bold] = await Promise.all([import(at('doc/pdfw.mjs')), font('LiberationSans-Regular.ttf'), font('LiberationSans-Bold.ttf')]);
+      const pdf = await W.makePdf({
+        title: `${lawLabel(doc)} — ${doc.t}`,
+        meta: [doc.k !== 'CODE' && doc.f ? `ΦΕΚ ${doc.f} · ${fmtDate(doc.d)}` : '', $('rdnote').textContent],
+        note: 'Ανεπίσημο αντίγραφο από την εφαρμογή «Νομοθεσία ανά επάγγελμα». Επίσημο κείμενο είναι το φύλλο της Εφημερίδας της Κυβερνήσεως.',
+        sections: list.map(a => ({ head: E.ix.label[a] + (E.ix.head[a] ? ' — ' + E.ix.head[a] : ''), text: E.ix.text(a) })),
+        fonts: { regular, bold }
+      });
+      PDFS.saveBlob(new Blob([pdf], { type: 'application/pdf' }), PDFS.name(`${lawLabel(doc)} κείμενο`));
+      pdfSay('Το PDF κατέβηκε στη συσκευή.', 'ok');
+    } catch (err) { pdfSay(navigator.onLine === false ? 'Τα αρχεία για το PDF δεν έχουν κατέβει ακόμα στη συσκευή. Άνοιξέ το μία φορά με ίντερνετ.' : 'Το PDF δεν φτιάχτηκε. Δοκίμασε ξανά.', 'err'); }
+    finally { b.disabled = false; }
+  });
+  $('pdfall').addEventListener('click', () => {
+    if (PDFS.job.on) { PDFS.stop(); return; }
+    if (navigator.onLine === false) { pdfSay('Χωρίς ίντερνετ τα PDF δεν κατεβαίνουν.', 'err'); return; }
+    pdfSay('');
+    PDFS.runAll().then(() => { if (PDFD.open) pdfSay(PDFS.job.full ? 'Γέμισε ο χώρος της συσκευής.' : PDFS.have.size >= PDFS.all().length ? 'Όλα τα PDF είναι στη συσκευή.' : '', PDFS.job.full ? 'err' : 'ok'); });
+    pdfUi();
+  });
+  let pdfDelArm = 0;
+  $('pdfalldel').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    if (Date.now() - pdfDelArm > 4000) { pdfDelArm = Date.now(); b.textContent = 'Σίγουρα; Πάτα ξανά'; setTimeout(() => { b.textContent = 'Σβήσιμο όλων'; }, 4000); return; }
+    pdfDelArm = 0; b.textContent = 'Σβήσιμο όλων';
+    await PDFS.drop(); pdfUi(); pdfSay('Σβήστηκαν όλα τα PDF από την εφαρμογή.', 'ok');
+  });
+  // the «PDF του ΦΕΚ ↗» links of the cards: a kept PDF opens from the device
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !MAN || !MAN.pdf_base || !a.href.startsWith(MAN.pdf_base)) return;
+    const u = a.href.slice(MAN.pdf_base.length);
+    if (!PDFS.have.has(u)) return;
+    e.preventDefault();
+    PDFS.open(u).catch(() => window.open(a.href, '_blank', 'noopener'));
+  });
 
   // ---------- law references inside article text
   const REF_RX = /(^|[^\p{L}\p{N}.])((ν\.\s?δ\.|α\.\s?ν\.|[πΠ]\.\s?[δΔ]\.|π\.δ\/τος|προεδρικού διατάγματος|[νΝ]όμου|[νΝ]όμος|[νΝ]όμο|[νΝ]\.|[νΝ](?=\s?\d))\s*(?:υπ['’]?\s*αριθ(?:μ)?\.?\s*|αριθ(?:μ)?\.?\s*)?(\d{1,4})\s*\/\s*(\d{4}))(?!\d)/gu;
@@ -5095,6 +5291,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     logout: () => { if (AUTH.on && AUTH.user()) logout(); },
     admin: () => { if (AUTH.on && AUTH.user()) { closeAcc(); openAdm(); } }
   };
+  PDFS.init();
   if (AUTH.on) {
     const first = () => authShow(AUTH.count() ? 'login' : 'create');
     AUTH.restore().then(ok => (ok ? authDone() : first()), first);

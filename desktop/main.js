@@ -363,8 +363,19 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
   // links to PDFs and other sites open in the normal browser, never inside the app
   win.webContents.setWindowOpenHandler(({ url }) => {
+    // a PDF kept on this computer (the page hands over a blob: address of its own) opens in a window of the app, with
+    // the built-in PDF viewer: no connection and no browser needed
+    if (url.startsWith('blob:app://nomothesia/')) {
+      return { action: 'allow', overrideBrowserWindowOptions: { width: 1000, height: 800, autoHideMenuBar: true, title: 'PDF', webPreferences: { plugins: true, sandbox: true, contextIsolation: true, nodeIntegration: false } } };
+    }
     if (isWeb(url)) shell.openExternal(url);
     return { action: 'deny' };
+  });
+  // such a window shows the PDF and nothing else: it neither opens windows nor goes anywhere
+  win.webContents.on('did-create-window', child => {
+    child.setMenuBarVisibility(false);
+    child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    child.webContents.on('will-navigate', e => e.preventDefault());
   });
   win.webContents.on('will-navigate', (e, url) => {
     if (url.startsWith('app://nomothesia/')) return;

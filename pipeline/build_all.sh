@@ -111,6 +111,7 @@ mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
 # document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
 if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then
   step "documents: reader, pdf.js, OCR and QR" python3 -I "$HERE/doc/assets.py" "$SITE" "$HERE/ai/node_modules"
+  if command -v node >/dev/null 2>&1; then node "$HERE/pdfw.test.mjs" | tail -n 1 || echo "::warning title=pdf::the tests of the PDF made from the text failed"; fi
 fi
 if [ -n "${AI_MODEL_DIR:-}" ]; then
   args=()
