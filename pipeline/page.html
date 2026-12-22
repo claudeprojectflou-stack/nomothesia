@@ -1200,7 +1200,7 @@ body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";p
 </section>
 <div class="apprev" aria-hidden="true"><p>Κύριο κείμενο: ο εργοδότης πληρώνει τα δώρα και το επίδομα αδείας.</p><p class="m">Δευτερεύον κείμενο: ΦΕΚ Α΄ 38/1997 και σχετικοί νόμοι.</p><p class="f">Μικρά γράμματα: αναφορές, σημειώσεις και ημερομηνίες.</p></div>
 </div>
-<footer><button type="button" class="pri" id="apok">Έτοιμο</button><button type="button" id="aprs">Επαναφορά</button></footer>
+<footer><button type="button" class="pri" id="apok">Έτοιμο</button><button type="button" id="aprs">Επαναφορά</button><button type="button" id="aplook" hidden>Θέμα και χρώματα…</button></footer>
 </div></dialog>
 <dialog id="updd" class="dlg" aria-labelledby="updt"><div class="in3">
 <header><h2 id="updt">Ενημερώσεις</h2><button class="ib" id="updx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -1312,6 +1312,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 .admua .dng.arm{background:var(--red);border-color:var(--red);color:#fff}
 .admpw input{flex:1 1 150px;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .admadd{margin:8px 0 12px}
+.admh{margin:18px 0 6px;font-size:1em}
+#admkeyval,#aukey{width:100%;max-width:26em;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
 .admadd summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--blue)}
 .admadd input[type=text],.admadd input[type=password]{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .ck2{display:flex;align-items:center;gap:10px;min-height:40px;margin:8px 0}
@@ -1366,6 +1368,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <h1 id="aut">Σύνδεση</h1>
 <p id="aud"></p>
 <div id="auu"><label class="f" for="auuser">Όνομα χρήστη</label><input id="auuser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="40"></div>
+<div id="auk" hidden><label class="f" for="aukey">Κλειδί εγγραφής</label><input id="aukey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="NOMO-XXXX-XXXX-XXXX-XXXX"></div>
 <div id="auo" hidden><label class="f" for="auold">Τωρινός κωδικός</label><div class="pw"><input id="auold" type="password" autocomplete="current-password"><button type="button" class="eye" data-for="auold" aria-label="Εμφάνιση κωδικού" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
 <div id="aup"><label class="f" for="aupass" id="aupl">Κωδικός</label><div class="pw"><input id="aupass" type="password" autocomplete="current-password"><button type="button" class="eye" data-for="aupass" aria-label="Εμφάνιση κωδικού" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
 <div id="aup2" hidden><label class="f" for="aupass2">Ξανά ο κωδικός</label><div class="pw"><input id="aupass2" type="password" autocomplete="new-password"><button type="button" class="eye" data-for="aupass2" aria-label="Εμφάνιση κωδικού" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -1391,7 +1394,28 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <p class="fine">Οι λογαριασμοί υπάρχουν μόνο σε αυτή τη συσκευή. Με τον κωδικό κλειδώνει η εφαρμογή και το κλειδί του AI.</p>
 <p id="accst" aria-live="polite"></p>
 </div>
-<footer><button type="button" class="pri" id="accout">Αποσύνδεση</button><button type="button" id="accpw">Αλλαγή κωδικού</button><button type="button" id="accadm" hidden>Ρυθμίσεις διαχειριστή</button></footer>
+<footer><button type="button" class="pri" id="accout">Αποσύνδεση</button><button type="button" id="accpw">Αλλαγή κωδικού</button><button type="button" id="accl">Θέμα και χρώματα</button><button type="button" id="accadm" hidden>Ρυθμίσεις διαχειριστή</button></footer>
+</div></dialog>
+<dialog id="lookd" class="dlg" aria-labelledby="lookt"><div class="in3">
+<header><h2 id="lookt">Θέμα και χρώματα</h2><button class="ib" id="lookx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="sb">
+<div class="seg" id="lookscope" role="group" aria-label="Για ποιον ισχύουν" hidden><button type="button" data-s="me">Για μένα</button><button type="button" data-s="all">Αρχικά για όλους</button></div>
+<p class="fine" id="looknote"></p>
+<section class="admp">
+<h3>Χρώμα</h3>
+<div class="sws" id="admsw" role="group" aria-label="Έτοιμα χρώματα"></div>
+<label class="f" for="admcol">Ή δικό σου χρώμα</label><input type="color" id="admcol">
+<h3>Φόντο</h3>
+<div class="sws" id="admbg" role="group" aria-label="Έτοιμα φόντα"></div>
+<label class="f" for="admbgc">Ή δικό σου φόντο</label><input type="color" id="admbgc">
+<h3>Φωτεινό ή σκοτεινό</h3>
+<div class="seg" id="admmode" role="group" aria-label="Φωτεινό ή σκοτεινό"><button type="button" data-m="auto">Όπως η συσκευή</button><button type="button" data-m="light">Φωτεινό</button><button type="button" data-m="dark">Σκοτεινό</button></div>
+<p class="fine" id="admbgn" hidden>Με δικό σου φόντο, η σελίδα γίνεται φωτεινή ή σκοτεινή ανάλογα με το χρώμα, ώστε τα γράμματα να διαβάζονται. Για να το διαλέξεις εσύ, βάλε το φόντο «Κανονικό».</p>
+<p><button type="button" id="admlookreset">Επαναφορά στα αρχικά</button></p>
+</section>
+<p class="fine" id="lookst" aria-live="polite"></p>
+</div>
+<footer><button type="button" class="pri" id="lookok">Έτοιμο</button></footer>
 </div></dialog>
 <dialog id="admd" class="dlg wide" aria-labelledby="admt"><div class="in3">
 <header><h2 id="admt">Ρυθμίσεις διαχειριστή</h2><button class="ib" id="admx" type="button" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -1407,20 +1431,16 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 <label class="ck2"><input type="checkbox" id="admna"><span>Και αυτός διαχειριστής</span></label>
 <button type="button" class="pri" id="admadd">Προσθήκη</button>
 </details>
-<label class="sw admsw"><input type="checkbox" id="admsign"><i aria-hidden="true"></i><span><b>Νέοι λογαριασμοί από την οθόνη σύνδεσης</b><small>Αν το κλείσεις, χρήστες προσθέτει μόνο ο διαχειριστής.</small></span></label>
+<label class="sw admsw"><input type="checkbox" id="admsign"><i aria-hidden="true"></i><span><b>Εγγραφή από την οθόνη σύνδεσης, με κλειδί εγγραφής</b><small>Αν το κλείσεις, χρήστες προσθέτει μόνο ο διαχειριστής.</small></span></label>
+<h3 class="admh">Κλειδιά εγγραφής</h3>
+<p class="fine">Κάθε κλειδί είναι τυχαίο και ισχύει για μία εγγραφή σε αυτή τη συσκευή. Το δίνεις σε όποιον θέλεις να φτιάξει λογαριασμό· το γράφει στο «Νέος λογαριασμός». Φαίνεται ολόκληρο μόνο τώρα που το βγάζεις.</p>
+<p><button type="button" class="pri" id="admkeynew">Νέο κλειδί εγγραφής</button></p>
+<p id="admkeyshow" hidden><input id="admkeyval" type="text" readonly aria-label="Το νέο κλειδί εγγραφής"> <button type="button" id="admkeycopy">Αντιγραφή</button></p>
+<ul id="admkeys" class="admul"></ul>
 </section>
 <section id="adm-look" class="admp" role="tabpanel" hidden>
-<h3>Χρώμα</h3>
-<div class="sws" id="admsw" role="group" aria-label="Έτοιμα χρώματα"></div>
-<label class="f" for="admcol">Ή δικό σου χρώμα</label><input type="color" id="admcol">
-<h3>Φόντο</h3>
-<div class="sws" id="admbg" role="group" aria-label="Έτοιμα φόντα"></div>
-<label class="f" for="admbgc">Ή δικό σου φόντο</label><input type="color" id="admbgc">
-<h3>Φωτεινό ή σκοτεινό</h3>
-<div class="seg" id="admmode" role="group" aria-label="Φωτεινό ή σκοτεινό"><button type="button" data-m="auto">Όπως η συσκευή</button><button type="button" data-m="light">Φωτεινό</button><button type="button" data-m="dark">Σκοτεινό</button></div>
-<p class="fine" id="admbgn" hidden>Με δικό σου φόντο, η σελίδα γίνεται φωτεινή ή σκοτεινή ανάλογα με το χρώμα, ώστε τα γράμματα να διαβάζονται. Για να το διαλέξεις εσύ, βάλε το φόντο «Κανονικό».</p>
-<p><button type="button" id="admlookreset">Επαναφορά στα αρχικά</button></p>
-<p class="fine">Τα χρώματα ισχύουν για όλους τους χρήστες αυτής της συσκευής, και στην οθόνη σύνδεσης.</p>
+<p>Το θέμα και τα χρώματα τα αλλάζει ο καθένας για τον εαυτό του, από το κουμπί με το όνομά του → «Θέμα και χρώματα». Εδώ ορίζεις τα αρχικά, για όσους δεν έχουν διαλέξει δικά τους και για την οθόνη σύνδεσης.</p>
+<p><button type="button" class="pri" id="admlookopen">Αρχικά χρώματα για όλους…</button></p>
 </section>
 <section id="adm-feat" class="admp" role="tabpanel" hidden>
 <p class="fine">Ό,τι κλείνεις εδώ κρύβεται για όλους τους χρήστες αυτής της συσκευής.</p>
@@ -2557,12 +2577,17 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       const { ver, key } = await derive(pass, salt, ITER);
       return { u: { id: rid(), user: norm(user).slice(0, 40), salt: b64(salt), iter: ITER, ver: b64(ver), admin: !!admin, at: new Date().toISOString(), aik: null }, key };
     }
-    async function create(user, pass, pass2, remember) {
+    async function create(user, pass, pass2, remember, signKey) {
       db = readDb();
       const first = !db.users.length;
       if (!first && !ADM.get().signup) throw new Error('Νέους λογαριασμούς φτιάχνει μόνο ο διαχειριστής.');
+      // everyone after the first account needs a sign-up key from the administrator
+      const inv = first ? null : await KEYS.find(signKey);
+      if (!first && !inv) throw new Error(String(signKey || '').trim() ? 'Το κλειδί εγγραφής δεν ισχύει. Ζήτησε καινούριο από τον διαχειριστή.' : 'Γράψε το κλειδί εγγραφής που σου έδωσε ο διαχειριστής.');
       const { u, key } = await make(user, pass, pass2, first);
+      if (inv) u.inv = inv.tag;
       save(u);
+      if (inv) KEYS.use(inv);
       localStorage.removeItem(K.tries);
       await session(u, key, remember);
     }
@@ -2627,7 +2652,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     }
     function list() {
       if (on) db = readDb();
-      return db.users.map(u => ({ id: u.id, user: u.user, admin: !!u.admin, at: u.at || '', me: u.id === st.id, ai: !!u.aik }));
+      return db.users.map(u => ({ id: u.id, user: u.user, admin: !!u.admin, at: u.at || '', me: u.id === st.id, ai: !!u.aik, inv: u.inv || '' }));
     }
     async function addUser(user, pass, pass2, isAdmin) {
       admin();
@@ -2669,15 +2694,19 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     return {
       on, restore, create, login, change, logout, resetAll, setAi, list, addUser, delUser, setPass, setAdmin,
       count: () => (on ? (db = readDb()).users.length : 0),
-      ai: () => st.ai, user: () => (me() || {}).user || '', isAdmin: () => !!(me() && me().admin)
+      ai: () => st.ai, user: () => (me() || {}).user || '', uid: () => (me() || {}).id || '', isAdmin: () => !!(me() && me().admin)
     };
   })();
+
+  // the administrator, or whoever uses the page without accounts (as with the update button); everything the
+  // administrator alone may change asks this
+  const isAdm = () => !AUTH.on || AUTH.isAdmin();
 
   // ---------- the administrator's settings for this device: colours, switched-off features, hidden professions,
   // and whether people may make their own account. Nothing secret, so plain localStorage, read by every user.
   const ADM = (() => {
     const KEY = 'nomothesia-admin';
-    const DEF = { color: '#000000', mode: 'dark', bg: '', off: {}, hide: [], signup: true, v: 2 };
+    const DEF = { color: '#000000', mode: 'dark', bg: '', off: {}, hide: [], signup: true, keys: [], v: 2 };
     const read = () => {
       let c = null;
       try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { c = null; }
@@ -2686,6 +2715,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       c = Object.assign({}, DEF, c || {});
       if (!c.off || typeof c.off !== 'object') c.off = {};
       if (!Array.isArray(c.hide)) c.hide = [];
+      if (!Array.isArray(c.keys)) c.keys = [];
       return c;
     };
     let cfg = EMBEDDED ? Object.assign({}, DEF) : read();
@@ -2699,6 +2729,59 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       on: f => EMBEDDED || !cfg.off[f],
       shown: p => EMBEDDED || !cfg.hide.includes(p),
       DEF
+    };
+  })();
+
+  // ---------- sign-up keys: random, made by the administrator, each good for one new account on this device. Only
+  // the SHA-256 of a key is kept (with its last four letters, to tell keys apart), so a key cannot be read back.
+  const KEYS = (() => {
+    const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const canon = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^NOMO/, '');
+    const hash = async k => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nomothesia-signup:' + canon(k))))).map(b => b.toString(16).padStart(2, '0')).join('');
+    return {
+      list: () => ADM.get().keys.map(k => ({ tag: k.tag, at: k.at })),
+      async make() {
+        const r = crypto.getRandomValues(new Uint8Array(16));
+        const raw = Array.from(r, b => ABC[b & 31]).join('');
+        const key = 'NOMO-' + raw.match(/.{4}/g).join('-');
+        ADM.set({ keys: ADM.get().keys.concat([{ h: await hash(key), tag: raw.slice(-4), at: new Date().toISOString() }]) });
+        return key;
+      },
+      drop(i) { const a = ADM.get().keys.slice(); a.splice(i, 1); ADM.set({ keys: a }); },
+      // the entry of a valid key, or null
+      async find(key) { if (canon(key).length !== 16) return null; const h = await hash(key); return ADM.get().keys.find(k => k.h === h) || null; },
+      use(entry) { ADM.set({ keys: ADM.get().keys.filter(k => k.h !== entry.h) }); }
+    };
+  })();
+
+  // ---------- each person's own theme and colours. The administrator's colours are the starting point for everyone; a
+  // person who picks their own changes only their account. Nothing secret, so plain localStorage, one entry per account.
+  const LOOK = (() => {
+    const key = () => 'nomothesia-look-' + (AUTH.uid() || '');
+    const hex = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+    const clean = o => {
+      const r = {};
+      if (o && hex(o.color)) r.color = String(o.color).toLowerCase();
+      if (o && (o.bg === '' || hex(o.bg))) r.bg = String(o.bg).toLowerCase();
+      if (o && ['auto', 'light', 'dark'].includes(o.mode)) r.mode = o.mode;
+      return r;
+    };
+    const mine = () => {
+      if (EMBEDDED || !AUTH.uid()) return {};
+      try { return clean(JSON.parse(localStorage.getItem(key()) || 'null')); } catch (e) { return {}; }
+    };
+    return {
+      mine,
+      set(patch) {
+        if (!AUTH.uid()) return mine();
+        const m = Object.assign(mine(), clean(patch));
+        try { localStorage.setItem(key(), JSON.stringify(m)); } catch (e) { /* storage off */ }
+        return m;
+      },
+      clear() { try { localStorage.removeItem(key()); } catch (e) { /* storage off */ } },
+      // what this person sees: the administrator's colours, with their own choices on top
+      get: () => Object.assign({}, ADM.get(), mine()),
+      apply() { if (!EMBEDDED && window.nomoTheme) window.nomoTheme(LOOK.get()); }
     };
   })();
 
@@ -4111,6 +4194,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
   function openAp() {
     apRefresh();
+    $('aplook').hidden = !(AUTH.on && AUTH.user());
     if (!APD.open) { if (APD.showModal) APD.showModal(); else APD.setAttribute('open', ''); }
   }
   const closeAp = () => { if (APD.close) APD.close(); else APD.removeAttribute('open'); };
@@ -4129,6 +4213,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   // ---- settings
   const SETD = $('setd');
   function openSet(focus) {
+    if (!isAdm()) { openAcc('Το κλειδί AI και η αναζήτηση με νόημα τα ρυθμίζει μόνο ο διαχειριστής.'); return; }
     $('aikey').value = aiKey();
     $('aikey').type = 'password';
     $('aikeyv').textContent = 'Εμφάνιση';
@@ -4384,7 +4469,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       if (gen !== st.gen) return;
       if (!how) {
         st.msg = W ? 'Δεν βρέθηκε ελληνική φωνή στα Windows.' : 'Η συσκευή δεν έχει ελληνική φωνή για ανάγνωση.';
-        $('ttsh').hidden = !W;
+        $('ttsh').hidden = !W || !isAdm();
         ui();
         return;
       }
@@ -4418,7 +4503,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('ttsp').addEventListener('click', () => (st.paused ? resume() : pause()));
     $('ttsx').addEventListener('click', stop);
     $('ttsr').addEventListener('click', rate);
-    $('ttsh').addEventListener('click', () => { if (W && W.settings) W.settings(); winOk = null; });
+    $('ttsh').addEventListener('click', () => { if (!isAdm()) return; if (W && W.settings) W.settings(); winOk = null; });
     addEventListener('pagehide', stop);
     return { start, stop, src: () => (st.on ? st.src : ''), ui };
   })();
@@ -4605,7 +4690,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   const AU = { mode: '' };
   const AUTXT = {
     create: ['Φτιάξε τον λογαριασμό σου', 'Διάλεξε όνομα χρήστη και κωδικό. Θα σου τα ζητάει κάθε φορά που ανοίγεις την εφαρμογή. Ο πρώτος λογαριασμός σε αυτή τη συσκευή είναι ο διαχειριστής.', 'Δημιουργία λογαριασμού'],
-    signup: ['Νέος λογαριασμός', 'Διάλεξε όνομα χρήστη και κωδικό για εσένα.', 'Δημιουργία λογαριασμού'],
+    signup: ['Νέος λογαριασμός', 'Γράψε το κλειδί εγγραφής που σου έδωσε ο διαχειριστής και διάλεξε όνομα χρήστη και κωδικό.', 'Δημιουργία λογαριασμού'],
     login: ['Σύνδεση', 'Γράψε το όνομα χρήστη και τον κωδικό σου.', 'Σύνδεση'],
     change: ['Αλλαγή κωδικού', 'Γράψε τον τωρινό κωδικό και μετά τον καινούριο δύο φορές.', 'Αλλαγή κωδικού'],
     reset: ['Ξέχασες τον κωδικό;', 'Ο κωδικός δεν φυλάγεται πουθενά, γι’ αυτό δεν ανακτάται. Μπορείς να σβήσεις τον λογαριασμό από αυτή τη συσκευή και να φτιάξεις καινούριο. Μαζί σβήνεται το κλειδί του AI, που θα χρειαστεί να το ξαναβάλεις· οι νόμοι και οι άλλες ρυθμίσεις μένουν.', 'Σβήσιμο λογαριασμού'],
@@ -4622,6 +4707,8 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('augo').classList.toggle('dng', mode === 'reset');
     $('auu').hidden = !make && mode !== 'login';
     $('auo').hidden = mode !== 'change';
+    $('auk').hidden = mode !== 'signup';
+    if (mode !== 'signup') $('aukey').value = '';
     $('aup').hidden = mode === 'reset' || mode === 'help';
     $('aup2').hidden = !make && mode !== 'change';
     $('aurmw').hidden = !make && mode !== 'login';
@@ -4643,6 +4730,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     setTimeout(() => $(mode === 'change' ? 'auold' : mode === 'reset' || mode === 'help' ? 'augo' : 'auuser').focus(), 30);
   }
   function authDone() {
+    LOOK.apply();
     $('auth').hidden = true;
     document.documentElement.classList.remove('lock');
     $('usrb').hidden = !AUTH.on;
@@ -4657,7 +4745,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     go.disabled = true;
     auMsg(m === 'reset' ? '' : 'Μισό λεπτό…');
     try {
-      if (m === 'create' || m === 'signup') await AUTH.create($('auuser').value, $('aupass').value, $('aupass2').value, $('aurm').checked);
+      if (m === 'create' || m === 'signup') await AUTH.create($('auuser').value, $('aupass').value, $('aupass2').value, $('aurm').checked, m === 'signup' ? $('aukey').value : '');
       else if (m === 'login') await AUTH.login($('auuser').value, $('aupass').value, $('aurm').checked);
       else if (m === 'change') await AUTH.change($('auold').value, $('aupass').value, $('aupass2').value);
       else { await AUTH.resetAll(); authShow('create', 'Ο λογαριασμός σβήστηκε. Φτιάξε καινούριο.', 'ok'); return; }
@@ -4705,9 +4793,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     html.classList.toggle('no-net', !ADM.on('net'));
     if (!ADM.on('tts')) TTS.stop();
     if (!ADM.on('sem') && S.sem) setSem(false);
-    $('ask').hidden = EMBEDDED || !ADM.on('ai');
-    $('aim').hidden = !emb || !ADM.on('sem');
-    $('aisb').hidden = (EMBEDDED && !emb) || (!ADM.on('ai') && !(emb && ADM.on('sem')));
+    $('ask').hidden = EMBEDDED || !ADM.on('ai') || (!isAdm() && !aiKey());
+    $('aim').hidden = !emb || !ADM.on('sem') || !isAdm();
+    $('aisb').hidden = (EMBEDDED && !emb) || (!ADM.on('ai') && !(emb && ADM.on('sem'))) || !isAdm();
     MIC.apply();
     $('docrow').hidden = !docOn();
     camButtons();
@@ -4744,14 +4832,16 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   }
   function admUsers() {
     const L = AUTH.list();
-    $('admul').innerHTML = L.map(u => `<li data-id="${esc(u.id)}" data-name="${esc(u.user)}"><div class="admu"><b>${esc(u.user)}</b>${u.admin ? '<span class="bd k">Διαχειριστής</span>' : ''}${u.me ? '<span class="bd">εσύ</span>' : ''}<small>${u.at ? 'Από ' + esc(fmtDate(u.at.slice(0, 10))) : ''}${u.ai ? ' · έχει κλειδί AI' : ''}</small></div>` +
+    $('admul').innerHTML = L.map(u => `<li data-id="${esc(u.id)}" data-name="${esc(u.user)}"><div class="admu"><b>${esc(u.user)}</b>${u.admin ? '<span class="bd k">Διαχειριστής</span>' : ''}${u.me ? '<span class="bd">εσύ</span>' : ''}<small>${u.at ? 'Από ' + esc(fmtDate(u.at.slice(0, 10))) : ''}${u.inv ? ' · εγγραφή με κλειδί …' + esc(u.inv) : ''}${u.ai ? ' · έχει κλειδί AI' : ''}</small></div>` +
       (u.me ? '' : `<div class="admua"><button type="button" data-ua="pw">Νέος κωδικός</button><button type="button" data-ua="adm">${u.admin ? 'Όχι διαχειριστής' : 'Κάνε διαχειριστή'}</button><button type="button" class="dng" data-ua="del">Διαγραφή</button></div>` +
         '<div class="admpw" hidden><input type="password" autocomplete="new-password" placeholder="Νέος κωδικός" aria-label="Νέος κωδικός"><input type="password" autocomplete="new-password" placeholder="Ξανά ο κωδικός" aria-label="Ξανά ο κωδικός"><button type="button" data-ua="pwgo">Αποθήκευση</button></div>') + '</li>').join('');
     $('admsign').checked = !!ADM.get().signup;
+    const K = KEYS.list();
+    $('admkeys').innerHTML = K.length ? K.map((k, i) => `<li><div class="admu"><b>…${esc(k.tag)}</b><small>Αχρησιμοποίητο · από ${esc(fmtDate(String(k.at || '').slice(0, 10)))}</small></div><div class="admua"><button type="button" data-kd="${i}">Ακύρωση</button></div></li>`).join('') : '<li><small>Δεν υπάρχει αχρησιμοποίητο κλειδί.</small></li>';
     $('admcount').textContent = L.length === 1 ? 'Ένας χρήστης σε αυτή τη συσκευή.' : `${nf(L.length)} χρήστες σε αυτή τη συσκευή.`;
   }
   function admLook() {
-    const c = ADM.get(), col = String(c.color || '').toLowerCase();
+    const c = lookCur(), col = String(c.color || '').toLowerCase();
     $('admsw').innerHTML = COLORS.map(([hex, name]) => `<button type="button" data-c="${hex}" style="--c:${hex === '#000000' ? 'linear-gradient(135deg,#fff 50%,#0a0a0a 50%)' : hex}" aria-pressed="${col === hex}" title="${name}" aria-label="${name}">${TICK}</button>`).join('');
     $('admcol').value = /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#000000';
     const bg = /^#[0-9a-f]{6}$/i.test(c.bg || '') ? c.bg.toLowerCase() : '';
@@ -4760,6 +4850,13 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     // with a background of their own, light or dark follows the colour
     for (const b of $('admmode').querySelectorAll('button')) { b.setAttribute('aria-pressed', String(!bg && b.dataset.m === (c.mode || 'dark'))); b.disabled = !!bg; }
     $('admbgn').hidden = !bg;
+    $('lookscope').hidden = !(AUTH.on && AUTH.isAdmin());
+    for (const b of $('lookscope').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.s === LKS.scope));
+    $('looknote').textContent = LKS.scope === 'all'
+      ? 'Αυτά είναι τα αρχικά χρώματα για όλους τους χρήστες της συσκευής και για την οθόνη σύνδεσης. Όποιος έχει διαλέξει δικά του, κρατά τα δικά του.'
+      : Object.keys(LOOK.mine()).length ? 'Αυτά είναι τα δικά σου χρώματα. Ισχύουν μόνο για τον λογαριασμό σου.'
+        : 'Τώρα βλέπεις τα χρώματα που έχει ορίσει ο διαχειριστής. Ό,τι διαλέξεις ισχύει μόνο για τον λογαριασμό σου.';
+    $('admlookreset').textContent = LKS.scope === 'all' ? 'Επαναφορά στα αρχικά' : 'Όπως τα έχει ορίσει ο διαχειριστής';
   }
   function admFeat() {
     const c = ADM.get();
@@ -4829,7 +4926,6 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   function openAdm(tab) {
     if (!AUTH.on || !AUTH.isAdmin()) { openAcc('Τις ρυθμίσεις διαχειριστή τις ανοίγει μόνο ο διαχειριστής.'); return; }
     admUsers();
-    admLook();
     admFeat();
     admUpd();
     admSrc();
@@ -4887,21 +4983,72 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     } catch (err) { admErr(err); } finally { b.disabled = false; }
   });
   $('admsign').addEventListener('change', e => { ADM.set({ signup: e.target.checked }); admSay('Αποθηκεύτηκε.', 'ok'); });
-  // ---- colours
-  function setTheme(patch) {
-    const c = ADM.set(patch);
-    if (window.nomoTheme) window.nomoTheme(c);
+  $('admkeynew').addEventListener('click', async () => {
+    if (!AUTH.isAdmin()) return;
+    try {
+      $('admkeyval').value = await KEYS.make();
+      $('admkeyshow').hidden = false;
+      admUsers();
+      admSay('Νέο κλειδί εγγραφής. Αντίγραψέ το τώρα· δεν θα ξαναφανεί ολόκληρο.', 'ok');
+    } catch (err) { admErr(err); }
+  });
+  $('admkeycopy').addEventListener('click', async () => {
+    const el = $('admkeyval');
+    try { await navigator.clipboard.writeText(el.value); admSay('Αντιγράφηκε.', 'ok'); }
+    catch (e) { el.focus(); el.select(); admSay('Πάτα Ctrl+C για αντιγραφή.'); }
+  });
+  $('admkeys').addEventListener('click', e => {
+    const b = e.target.closest('button[data-kd]');
+    if (!b || !AUTH.isAdmin()) return;
+    KEYS.drop(+b.dataset.kd); admUsers(); admSay('Το κλειδί ακυρώθηκε.', 'ok');
+  });
+  // ---- theme and colours: a person's own, or (administrator) the starting ones for everyone
+  const LOOKD = $('lookd'), LKS = { scope: 'me' };
+  const lookCur = () => (LKS.scope === 'all' ? ADM.get() : LOOK.get());
+  const lookSay = (t, cls) => { $('lookst').textContent = t || ''; $('lookst').className = 'fine' + (cls ? ' ' + cls : ''); };
+  function openLook(scope) {
+    LKS.scope = scope === 'all' && AUTH.on && AUTH.isAdmin() ? 'all' : 'me';
+    lookSay('');
     admLook();
-    admSay('Αποθηκεύτηκε.', 'ok');
+    if (!LOOKD.open) { if (LOOKD.showModal) LOOKD.showModal(); else LOOKD.setAttribute('open', ''); }
   }
+  const closeLook = () => { if (LOOKD.close) LOOKD.close(); else LOOKD.removeAttribute('open'); };
+  LOOKD.addEventListener('close', () => LOOK.apply());
+  $('lookx').addEventListener('click', closeLook);
+  $('lookok').addEventListener('click', closeLook);
+  LOOKD.addEventListener('click', e => { if (e.target === LOOKD) closeLook(); });
+  // what the colours do while a choice is made: the starting colours show as they are; a person's own on top of them
+  function liveTheme(patch) {
+    if (LKS.scope === 'all') { const c = ADM.set(patch); if (window.nomoTheme) window.nomoTheme(c); }
+    else { LOOK.set(patch); LOOK.apply(); }
+  }
+  function setTheme(patch) {
+    liveTheme(patch);
+    admLook();
+    lookSay('Αποθηκεύτηκε.', 'ok');
+  }
+  $('lookscope').addEventListener('click', e => {
+    const b = e.target.closest('button[data-s]');
+    if (!b || !(AUTH.on && AUTH.isAdmin())) return;
+    LKS.scope = b.dataset.s === 'all' ? 'all' : 'me';
+    if (LKS.scope === 'all') { if (window.nomoTheme) window.nomoTheme(ADM.get()); } else LOOK.apply();
+    lookSay('');
+    admLook();
+  });
   $('admsw').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) setTheme({ color: b.dataset.c }); });
-  $('admcol').addEventListener('input', e => { const c = ADM.set({ color: e.target.value }); if (window.nomoTheme) window.nomoTheme(c); });
+  $('admcol').addEventListener('input', e => liveTheme({ color: e.target.value }));
   $('admcol').addEventListener('change', e => setTheme({ color: e.target.value }));
   $('admbg').addEventListener('click', e => { const b = e.target.closest('button[data-bg]'); if (b) setTheme({ bg: b.dataset.bg }); });
-  $('admbgc').addEventListener('input', e => { const c = ADM.set({ bg: e.target.value }); if (window.nomoTheme) window.nomoTheme(c); });
+  $('admbgc').addEventListener('input', e => liveTheme({ bg: e.target.value }));
   $('admbgc').addEventListener('change', e => setTheme({ bg: e.target.value }));
   $('admmode').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setTheme({ mode: b.dataset.m }); });
-  $('admlookreset').addEventListener('click', () => setTheme({ color: ADM.DEF.color, mode: ADM.DEF.mode, bg: '' }));
+  $('admlookreset').addEventListener('click', () => {
+    if (LKS.scope === 'all') { setTheme({ color: ADM.DEF.color, mode: ADM.DEF.mode, bg: '' }); return; }
+    LOOK.clear(); LOOK.apply(); admLook(); lookSay('Αποθηκεύτηκε.', 'ok');
+  });
+  $('accl').addEventListener('click', () => { closeAcc(); openLook('me'); });
+  $('aplook').addEventListener('click', () => { closeAp(); openLook('me'); });
+  $('admlookopen').addEventListener('click', () => { closeAdm(); openLook('all'); });
   // ---- features and professions
   $('admfl').addEventListener('change', e => {
     const i = e.target.closest('input[data-f]');
