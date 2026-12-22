@@ -29,7 +29,8 @@ if (process.platform === 'win32') app.setAppUserModelId('gr.nomothesia.desktop')
 let win = null;
 
 // ---------------------------------------------------------------- updates
-// Weekly releases on GitHub carry the newest laws. The app checks at start and every 6 hours, downloads in the
+// Weekly releases on GitHub carry the newest laws. The app looks for one by itself as often as the administrator
+// has set in the page («Αναζήτηση νέων νόμων»: every day, week, month — the default — or never), downloads in the
 // background and installs when it is closed (or at once, if the user agrees). The page's «Ενημερώσεις» button
 // asks for a check at any time and shows the progress.
 let upd = { state: 'idle' };
@@ -64,10 +65,31 @@ function updates() {
   });
   // no internet or GitHub unreachable: the next check tries again
   autoUpdater.on('error', e => sendUpd({ state: 'error', message: friendly(e) }));
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  check();
-  setInterval(check, 6 * 3600 * 1000);
+  // looked at every hour: a check is made only when one is due
+  const tick = () => {
+    const p = readPolicy(), every = EVERY[p.every];
+    if (!every || Date.now() - (p.last || 0) < every) return;
+    writePolicy({ every: p.every, last: Date.now() });
+    autoUpdater.checkForUpdates().catch(() => {});
+  };
+  tick();
+  setInterval(tick, 3600 * 1000);
 }
+// ---- how often the app looks for a new version by itself (a small file with the app's data)
+const EVERY = { day: 24 * 3600e3, week: 7 * 24 * 3600e3, month: 30 * 24 * 3600e3, manual: 0 };
+const policyFile = () => path.join(app.getPath('userData'), 'update-policy.json');
+function readPolicy() {
+  try {
+    const p = JSON.parse(fs.readFileSync(policyFile(), 'utf8'));
+    return { every: p.every in EVERY ? p.every : 'month', last: Number(p.last) || 0 };
+  } catch (e) { return { every: 'month', last: 0 }; }
+}
+function writePolicy(p) { try { fs.writeFileSync(policyFile(), JSON.stringify(p)); } catch (e) { /* read-only disk: the default stays */ } }
+ipcMain.handle('upd:policy', (_e, every) => {
+  const p = readPolicy();
+  if (typeof every === 'string' && every in EVERY && every !== p.every) writePolicy({ every, last: p.last });
+  return readPolicy().every;
+});
 function friendly(e) {
   const m = String((e && e.message) || e || '');
   if (/ERR_INTERNET_DISCONNECTED|ENOTFOUND|EAI_AGAIN|ERR_NAME_NOT_RESOLVED|ERR_NETWORK_CHANGED/i.test(m)) return 'δεν υπάρχει σύνδεση στο internet.';
@@ -79,6 +101,7 @@ ipcMain.handle('upd:check', async () => {
   if (!updater) return { state: 'dev' };
   if (['available', 'downloading', 'ready'].includes(upd.state)) return upd;
   manual = true;
+  writePolicy({ every: readPolicy().every, last: Date.now() });
   try { await updater.checkForUpdates(); }
   catch (e) { sendUpd({ state: 'error', message: friendly(e) }); }
   return upd;

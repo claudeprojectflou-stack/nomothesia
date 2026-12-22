@@ -291,6 +291,7 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
       if (!reg) reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 4000))]);
       // no service worker (blocked by the browser): the page comes straight from the server, always the newest
       if (!reg) return { state: 'none' };
+      store.set('pwa-upd-last', String(Date.now()));
       try { await reg.update(); }
       catch (e) { return { state: 'error', message: navigator.onLine === false ? 'δεν υπάρχει σύνδεση στο internet.' : 'δεν απάντησε ο server. Δοκίμασε ξανά σε λίγο.' }; }
       const w = reg.installing || reg.waiting;
@@ -313,12 +314,25 @@ body.pwa-on .up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 86px)}
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     const offer = w => show('update', 'Υπάρχει νέα έκδοση με νεότερα ΦΕΚ.', 'Ενημέρωση', () => { go.disabled = true; w.postMessage('skip-waiting'); });
-    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    // how often the app looks for newer laws by itself: the administrator's choice in the page («Αναζήτηση νέων
+    // νόμων»): every day, week, month (the default) or never. A new version is offered only when a look is due.
+    const EVERY = { day: 24 * 3600e3, week: 7 * 24 * 3600e3, month: 30 * 24 * 3600e3, manual: 0 };
+    const every = () => { try { const e = JSON.parse(store.get('nomothesia-admin') || '{}').updEvery; return e in EVERY ? EVERY[e] : EVERY.month; } catch (e) { return EVERY.month; } };
+    let allowed = false;
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
-      if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+      if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller && allowed) offer(w); });
     });
-    setInterval(() => reg.update().catch(() => {}), 6 * 3600 * 1000);
+    const tick = () => {
+      const ev = every();
+      if (!ev || Date.now() - (Number(store.get('pwa-upd-last')) || 0) < ev) return;
+      store.set('pwa-upd-last', String(Date.now()));
+      allowed = true;
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.update().catch(() => {});
+    };
+    tick();
+    setInterval(tick, 3600 * 1000);
     return navigator.serviceWorker.ready;
   }).then(async () => {
     const all = await refreshLine();

@@ -7,6 +7,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nomoDesktop', {
   version: () => ipcRenderer.invoke('app:version'),
   check: () => ipcRenderer.invoke('upd:check'),
+  // how often the app looks for a new version by itself: 'day' | 'week' | 'month' | 'manual'
+  policy: every => ipcRenderer.invoke('upd:policy', every),
   install: () => ipcRenderer.invoke('upd:install'),
   pickUpdate: () => ipcRenderer.invoke('upd:pick'),
   installUpdateFile: () => ipcRenderer.invoke('upd:file'),

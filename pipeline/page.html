@@ -1476,7 +1476,11 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
 </section>
 <section id="adm-upd" class="admp" role="tabpanel" hidden>
 <dl class="kv"><dt>Εφαρμογή</dt><dd id="admver"></dd><dt>Νόμοι</dt><dd id="admdat"></dd></dl>
-<p><button type="button" id="admchk">Έλεγχος για νέα έκδοση</button></p>
+<h3>Αναζήτηση νέων νόμων</h3>
+<p class="fine">Κάθε πότε ψάχνει η εφαρμογή μόνη της για νέα έκδοση με νεότερους νόμους. Οι νέοι νόμοι (ΦΕΚ Α΄) ετοιμάζονται κάθε Δευτέρα.</p>
+<div class="seg" id="admevery" role="group" aria-label="Κάθε πότε ψάχνει για νέους νόμους"><button type="button" data-e="day">Κάθε μέρα</button><button type="button" data-e="week">Κάθε εβδομάδα</button><button type="button" data-e="month">Κάθε μήνα</button><button type="button" data-e="manual">Μόνο όταν το ζητήσω</button></div>
+<p class="fine" id="admeverynote"></p>
+<p><button type="button" id="admchk">Αναζήτηση τώρα</button></p>
 <div id="admfile" hidden>
 <h3>Ενημέρωση από αρχείο</h3>
 <p>Για υπολογιστή χωρίς internet ή για συγκεκριμένη έκδοση: διάλεξε το αρχείο <b>Nomothesia-Setup-….exe</b>, από τις εκδόσεις στο GitHub ή από ένα USB. Το πρόγραμμα ελέγχει ότι είναι δικό του αρχείο και ποια έκδοση έχει, το εγκαθιστά και ξανανοίγει μόνο του.</p>
@@ -2902,7 +2906,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   // and whether people may make their own account. Nothing secret, so plain localStorage, read by every user.
   const ADM = (() => {
     const KEY = 'nomothesia-admin';
-    const DEF = { color: '#000000', mode: 'dark', bg: '', off: {}, hide: [], signup: true, keys: [], v: 2 };
+    const DEF = { color: '#000000', mode: 'dark', bg: '', off: {}, hide: [], signup: true, keys: [], updEvery: 'month', v: 2 };
     const read = () => {
       let c = null;
       try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { c = null; }
@@ -2912,6 +2916,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       if (!c.off || typeof c.off !== 'object') c.off = {};
       if (!Array.isArray(c.hide)) c.hide = [];
       if (!Array.isArray(c.keys)) c.keys = [];
+      if (!['day', 'week', 'month', 'manual'].includes(c.updEvery)) c.updEvery = 'month';
       return c;
     };
     let cfg = EMBEDDED ? Object.assign({}, DEF) : read();
@@ -5064,6 +5069,9 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     if (DESK && DESK.version) { try { app += ' · έκδοση ' + await DESK.version(); } catch (e) { /* no version */ } }
     $('admver').textContent = app;
     $('admdat').textContent = 'ΦΕΚ έως ' + $('nlast').textContent + (MAN && MAN.built ? ` · ενημέρωση ${fmtDate(MAN.built)}` : '');
+    const ev = ADM.get().updEvery;
+    for (const b of $('admevery').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.e === ev));
+    $('admeverynote').textContent = ev === 'manual' ? 'Η εφαρμογή δεν ψάχνει μόνη της· νέους νόμους φέρνει μόνο το «Αναζήτηση τώρα».' : `Η εφαρμογή ψάχνει μόνη της ${ev === 'day' ? 'μία φορά τη μέρα' : ev === 'week' ? 'μία φορά την εβδομάδα' : 'μία φορά τον μήνα'}. Το «Αναζήτηση τώρα» ψάχνει όποτε θέλεις.`;
     $('admfile').hidden = !(DESK && DESK.pickUpdate);
     $('admpwa').hidden = !!DESK;
     $('admfinfo').hidden = true;
@@ -5265,6 +5273,14 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   });
   // ---- updates: check online, or (Windows) install a Nomothesia-Setup-….exe picked by hand
   $('admchk').addEventListener('click', () => openUpd());
+  // how often the app looks for newer laws by itself: kept with the administrator's settings; the Windows app is told
+  const updPolicy = () => { try { if (DESK && DESK.policy) DESK.policy(ADM.get().updEvery); } catch (e) { /* older app */ } };
+  $('admevery').addEventListener('click', e => {
+    const b = e.target.closest('button[data-e]');
+    if (!b || !isAdm()) return;
+    ADM.set({ updEvery: b.dataset.e }); updPolicy(); admUpd(); admSay('Αποθηκεύτηκε.', 'ok');
+  });
+  updPolicy();
   $('admpick').addEventListener('click', async () => {
     admSay('');
     $('admfinfo').hidden = true;
