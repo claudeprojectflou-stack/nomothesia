@@ -45,6 +45,27 @@ else
 fi
 if command -v node >/dev/null 2>&1; then node "$HERE/guides.test.js" "$SITE/v3/odigoi-1.json" | tail -n 1 || echo "::warning title=guides::the tests of the guides screen logic failed"; fi
 echo "::endgroup::"
+# «Μισθωτήρια» (pipeline/rules/misthotiria.json): the tests of the templates' logic and of their checker, then the check of every reference of
+# the templates against the law texts of THIS build, with the same tools as the guides (the phrases a note relies on must be in the article;
+# newer amending laws are searched for). Nothing here stops the build: a reference that fails is marked on the page («⚠», «χρειάζεται
+# επανέλεγχο») and the log names it.
+echo "::group::leases: tests and check against the law texts"
+if command -v node >/dev/null 2>&1; then node "$HERE/leases.test.js" | tail -n 1 || echo "::warning title=leases::the tests of the lease templates failed"; fi
+python3 -I "$HERE/leases_check_test.py" | tail -n 1 || echo "::warning title=leases::the tests of the lease templates checker failed"
+LEASES_STATUS="$WORK/out/leases_status.json"
+LEASES_LOG="$WORK/out/leases.log"
+rm -f "$LEASES_STATUS"
+if python3 -I "$HERE/leases_check.py" "$CORPUS" "$SITE/v3" "$LEASES_STATUS" > "$LEASES_LOG" 2>&1; then
+  cat "$LEASES_LOG"
+  if grep -q "^  ΠΡΟΣΟΧΗ\|^  ΠΑΛΙΟ ΚΕΙΜΕΝΟ\|^ΣΦΑΛΜΑ μισθωτηρίων" "$LEASES_LOG"; then
+    echo "::warning title=Μισθωτήρια::κάποιες παραπομπές των προτύπων χρειάζονται επανέλεγχο (δείτε το log): η σελίδα τις σημειώνει στον χρήστη"
+  fi
+else
+  cat "$LEASES_LOG"
+  rm -f "$LEASES_STATUS"
+  echo "::warning title=Μισθωτήρια::ο έλεγχος των προτύπων απέναντι στους νόμους δεν έτρεξε: η σελίδα δείχνει τα πρότυπα χωρίς ημερομηνία σύγκρισης"
+fi
+echo "::endgroup::"
 # «Δικαιώματα εργαζομένου»: the calculator's own tests, then the check of the new ΦΕΚ against its rules (rules_watch.py).
 # Neither stops the build: a failure goes to the log and to the page, which tells its users that the check did not run.
 echo "::group::rules: tests and check of new legislation"
@@ -106,7 +127,7 @@ if [ -n "${GITHUB_ACTIONS:-}" ] || [ -n "${ESPA_ONLINE:-}" ]; then
 fi
 ls -l "$ESPA_DIR" | tail -n +2 || true
 echo "::endgroup::"
-step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS" "$ESPA_DIR" "$CONTRACT_STATUS"
+step "7/7 page"                     python3 -I "$HERE/make_page.py" "$SITE/index.html" "$RULES_STATUS" "$SOURCES_STATUS" "$ESPA_DIR" "$CONTRACT_STATUS" "$LEASES_STATUS"
 mkdir -p "$SITE/fonts" && cp "$HERE"/fonts/*.woff2 "$SITE/fonts/"
 # document analysis (PDF, Word, photos read on the device): needs pipeline/ai/node_modules (npm ci)
 if [ -d "$HERE/ai/node_modules/tesseract.js" ]; then

@@ -32,5 +32,37 @@ ok(flat(text).includes(flat(long)), 'ολόκληρο το μακρύ άρθρο
 ok(flat(text).includes('x'.repeat(200)), 'η πολύ μακριά λέξη κόβεται χωρίς να χαθεί');
 ok(nums === doc.numPages, 'αρίθμηση σε κάθε σελίδα');
 ok((await doc.getMetadata()).info.Title.startsWith('Νόμος 4808/2021'), 'τίτλος εγγράφου');
+
+// ---- συμφωνητικό (τα «Μισθωτήρια»): τίτλος στη μέση, και οι υπογραφές ποτέ μόνες τους σε σελίδα
+{
+  const { createRequire } = await import('node:module');
+  const L = createRequire(import.meta.url)('./leases.js');
+  const D = L.clean(JSON.parse(fs.readFileSync(path.join(here, 'rules', 'misthotiria.json'), 'utf8')));
+  ok(!!D && D.templates.length === 3, 'τα πρότυπα των μισθωτηρίων διαβάζονται');
+  const fonts = { regular: ab('LiberationSans-Regular.ttf'), bold: ab('LiberationSans-Bold.ttf') };
+  // κάθε πρότυπο κενό, και με όλο και περισσότερους δικούς μου όρους, ώστε το τέλος να πέφτει σε διάφορα σημεία της σελίδας
+  let made = 0, orphan = 0, off = 0, lost = 0;
+  for (const t of D.templates) {
+    for (let extra = 0; extra <= 14; extra++) {
+      const st = L.fresh(t);
+      for (let i = 0; i < extra; i++) st.custom.push({ t: 'Δοκιμαστικός όρος ' + (i + 1), x: 'Δοκιμαστικό κείμενο όρου που πιάνει λίγο χώρο στη σελίδα. '.repeat(1 + (i % 3)) });
+      const m = L.build(t, st);
+      const bytes = await makePdf({ title: m.title, sections: L.sections(m), center: true, fonts });
+      const d = await pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0 }).promise;
+      made++;
+      const pages = [];
+      for (let i = 1; i <= d.numPages; i++) pages.push((await (await d.getPage(i)).getTextContent()).items.filter(x => x.str.trim()));
+      const last = pages[pages.length - 1], lastText = last.map(x => x.str).join(' ');
+      const lc = m.clauses[m.clauses.length - 1];
+      if (!lastText.includes('ΟΙ ΣΥΜΒΑΛΛΟΜΕΝΟΙ') || !m.signs.every(sg => lastText.includes(sg + ':'))) lost++;
+      else if (!flat(lastText).includes(flat(`${lc.n}. ${lc.t}`))) orphan++;
+      const ti = pages[0].find(x => x.str.includes('ΣΥΜΦΩΝΗΤΙΚΟ')), hd = last.find(x => x.str.includes('ΟΙ ΣΥΜΒΑΛΛΟΜΕΝΟΙ')), body = pages[0].find(x => x.str.includes('συμβαλλόμενοι'));
+      if (!ti || !hd || !body || !(ti.transform[4] > body.transform[4] + 8) || !(hd.transform[4] > body.transform[4] + 100)) off++;
+    }
+  }
+  ok(made === 45 && lost === 0, `συμφωνητικά: οι υπογραφές όλων είναι στην τελευταία σελίδα (${lost} από ${made} όχι)`);
+  ok(orphan === 0, `συμφωνητικά: ο τελευταίος όρος είναι στην ίδια σελίδα με τις υπογραφές (${orphan} από ${made} όχι)`);
+  ok(off === 0, `συμφωνητικά: τίτλος και «ΟΙ ΣΥΜΒΑΛΛΟΜΕΝΟΙ» στη μέση της σελίδας (${off} από ${made} όχι)`);
+}
 console.log(`PDF από κείμενο: ${n} έλεγχοι, ${bad ? bad + ' ΑΠΟΤΥΧΙΕΣ' : 'ΟΛΑ ΕΝΤΑΞΕΙ'} (${pdf.length} bytes, ${doc.numPages} σελίδες)`);
 process.exit(bad ? 1 : 0);

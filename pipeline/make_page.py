@@ -8,7 +8,9 @@ legislation produced by rules_watch.py).
   build found (programs.json, changes.json, from the branch espa-data); the page loads the live data at run time.
 + the «Οδηγοί διαδικασιών» screen: its logic and screen (guides.js, guides_ui.js); the guides themselves (v3/odigoi-1.json) are data
   files written by guides.py and loaded by the page when they are needed.
-Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json] [espa_dir] [contract_status.json]"""
++ the «Μισθωτήρια» screen: the lease templates (rules/misthotiria.json), the logic (leases.js), the screen (leases_ui.js) and the result of
+  the check of the templates against the law texts of this build (leases_check.py).
+Usage: python3 -I make_page.py <out_index.html> [rules_status.json] [sources_status.json] [espa_dir] [contract_status.json] [leases_status.json]"""
 import glob
 import json
 import os
@@ -176,6 +178,45 @@ for name in ("guides.js", "guides_ui.js"):
 assert "const GUIDES = " in gparts[0] and "const GD = " in gparts[1]
 out = out.replace("/*__GUIDES__*/", "%s\n%s\n" % (gparts[0], gparts[1]))
 assert "/*__GUIDES__*/" not in out
+
+# the lease templates: the templates (rules/misthotiria.json, data), the logic (leases.js, tested on its own) and the screen (leases_ui.js)
+assert out.count("/*__LEASES__*/") == 1
+with open(os.path.join(here, "rules", "misthotiria.json"), encoding="utf-8") as fh:
+    leases = json.load(fh)
+lparts = []
+for name in ("leases.js", "leases_ui.js"):
+    with open(os.path.join(here, name), encoding="utf-8") as fh:
+        code = fh.read()
+    assert "</script" not in code.lower() and "<!--" not in code, name
+    lparts.append(code)
+assert "const LEASES = " in lparts[0] and "const LU = " in lparts[1]
+# the page does not need what only the build uses: the phrases checked in the laws (must), the amendments already reviewed (ack), where a
+# replaced provision is read from (about, anchor), nor the notes for whoever edits the file (the top-level about)
+lclient = {k: v for k, v in leases.items() if k != "about"}
+lclient["refs"] = {k: {x: y for x, y in r.items() if x not in ("must", "ack", "about", "anchor")} for k, r in leases["refs"].items()}
+# the result of the check of the templates against the law texts of this build (leases_check.py): which references need a second look
+lstatus = {}
+if len(sys.argv) > 6 and os.path.exists(sys.argv[6]):
+    try:
+        with open(sys.argv[6], encoding="utf-8") as fh:
+            lstatus = json.load(fh)
+    except (OSError, ValueError):
+        lstatus = {}
+if not isinstance(lstatus, dict):
+    lstatus = {}
+lbad = lstatus.get("bad") if isinstance(lstatus.get("bad"), dict) else {}
+lstale = lstatus.get("stale") if isinstance(lstatus.get("stale"), dict) else {}
+lclient["status"] = {
+    "ran": bool(lstatus.get("checked")),
+    "checked": str(lstatus.get("checked", "")),
+    "bad": sorted(k for k in lbad if k in leases["refs"]),
+    "stale": {k: ["ν. %s (ΦΕΚ %s), %s" % (x.get("no", ""), x.get("fek", ""), x.get("art", "")) for x in v if isinstance(x, dict)]
+              for k, v in lstale.items() if k in leases["refs"] and isinstance(v, list)},
+}
+lblock = "const LEASES_DATA = %s;\n%s\n%s\n" % (js_data(lclient), lparts[0], lparts[1])
+assert "</script" not in lblock.lower() and "<!--" not in lblock
+out = out.replace("/*__LEASES__*/", lblock)
+assert "/*__LEASES__*/" not in out
 
 # the law network: the logic, the layout and the drawing of the diagram live in netview.js (tested on its own, without a page)
 assert out.count("/*__NETVIEW__*/") == 1

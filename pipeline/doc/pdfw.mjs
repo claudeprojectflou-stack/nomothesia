@@ -2,6 +2,9 @@
 // the same files pdf.js ships), word wrap, page numbers. No libraries; works without a connection.
 //   makePdf({ title, meta: [lines], sections: [{ head, text }], note, fonts: { regular: ArrayBuffer, bold: ArrayBuffer } })
 //   -> Promise<Uint8Array>
+// For a contract (the «Μισθωτήρια»): center: true puts the title in the middle; a section may also carry center (its heading in
+// the middle), space (points left empty above it), keep (points that must be free below, or it starts a new page) and lead
+// (points left empty after each of its paragraphs, e.g. room for a signature).
 
 // ---- the few TrueType tables needed: glyph of a character, width of a glyph
 function readFont(buf) {
@@ -52,7 +55,7 @@ const enc = new TextEncoder();
 // characters the font may lack, written with ones it has
 const SWAP = { '\u00a0': ' ', '\u2009': ' ', '\u202f': ' ', '\u2011': '-', '\u2010': '-', '\u00ad': '', '\t': '    ', '\u2022': '·' };
 
-export async function makePdf({ title = '', meta = [], sections = [], note = '', fonts }) {
+export async function makePdf({ title = '', meta = [], sections = [], note = '', fonts, center = false }) {
   const F = { r: readFont(fonts.regular), b: readFont(fonts.bold) };
   const used = { r: new Map(), b: new Map() };           // glyph -> character, for the widths and for copying text out
   const glyphs = (f, s) => {
@@ -81,10 +84,10 @@ export async function makePdf({ title = '', meta = [], sections = [], note = '',
     y -= lead;
     pages[pages.length - 1].push(`BT /F${f === 'b' ? 2 : 1} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td <${gs.map(hex4).join('')}> Tj ET`);
   };
-  const para = (f, size, text, lead, gapAfter = 0) => {
+  const para = (f, size, text, lead, gapAfter = 0, mid = false) => {
     const sp = glyphs(f, ' '), spW = width(f, sp, size);
     let cur = [], curW = 0;
-    const flush = () => { if (cur.length) line(f, size, cur, MX, lead); cur = []; curW = 0; };
+    const flush = () => { if (cur.length) line(f, size, cur, mid ? MX + Math.max(0, (W - curW) / 2) : MX, lead); cur = []; curW = 0; };
     for (const word of String(text).split(/[ \u00a0]+/)) {
       if (!word) continue;
       let gs = glyphs(f, word), w = width(f, gs, size);
@@ -104,17 +107,18 @@ export async function makePdf({ title = '', meta = [], sections = [], note = '',
     y -= gapAfter;
   };
 
-  if (title) para('b', 16, title, 21, 6);
+  if (title) para('b', center ? 14 : 16, title, center ? 19 : 21, center ? 10 : 6, center);
   for (const m of meta) if (m) para('r', 10, m, 14);
   if (note) { y -= 4; para('r', 9, note, 12.5); }
   y -= 12;
   for (const s of sections) {
+    if (s.space) y -= s.space;
     if (s.head) {
-      if (y - 60 < MB) newPage();                            // a heading is not left alone at the foot of a page
+      if (y - (s.keep || 60) < MB) newPage();                // a heading is not left alone at the foot of a page
       y -= 6;
-      para('b', 11.5, s.head, 16, 3);
+      para('b', 11.5, s.head, 16, 3, !!s.center);
     }
-    for (const p of String(s.text || '').split(/\n+/)) if (p.trim()) para('r', 10.5, p.trim(), 15, 4);
+    for (const p of String(s.text || '').split(/\n+/)) if (p.trim()) para('r', 10.5, p.trim(), 15, 4 + (s.lead || 0));
   }
 
   // ---- objects
