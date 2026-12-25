@@ -120,8 +120,12 @@ jobs:
       - name: Φορητή έκδοση (portable)
         shell: pwsh
         run: |
-          npx electron-builder --win portable --x64 --publish never -c.extraMetadata.version=2026.12.90
+          npx electron-builder --win nsis portable --x64 --publish never '-c.extraMetadata.version=2026.12.90'
           if ($LASTEXITCODE) { exit 1 }
+          # μαζί με την εγκατάσταση, όπως στις εκδόσεις: το latest.yml των αυτόματων ενημερώσεων μένει στο Setup
+          Get-Content dist/latest.yml
+          if (-not (Select-String -Path dist/latest.yml -Pattern 'path: Nomothesia-Setup-2026.12.90.exe' -SimpleMatch)) { throw 'το latest.yml δεν δείχνει το Setup' }
+          if (Select-String -Path dist/latest.yml -Pattern 'Portable' -SimpleMatch) { throw 'το latest.yml γράφει το portable' }
           $dir = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\usb"
           Copy-Item dist/Nomothesia-Portable-2026.12.90.exe $dir
           $env:NOMO_SELFTEST = "$PWD\portable.json"
