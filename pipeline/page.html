@@ -1260,7 +1260,7 @@ body.ddrop::after{content:"Άφησε το αρχείο για ανάλυση";p
 <dl class="kv"><dt>Εφαρμογή</dt><dd id="updapp"></dd><dt>Νόμοι</dt><dd id="upddat"></dd></dl>
 <p class="ust" id="updst" aria-live="polite"></p>
 <div class="pb" id="updpb" hidden><i id="updbar"></i></div>
-<p class="fine">Κάθε Δευτέρα βγαίνει νέα έκδοση με τα νέα ΦΕΚ. Η εφαρμογή ελέγχει και μόνη της, όταν ανοίγει και κάθε 6 ώρες.</p>
+<p class="fine">Κάθε Δευτέρα βγαίνει νέα έκδοση με τα νέα ΦΕΚ. Η εφαρμογή ελέγχει και μόνη της, κάθε μήνα ή όσο συχνά έχει ορίσει ο διαχειριστής στις ρυθμίσεις.</p>
 </div>
 <footer><button type="button" class="pri" id="updgo">Έλεγχος τώρα</button><button type="button" class="pri" id="updin" hidden>Εγκατάσταση τώρα</button></footer>
 </div></dialog>
@@ -4559,17 +4559,20 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
       idle: '', checking: 'Ελέγχω για νέα έκδοση…', none: 'Έχεις την τελευταία έκδοση.',
       available: `Βρέθηκε νέα έκδοση${v}. Κατεβαίνει…`, downloading: `Κατεβαίνει η νέα έκδοση${v}: ${updS.percent || 0}%`,
       ready: `Η νέα έκδοση${v} είναι έτοιμη.${DESK ? ' Μπαίνει μόλις κλείσεις την εφαρμογή, ή τώρα με ένα πάτημα.' : ' Πάτα «Εγκατάσταση τώρα» για να φορτώσει.'}`,
-      error: 'Ο έλεγχος δεν έγινε: ' + (updS.message || 'άγνωστο σφάλμα'), dev: 'Οι ενημερώσεις λειτουργούν μόνο στην εγκατεστημένη εφαρμογή.'
+      error: 'Ο έλεγχος δεν έγινε: ' + (updS.message || 'άγνωστο σφάλμα'), dev: 'Οι ενημερώσεις λειτουργούν μόνο στην εγκατεστημένη εφαρμογή.',
+      portable: `Βγήκε νέα έκδοση${v}. Κατέβασε το νέο αρχείο portable και βάλ’ το στον ίδιο φάκελο με το παλιό: οι λογαριασμοί και οι ρυθμίσεις σου μένουν. Μετά σβήσε το παλιό.`
     };
     $('updst').textContent = T[updS.state] || '';
     $('updpb').hidden = updS.state !== 'downloading';
     $('updbar').style.width = (updS.percent || 0) + '%';
-    $('updin').hidden = updS.state !== 'ready';
-    $('updgo').hidden = updS.state === 'ready';
+    const has = updS.state === 'ready' || updS.state === 'portable';
+    $('updin').hidden = !has;
+    if (updS.state === 'portable') { $('updin').textContent = 'Κατέβασμα της νέας portable'; $('updin').disabled = false; }
+    $('updgo').hidden = has;
     $('updgo').disabled = updS.state === 'checking' || updS.state === 'downloading' || updS.state === 'available';
     const dot = $('updb').querySelector('.dot');
-    if (updS.state === 'ready' && !dot) $('updb').insertAdjacentHTML('beforeend', '<i class="dot" aria-hidden="true"></i>');
-    if (updS.state !== 'ready' && dot) dot.remove();
+    if (has && !dot) $('updb').insertAdjacentHTML('beforeend', '<i class="dot" aria-hidden="true"></i>');
+    if (!has && dot) dot.remove();
   }
   async function updCheck() {
     updShow({ state: 'checking' });
@@ -4579,12 +4582,12 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     } catch (e) { updShow({ state: 'error', message: navigator.onLine === false ? 'δεν υπάρχει σύνδεση στο internet.' : String(e && e.message || e) }); }
   }
   async function openUpd() {
-    let app = DESK ? 'Windows' : 'Εφαρμογή κινητού';
+    let app = DESK ? (DESK.portable ? 'Windows portable' : 'Windows') : 'Εφαρμογή κινητού';
     if (DESK && DESK.version) { try { app += ' · έκδοση ' + await DESK.version(); } catch (e) { /* no version */ } }
     $('updapp').textContent = app;
     $('upddat').textContent = 'ΦΕΚ έως ' + $('nlast').textContent + (MAN && MAN.built ? ` · ενημέρωση ${fmtDate(MAN.built)}` : '');
     if (!UPDD.open) { if (UPDD.showModal) UPDD.showModal(); else UPDD.setAttribute('open', ''); }
-    if (updS.state === 'ready' || updS.state === 'downloading') updShow(updS); else updCheck();
+    if (['ready', 'downloading', 'portable'].includes(updS.state)) updShow(updS); else updCheck();
   }
   function closeUpd() { if (UPDD.close) UPDD.close(); else UPDD.removeAttribute('open'); }
   $('updb').addEventListener('click', openUpd);
@@ -4592,6 +4595,7 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
   UPDD.addEventListener('click', e => { if (e.target === UPDD) closeUpd(); });
   $('updgo').addEventListener('click', updCheck);
   $('updin').addEventListener('click', () => {
+    if (updS.state === 'portable') { DESK.install(); $('updst').textContent = 'Το κατέβασμα άνοιξε στον browser σου.'; return; }
     $('updst').textContent = 'Εγκατάσταση…';
     $('updin').disabled = true;
     if (DESK) DESK.install(); else if (pwaUpd()) pwaUpd().apply();
@@ -5128,14 +5132,14 @@ html.no-net .lref{pointer-events:none;padding:0;border:0;background:none;color:i
     $('admpl').innerHTML = PROFS.map(p => `<label><input type="checkbox" data-p="${p.key}"${ADM.shown(p.key) ? ' checked' : ''}><span>${esc(p.label)}</span></label>`).join('');
   }
   async function admUpd() {
-    let app = DESK ? 'Windows' : 'Εφαρμογή κινητού';
+    let app = DESK ? (DESK.portable ? 'Windows portable' : 'Windows') : 'Εφαρμογή κινητού';
     if (DESK && DESK.version) { try { app += ' · έκδοση ' + await DESK.version(); } catch (e) { /* no version */ } }
     $('admver').textContent = app;
     $('admdat').textContent = 'ΦΕΚ έως ' + $('nlast').textContent + (MAN && MAN.built ? ` · ενημέρωση ${fmtDate(MAN.built)}` : '');
     const ev = ADM.get().updEvery;
     for (const b of $('admevery').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.e === ev));
     $('admeverynote').textContent = ev === 'manual' ? 'Η εφαρμογή δεν ψάχνει μόνη της· νέους νόμους φέρνει μόνο το «Αναζήτηση τώρα».' : `Η εφαρμογή ψάχνει μόνη της ${ev === 'day' ? 'μία φορά τη μέρα' : ev === 'week' ? 'μία φορά την εβδομάδα' : 'μία φορά τον μήνα'}. Το «Αναζήτηση τώρα» ψάχνει όποτε θέλεις.`;
-    $('admfile').hidden = !(DESK && DESK.pickUpdate);
+    $('admfile').hidden = !(DESK && DESK.pickUpdate && !DESK.portable);
     $('admpwa').hidden = !!DESK;
     $('admfinfo').hidden = true;
   }

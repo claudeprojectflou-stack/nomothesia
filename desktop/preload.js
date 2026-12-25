@@ -5,6 +5,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('nomoDesktop', {
+  // the edition that runs without being installed
+  portable: process.argv.includes('--nomo-portable'),
   version: () => ipcRenderer.invoke('app:version'),
   check: () => ipcRenderer.invoke('upd:check'),
   // how often the app looks for a new version by itself: 'day' | 'week' | 'month' | 'manual'

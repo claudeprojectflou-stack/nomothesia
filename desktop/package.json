@@ -10,7 +10,7 @@
   "repository": "github:claudeprojectflou-stack/nomothesia",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --x64"
+    "dist": "electron-builder --win nsis portable --x64"
   },
   "dependencies": {
     "electron-updater": "^6.6.2",
@@ -61,6 +61,12 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico"
@@ -85,6 +91,10 @@
     },
     "asarUnpack": [
       "node_modules/onnxruntime-node/bin/**"
-    ]
+    ],
+    "portable": {
+      "artifactName": "Nomothesia-Portable-${version}.${ext}",
+      "splashImage": "build/splash.bmp"
+    }
   }
 }

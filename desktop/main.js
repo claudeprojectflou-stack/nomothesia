@@ -21,6 +21,20 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }
 ]);
 
+// The portable edition (Nomothesia-Portable-….exe) runs without being installed: its launcher unpacks the app to a
+// temporary folder and says where the .exe itself is. Accounts, settings, saved PDFs and the voice model then live next
+// to it, in «Nomothesia-Data», so they travel with a USB stick. On a read-only disk the usual folder of the user is used.
+const PORTABLE = app.isPackaged && process.env.PORTABLE_EXECUTABLE_DIR ? process.env.PORTABLE_EXECUTABLE_DIR : '';
+if (PORTABLE) {
+  const dir = path.join(PORTABLE, 'Nomothesia-Data');
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const probe = path.join(dir, '.write-test');
+    fs.writeFileSync(probe, '');
+    fs.rmSync(probe);
+    app.setPath('userData', dir);   // before the lock and before anything is read
+  } catch (e) { /* not writable */ }
+}
 if (!app.requestSingleInstanceLock()) app.quit();
 // the document self-test (below) asks for the camera as the page does; a fake one, so a computer without a camera passes too
 if (process.env.NOMO_SELFTEST_DOC) app.commandLine.appendSwitch('use-fake-device-for-media-stream');
@@ -43,10 +57,13 @@ function updates() {
   if (!app.isPackaged) return;
   const { autoUpdater } = require('electron-updater');
   updater = autoUpdater;
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  // the portable edition only hears that there is a newer one: nothing is installed on a computer that may not be the
+  // user's own, and the page offers the new portable file instead
+  autoUpdater.autoDownload = !PORTABLE;
+  autoUpdater.autoInstallOnAppQuit = !PORTABLE;
+  if (PORTABLE) autoUpdater.setFeedURL({ provider: 'github', owner: 'claudeprojectflou-stack', repo: 'nomothesia' });
   autoUpdater.on('checking-for-update', () => sendUpd({ state: 'checking' }));
-  autoUpdater.on('update-available', info => sendUpd({ state: 'available', version: info.version, percent: 0 }));
+  autoUpdater.on('update-available', info => sendUpd(PORTABLE ? { state: 'portable', version: info.version } : { state: 'available', version: info.version, percent: 0 }));
   autoUpdater.on('update-not-available', () => sendUpd({ state: 'none', version: app.getVersion() }));
   autoUpdater.on('download-progress', p => sendUpd({ state: 'downloading', version: upd.version, percent: Math.floor(p.percent || 0) }));
   autoUpdater.on('update-downloaded', info => {
@@ -107,6 +124,10 @@ ipcMain.handle('upd:check', async () => {
   return upd;
 });
 ipcMain.handle('upd:install', () => {
+  if (PORTABLE) {
+    if (upd.state === 'portable' && /^[\w.-]+$/.test(upd.version || '')) shell.openExternal(`https://github.com/claudeprojectflou-stack/nomothesia/releases/download/v${upd.version}/Nomothesia-Portable-${upd.version}.exe`);
+    return;
+  }
   if (updater && upd.state === 'ready') setImmediate(() => updater.quitAndInstall());
 });
 
@@ -117,6 +138,8 @@ ipcMain.handle('upd:install', () => {
 const PRODUCT = require('./package.json').productName;
 let picked = null;
 function inspectInstaller(file) {
+  // the portable edition carries the same product name, but it is not an installer
+  if (/portable/i.test(path.basename(file))) return { ok: false, reason: 'είναι η φορητή έκδοση (portable), όχι πρόγραμμα εγκατάστασης. Διάλεξε το Nomothesia-Setup-….exe.' };
   const fd = fs.openSync(file, 'r');
   try {
     const head = Buffer.alloc(2 * 1024 * 1024);
@@ -145,6 +168,7 @@ const verCmp = (a, b) => {
   return 0;
 };
 ipcMain.handle('upd:pick', async () => {
+  if (PORTABLE) return null;
   const r = await dialog.showOpenDialog(win, {
     title: 'Αρχείο ενημέρωσης', buttonLabel: 'Επιλογή',
     filters: [{ name: 'Εγκατάσταση της Νομοθεσίας (Nomothesia-Setup-….exe)', extensions: ['exe'] }],
@@ -179,7 +203,7 @@ async function startInstaller(file, env = process.env) {
   return info;
 }
 ipcMain.handle('upd:file', async () => {
-  if (!picked) throw new Error('Διάλεξε πρώτα το αρχείο.');
+  if (PORTABLE || !picked) throw new Error('Διάλεξε πρώτα το αρχείο.');
   if (process.platform !== 'win32') throw new Error('Η εγκατάσταση από αρχείο γίνεται μόνο στα Windows.');
   await startInstaller(picked);
   picked = null;
@@ -364,7 +388,7 @@ function menu() {
       label: 'Βοήθεια',
       submenu: [
         { label: 'Έλεγχος για ενημερώσεις', click: () => page("document.getElementById('updb') && document.getElementById('updb').click()") },
-        { label: `Έκδοση ${app.getVersion()}`, enabled: false }
+        { label: `Έκδοση ${app.getVersion()}${PORTABLE ? ' (portable)' : ''}`, enabled: false }
       ]
     }
   ]);
@@ -381,7 +405,7 @@ function createWindow() {
     backgroundColor: '#000000',   // the page is black unless the administrator picks the light look
     autoHideMenuBar: true,
     show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js'), additionalArguments: PORTABLE ? ['--nomo-portable'] : [] }
   });
   win.once('ready-to-show', () => win.show());
   // links to PDFs and other sites open in the normal browser, never inside the app
@@ -414,7 +438,7 @@ function createWindow() {
 // NOMO_SELFTEST=<out.json> runs the native parts without a window: onnxruntime-node from the packaged app, the
 // Windows voices through PowerShell and, with NOMO_SELFTEST_VOICE=<model dir>, one Greek transcription.
 async function selftest(out) {
-  const res = { version: app.getVersion(), packaged: app.isPackaged };
+  const res = { version: app.getVersion(), packaged: app.isPackaged, portable: PORTABLE, userData: app.getPath('userData') };
   // NOMO_SELFTEST_INSTALL=<Nomothesia-Setup-….exe>: what «Εγκατάσταση και επανεκκίνηση» does, on the installed app.
   // The installer and the app it opens again get no NOMO_SELFTEST variables, so they run normally.
   if (process.env.NOMO_SELFTEST_INSTALL) {

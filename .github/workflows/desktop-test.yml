@@ -117,6 +117,28 @@ jobs:
           "
           if ($LASTEXITCODE) { exit 1 }
 
+      - name: Φορητή έκδοση (portable)
+        shell: pwsh
+        run: |
+          npx electron-builder --win portable --x64 --publish never -c.extraMetadata.version=2026.12.90
+          if ($LASTEXITCODE) { exit 1 }
+          $dir = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\usb"
+          Copy-Item dist/Nomothesia-Portable-2026.12.90.exe $dir
+          $env:NOMO_SELFTEST = "$PWD\portable.json"
+          $t0 = Get-Date
+          $p = Start-Process -FilePath "$dir\Nomothesia-Portable-2026.12.90.exe" -PassThru
+          $null = $p.WaitForExit(300000)
+          Remove-Item Env:NOMO_SELFTEST
+          "ξεπακετάρισμα και αυτοέλεγχος: $([int]((Get-Date) - $t0).TotalSeconds) s"
+          Get-Content portable.json
+          Get-ChildItem $dir
+          $r = Get-Content portable.json -Raw | ConvertFrom-Json
+          if (-not $r.portable) { throw 'δεν κατάλαβε ότι είναι portable' }
+          if ($r.userData -ne (Join-Path $r.portable 'Nomothesia-Data')) { throw "τα δεδομένα πάνε αλλού: $($r.userData)" }
+          if (-not (Test-Path "$dir\Nomothesia-Data")) { throw 'δεν έγινε ο φάκελος Nomothesia-Data δίπλα στο αρχείο' }
+          if ($r.ort -ne 'function') { throw 'onnxruntime-node' }
+          'η φορητή έκδοση δουλεύει'
+
       - name: Ελληνική φωνή των Windows, αν μπορεί να μπει εδώ
         if: ${{ !cancelled() }}
         shell: pwsh

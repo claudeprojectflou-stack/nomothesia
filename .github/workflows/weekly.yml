@@ -164,10 +164,10 @@ jobs:
         run: |
           V="${{ needs.data.outputs.version }}"
           N="${{ needs.data.outputs.count }}"
-          npx electron-builder --win nsis --x64 --publish always \
+          npx electron-builder --win nsis portable --x64 --publish always \
             -c.extraMetadata.version="$V" \
             -c.releaseInfo.releaseName="Νομοθεσία $V" \
-            -c.releaseInfo.releaseNotes="Νέα ΦΕΚ Α΄ αυτή την εβδομάδα: ${N:-0}. Η εφαρμογή ενημερώνεται μόνη της· για πρώτη εγκατάσταση κατέβασε το Nomothesia-Setup-$V.exe."
+            -c.releaseInfo.releaseNotes="Νέα ΦΕΚ Α΄ αυτή την εβδομάδα: ${N:-0}. Η εφαρμογή ενημερώνεται μόνη της· για εγκατάσταση κατέβασε το Nomothesia-Setup-$V.exe. Χωρίς εγκατάσταση (π.χ. από USB): Nomothesia-Portable-$V.exe."
 
   pages:
     name: Εφαρμογή για κινητά (GitHub Pages)
